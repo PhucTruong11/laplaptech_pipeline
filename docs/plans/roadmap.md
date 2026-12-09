@@ -17,6 +17,10 @@ Mục tiêu học tập là làm hệ thống đúng, khôi phục được và 
 | 7 | [Cosmos và consumer theo Asset](#7-cosmos-và-consumer-theo-asset) | Quan sát/retry từng model, tách producer/consumer có kiểm soát | dbt graph orchestration, event-driven scheduling | Graph đã có; consumer tùy nhu cầu |
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     BASE["Baseline hiện tại"] --> P1["1. Restore drill"]
     P1 --> P2["2. Lookback và backfill"]
@@ -38,6 +42,10 @@ Sơ đồ là thứ tự khuyến nghị, không phải dependency phần mềm 
 Cần trả lời được: mất tối đa bao nhiêu dữ liệu chấp nhận được (**RPO**), mất bao lâu để phục hồi (**RTO**), và phục hồi từ những thành phần nào. Đặt mục tiêu thực tế sau lần đo đầu, không tự gắn nhãn có HA/DR.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     LIVE[("Warehouse + metadata đang dùng")] --> BACK["Backup từng database<br/>manifest và cấu hình cần thiết"]
     BACK --> COPY["Bản sao ngoài volume gốc<br/>quyền truy cập riêng"]
@@ -92,6 +100,10 @@ Raw và Silver dùng `INGESTION_LOOKBACK_SECONDS` mặc định 7200 và giữ M
 Correction từ hợp lệ sang thiếu name/session còn có thể để lại bản Silver cũ trong lượt incremental. Full rebuild trong recovery sửa được trường hợp correction đã vào Raw. Khi cần tự xử lý trong lượt thường, thêm test cho ID chuyển trạng thái rồi thiết kế cập nhật/xóa bản Silver theo tập ID thay đổi.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     CFG["Một cấu hình lookback đã validate"] --> RAW["Raw incremental window"]
     CFG --> SIL["Silver incremental window"]
@@ -147,6 +159,10 @@ Trước khi thêm backfill DAG độc lập cần thiết kế phối hợp wri
 Gold đang được thay từng model, dashboard đọc từng bảng với cache 300 giây. Build/test/reconcile lỗi giữa chừng có thể để consumer thấy nhiều phiên bản. Gold Asset không phải cổng publish. Cần giữ bản đã kiểm chứng trước đó cho đến khi ứng viên mới đủ điều kiện.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     OLD[("Gold version trước<br/>đã được publish")] --> UI["Dashboard reader"]
     RAW["Raw / Silver trong cửa sổ build ổn định"] --> CAND[("Gold candidate riêng")]
@@ -189,6 +205,10 @@ Snapshot mới kiểm tập tên cột; type/nullability chưa có hợp đồng
 Cần nhận biết schema drift trước khi thay target và phân loại chính xác row hợp lệ/bị từ chối. Quarantine là vùng cách ly phục vụ điều tra/replay, không phải cách âm thầm bỏ lỗi cho task xanh.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     SRC["Batch + source schema"] --> CONTRACT{"Schema contract tương thích?"}
     CONTRACT -->|"không"| STOP["Dừng batch<br/>giữ target và drift report"]
@@ -231,6 +251,10 @@ Extraction hiện đọc toàn result rồi tạo DataFrame; chia insert thành 
 Mục tiêu đầu tiên là biết peak RAM/thời gian/I/O và truy vấn nào chậm; chỉ tối ưu sau baseline. Không mặc định thêm index/partition hoặc tăng RAM sẽ giải quyết đúng nút thắt.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     M["Đo source size / RAM / time / SQL plans"] --> CHOOSE["Chọn nút thắt có bằng chứng"]
     CHOOSE --> SRC["Extract bounded stream / keyset"]
@@ -270,6 +294,10 @@ Catalog hiện full refresh; Silver/Gold join hành vi cũ với catalog hiện 
 SCD Type 2 giữ nhiều version dimension theo khoảng hiệu lực. **Bắt đầu lưu snapshot hôm nay không khôi phục được lịch sử trước hôm nay.** Nếu nguồn không có timestamp thay đổi tin cậy thì chỉ biết thời điểm pipeline quan sát thay đổi, không được gọi đó là thời gian thay đổi thực tế ở nguồn.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     SNAP["Catalog snapshot mỗi lượt"] --> DIFF["So business key và tracked attributes"]
     DIFF --> SAME["Không đổi: giữ version"]

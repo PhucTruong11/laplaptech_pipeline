@@ -163,6 +163,10 @@ Nâng Airflow cần pin core/provider/Python tương thích, pause/đợi active
 Giữ một DAG vận hành hằng ngày cho luồng hiện tại:
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart LR
     I[ingest: ClickHouse vào raw] --> F[freshness]
     F --> B[Cosmos model tasks và tests]

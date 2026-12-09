@@ -14,6 +14,10 @@ mẫu đi kèm source.
 ## 1. Tư duy thiết kế: một control plane, workload riêng
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     subgraph P[Airflow platform dùng chung]
         UI[API server + UI]
@@ -57,6 +61,10 @@ Node warehouse mô tả **một PostgreSQL instance với database riêng cho t�
 ## 3. Docker: image, container, network, volume
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart LR
     SRC[Source repo + Dockerfile] --> IMG[Image<br/>bản đóng gói code/dependency]
     IMG --> CON[Container<br/>một lần chạy image]
@@ -74,6 +82,10 @@ Compose [base](../../infra/airflow-platform/compose.yaml) khai báo control plan
 ## 4. PostgreSQL nào thật sự dùng chung?
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     META[(Container metadata<br/>DB airflow_meta)]
     WH[(Container warehouse-laplaptech<br/>PostgreSQL 16)]

@@ -28,6 +28,10 @@ Dữ liệu có hai nhóm: catalog/benchmark laptop và clickstream hành vi. Gh
 Bronze/Silver/Gold là **các tầng logic trong cùng database PostgreSQL**, không phải ba server. Project dùng cách tổ chức theo tầng; tên tầng không tự tạo lakehouse, CDC hoặc mô hình star schema đầy đủ.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     CH[("ClickHouse public<br/>catalog và event")]
     subgraph CONTROL["Airflow dùng chung"]
@@ -67,6 +71,10 @@ Database/user riêng giúp giới hạn quyền, nhưng các database cùng inst
 Không có Redis, Celery worker hoặc Flower trong cấu hình LocalExecutor này. LocalExecutor chạy operator process trong môi trường scheduler; operator gọi Docker Engine qua socket để tạo **container workload riêng**, không phải Docker-in-Docker daemon bên trong scheduler.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 sequenceDiagram
     participant S as Airflow operator
     participant E as Docker Engine
@@ -95,6 +103,10 @@ Runtime đọc config từ một volume và ghi artifacts vào volume riêng. St
 ### 1.4. DAG: lịch, dependency, retry và Assets
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     S["07:00 / 19:00 giờ Việt Nam<br/>hoặc Trigger thủ công"] --> I["ingest"]
     I --> F["freshness"] --> B["Cosmos: 31 model tasks"] --> T["dbt_tests"] --> C["collect_dbt_results"] --> R["reconcile"]
@@ -118,6 +130,10 @@ Hai Assets là metadata về kết quả task. Raw Asset phát khi cả task ing
 ### 1.5. Docker: image, source, volume, network và cấu hình
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     SRC["Code + dependency lock"] --> IMG["Runtime image"]
     IMG --> RUN["Task container tạm thời"]
@@ -176,6 +192,10 @@ Source: [clickhouse_to_postgres.py](../../ingestion/clickhouse_to_postgres.py). 
 Các bảng `brand`, `cpu_model`, `gpu_model`, `laptop_model`, `laptop_benchmark_result` được đọc toàn bộ mỗi lượt. Chúng là trạng thái hiện tại của nguồn, không phải lịch sử SCD.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     Q["SELECT toàn bảng nguồn"] --> DF["Tạo DataFrame trong RAM"]
     DF --> EMPTY{"Batch rỗng?"}
@@ -200,6 +220,10 @@ Mỗi bảng commit riêng. Nguồn cũng được query từng bảng, không c
 Watermark raw lấy trực tiếp bằng `MAX(event_received_on_server_timestamp)` trong PostgreSQL, không có bảng checkpoint riêng. Timestamp là epoch giây server nguồn nhận event; hiện nó đồng thời được dùng làm mốc extract và tiêu chí chọn version.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     MODE{"Có đủ start và end?"}
     MODE -->|"có"| RANGE["Kiểm timezone và start nhỏ hơn end"]
@@ -224,6 +248,10 @@ CLI đã hỗ trợ `--start/--end` với ISO-8601 có timezone và khoảng `[s
 Trước ghi, `prepare_event_batch` kiểm ID không NULL/rỗng, watermark chuyển được sang số hữu hạn, tên cột không trùng. JSON dạng Python dict/list được serialize ổn định theo key để so payload. Bước này chưa bảo đảm mọi chuỗi JSON đầu vào hợp lệ hoặc đúng shape; cast JSON trong dbt vẫn có thể lỗi.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     B["Batch nguồn"] --> V["Validate ID / timestamp<br/>chuẩn hóa JSON dict/list"]
     V --> D["Mỗi ID giữ timestamp lớn nhất"]
@@ -256,6 +284,10 @@ Advisory transaction lock phối hợp các writer dùng cùng quy tắc trên *
 ### 2.4. Hai watermark và giới hạn dữ liệu đến muộn
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     CH[("ClickHouse event")]
     CH -->|"MAX raw trừ lookback env"| RAW[("raw event")]
@@ -275,6 +307,10 @@ Một bản Silver từng hợp lệ nhưng Raw được sửa thành thiếu na
 ### 3.1. Các tầng và nơi SQL thực thi
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     CLI["dbt CLI trong runtime<br/>compile SQL và đọc results"] -->|"gửi SQL"| PG
     subgraph PG["PostgreSQL: laplaptech_pipeline_dev"]
@@ -308,6 +344,10 @@ View lưu định nghĩa query, không lưu một snapshot dữ liệu riêng. S
 Silver event kiểm device ID là số nguyên trong khoảng cho phép; ID hợp lệ về định dạng chưa chứng minh laptop đó tồn tại. Join catalog và relationship tests mới kiểm những quan hệ cụ thể. Taxonomy comparison chuẩn hóa nhiều page/action về `CompareDevice`; model tách mảng dùng DISTINCT theo event/laptop để tránh nhân đôi cùng ID trong một event.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     E["Silver event"] --> DAY["Session-day"] --> FUN["Daily step reach"]
     E --> CMP["Comparison event + laptop"] --> CSD["Session-day + laptop"]
@@ -370,6 +410,10 @@ Source: [model_tests.yml](../../dbt/models/model_tests.yml), [SQL tests](../../d
 [exposures.yml](../../dbt/models/exposures.yml) khai báo dashboard phụ thuộc 12 Gold models để thể hiện lineage/owner trong dbt docs. Exposure không tự chạy app, không cấp quyền SQL và không thay data tests.
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     G[("12 Gold tables")] --> Q["Gold reader<br/>query từng bảng"]
     Q --> C["Cache riêng mỗi bảng<br/>TTL 300 giây"]
@@ -389,6 +433,10 @@ flowchart TB
 ### 3.7. CI, fixture và artifacts: kiểm chứng khác vận hành
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     PUSH["Push / pull request"] --> CI["GitHub Actions"]
     CI --> ENV["Cài dependency lock + pip check"]
@@ -409,6 +457,10 @@ Runtime giữ artifact theo run và từng attempt. Model Cosmos lưu dưới `/
 ### 4.1. Failure path và ranh giới transaction
 
 ```mermaid
+---
+config:
+  look: classic
+---
 flowchart TB
     I{"Ingest thành công?"} -->|"không"| I0["Kiểm raw từng bảng<br/>bảng đã commit vẫn mới"]
     I -->|"có"| F{"Freshness pass hoặc warn?"}
