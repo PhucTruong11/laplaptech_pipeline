@@ -1,29 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1196" viewBox="0 0 1400 1196" role="img" aria-labelledby="title description">
-  <title id="title">LaplapTech: public ClickHouse to a local Docker analytics stack</title>
-  <desc id="description">Airflow schedules Docker tasks: Python ingestion, dbt source freshness, the Cosmos model graph, tests, artifact collection, and reconciliation. ClickHouse is the external public source. A local PostgreSQL warehouse contains six raw tables, six Bronze views, thirteen Silver relations and twelve Gold tables. Streamlit reads all twelve Gold models. Airflow metadata uses a separate PostgreSQL database. Named volumes persist state. GitHub Actions tests fixtures in isolation and does not update the active warehouse. Solid green arrows carry data; dashed purple arrows show orchestration or SQL commands.</desc>
-  <defs>
-    <style>
-text{font-family:"Segoe UI",Arial,Helvetica,sans-serif;fill:#edf4ff}
-.title{font-size:38px;font-weight:700;letter-spacing:-.5px}
-.section{font-size:28px;font-weight:700}
-.cardtitle{font-size:24px;font-weight:650}
-.body{font-size:19px;fill:#c0cfe3}
-.small{font-size:17px;fill:#a8bbd4}
-.muted{fill:#a8bbd4}
-.data{fill:none;stroke:#60dfbd;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#data-arrow)}
-.control{fill:none;stroke:#b7abff;stroke-width:2.5;stroke-dasharray:7 6;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#control-arrow)}
-.state{fill:none;stroke:#8195af;stroke-width:2;marker-end:url(#state-arrow)}
-</style>
-    <marker id="data-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 L8 4 L0 8 Z" fill="#60dfbd" />
-    </marker>
-    <marker id="control-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 L8 4 L0 8 Z" fill="#b7abff" />
-    </marker>
-    <marker id="state-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 L8 4 L0 8 Z" fill="#8195af" />
-    </marker>
-    <symbol id="logo-apacheairflow" viewBox="0 0 175 175" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1770" viewBox="0 0 2400 1770" role="img" aria-labelledby="title description">
+<title id="title">LapLapTech system architecture</title>
+<desc id="description">Kiến trúc local Airflow, Cosmos, Docker runtime, warehouse PostgreSQL và hai giao diện người dùng. Luồng batch có watermark/lookback, quality gates và artifacts. Gold commit theo từng model.</desc>
+<defs>
+<style>text{font-family:"Segoe UI",Arial,sans-serif;fill:#142538}.mono{font-family:Consolas,"Courier New",monospace}.flow{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}</style>
+<symbol xmlns="http://www.w3.org/2000/svg" id="logo-apacheairflow" viewBox="0 0 175 175" fill="none">
       <g clip-path="url(#apacheairflow-clip0)">
         <path d="M4.18587 172.44L86.3959 88.1685C86.9109 87.6406 87.0096 86.8244 86.5801 86.2249C81.5792 79.2442 72.3564 78.0343 68.9375 73.3445C58.8101 59.4522 56.2405 51.5891 51.8887 52.0768C51.5847 52.1109 51.3137 52.2745 51.1001 52.4934L21.4015 82.9367C4.31645 100.45 1.86636 139.01 1.41703 171.298C1.39673 172.757 3.1669 173.484 4.18587 172.44Z" fill="#017CEE" />
         <path d="M172.44 170.357L88.1685 88.1466C87.6406 87.6316 86.8244 87.5328 86.2249 87.9623C79.2443 92.9633 78.0344 102.186 73.3445 105.605C59.4522 115.732 51.5891 118.302 52.0768 122.654C52.1109 122.958 52.2745 123.229 52.4935 123.442L82.9367 153.141C100.45 170.226 139.01 172.676 171.298 173.125C172.757 173.146 173.484 171.376 172.44 170.357Z" fill="#00AD46" />
@@ -41,7 +21,10 @@ text{font-family:"Segoe UI",Arial,Helvetica,sans-serif;fill:#edf4ff}
         </clipPath>
       </defs>
     </symbol>
-    <symbol id="logo-dbt" viewBox="0 0 139 32" fill="none">
+
+
+
+<symbol xmlns="http://www.w3.org/2000/svg" id="logo-dbt" viewBox="0 0 139 32" fill="none">
       <mask id="dbt-mask0_1962_449" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="139" height="32">
         <path d="M139 0H0V32H139V0Z" fill="white" />
       </mask>
@@ -58,154 +41,335 @@ text{font-family:"Segoe UI",Arial,Helvetica,sans-serif;fill:#edf4ff}
         <path d="M108.953 15.6408V24.903H106.586C106.586 23.9324 106.586 23.3386 106.643 22.3964L106.507 22.3786C105.452 24.3448 104.346 25.063 102.181 25.063C99.497 25.063 97.979 22.9937 97.979 21.1946C97.979 18.791 99.0704 17.0061 103.041 17.0061H107.457L106.685 17.4257V15.9075C106.685 14.3359 105.978 12.8924 103.603 12.8924C101.228 12.8924 99.6961 14.2079 99.6783 14.2221L98.6473 12.423C98.6473 12.423 100.759 10.7306 103.831 10.7306C106.579 10.7306 108.957 12.2452 108.957 15.6408H108.953ZM102.945 18.887C100.691 18.887 100.137 19.5306 100.137 20.935C100.137 22.4177 101.378 23.0435 102.935 23.0435C105.487 23.0435 106.671 20.9457 106.671 18.887H102.945Z" fill="black" />
       </g>
     </symbol>
-    <symbol id="logo-clickhouse" viewBox="0 0 24 24" fill="#FFCC01">
+
+
+
+<symbol xmlns="http://www.w3.org/2000/svg" id="logo-clickhouse" viewBox="0 0 24 24" fill="#FFCC01">
       <path d="M21.333 10H24v4h-2.667ZM16 1.335h2.667v21.33H16Zm-5.333 0h2.666v21.33h-2.666ZM0 22.665V1.335h2.667v21.33zm5.333-21.33H8v21.33H5.333Z" />
     </symbol>
-    <symbol id="logo-docker" viewBox="0 0 24 24" fill="#2496ED">
+
+
+
+<symbol xmlns="http://www.w3.org/2000/svg" id="logo-docker" viewBox="0 0 24 24" fill="#2496ED">
       <path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z" />
     </symbol>
-    <symbol id="logo-githubactions" viewBox="0 0 24 24" fill="#2088FF">
+
+
+
+<symbol xmlns="http://www.w3.org/2000/svg" id="logo-githubactions" viewBox="0 0 24 24" fill="#2088FF">
       <path d="M10.984 13.836a.5.5 0 0 1-.353-.146l-.745-.743a.5.5 0 1 1 .706-.708l.392.391 1.181-1.18a.5.5 0 0 1 .708.707l-1.535 1.533a.504.504 0 0 1-.354.146zm9.353-.147l1.534-1.532a.5.5 0 0 0-.707-.707l-1.181 1.18-.392-.391a.5.5 0 1 0-.706.708l.746.743a.497.497 0 0 0 .706-.001zM4.527 7.452l2.557-1.585A1 1 0 0 0 7.09 4.17L4.533 2.56A1 1 0 0 0 3 3.406v3.196a1.001 1.001 0 0 0 1.527.85zm2.03-2.436L4 6.602V3.406l2.557 1.61zM24 12.5c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3h-2.08a3.503 3.503 0 0 1-3.46 3 3.502 3.502 0 0 1-3.46-3h-.558c-.972 0-1.85-.399-2.482-1.042V17c0 1.654 1.346 3 3 3h.04c.244-1.693 1.7-3 3.46-3 1.93 0 3.5 1.57 3.5 3.5S13.43 24 11.5 24a3.502 3.502 0 0 1-3.46-3H8c-2.206 0-4-1.794-4-4V9.899A5.008 5.008 0 0 1 0 5c0-2.757 2.243-5 5-5s5 2.243 5 5a5.005 5.005 0 0 1-4.952 4.998A2.482 2.482 0 0 0 7.482 12h.558c.244-1.693 1.7-3 3.46-3a3.502 3.502 0 0 1 3.46 3h2.08a3.503 3.503 0 0 1 3.46-3c1.93 0 3.5 1.57 3.5 3.5zm-15 8c0 1.378 1.122 2.5 2.5 2.5s2.5-1.122 2.5-2.5-1.122-2.5-2.5-2.5S9 19.122 9 20.5zM5 9c2.206 0 4-1.794 4-4S7.206 1 5 1 1 2.794 1 5s1.794 4 4 4zm9 3.5c0-1.378-1.122-2.5-2.5-2.5S9 11.122 9 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm9 0c0-1.378-1.122-2.5-2.5-2.5S18 11.122 18 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm-13 8a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm2 0a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm12 0c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3.002c-.007.001-.013.005-.021.005l-.506.017h-.017a.5.5 0 0 1-.016-.999l.506-.017c.018-.002.035.006.052.007A3.503 3.503 0 0 1 20.5 17c1.93 0 3.5 1.57 3.5 3.5zm-1 0c0-1.378-1.122-2.5-2.5-2.5S18 19.122 18 20.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5z" />
     </symbol>
-    <symbol id="logo-postgresql" viewBox="0 0 24 24" fill="#4169E1">
+
+
+
+<symbol xmlns="http://www.w3.org/2000/svg" id="logo-postgresql" viewBox="0 0 24 24" fill="#4169E1">
       <path d="M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z" />
     </symbol>
-    <symbol id="logo-python" viewBox="0 0 24 24" fill="#3776AB">
+
+
+
+<symbol xmlns="http://www.w3.org/2000/svg" id="logo-python" viewBox="0 0 24 24" fill="#3776AB">
       <path d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z" />
     </symbol>
-    <symbol id="logo-streamlit" viewBox="0 0 24 24" fill="#FF4B4B">
+
+
+
+<symbol xmlns="http://www.w3.org/2000/svg" id="logo-streamlit" viewBox="0 0 24 24" fill="#FF4B4B">
       <path d="M16.673 11.32l6.862-3.618c.233-.136.554.12.442.387L20.463 17.1zm-8.556-.229l3.473-5.187c.203-.328.578-.316.793-.028l7.886 11.75zm-3.375 7.25c-.28 0-.835-.284-.993-.716l-3.72-9.46c-.118-.331.139-.614.48-.464l19.474 10.306c-.149.147-.453.337-.72.334z" />
     </symbol>
-  </defs>
-  <rect x="0" y="0" width="1400" height="1196" rx="20" fill="#0a1323" stroke="none" />
-  <text x="28" y="51" class="title">LaplapTech · local analytics pipeline</text>
-  <text x="30" y="86" class="body" font-size="22" style="font-size:22px;fill:#c0cfe3" fill="#c0cfe3">Public source → validated warehouse → interactive dashboard</text>
-  <text x="30" y="114" class="small" font-size="18" style="font-size:18px">Pinned stack: Airflow 3.3.2  /  Python 3.13  /  PostgreSQL 16  /  dbt</text>
-  <rect x="292" y="140" width="1080" height="824" rx="20" fill="#0f1c30" stroke="#316d9d" stroke-width="2" />
-  <use href="#logo-docker" x="318" y="166" width="48" height="48" />
-  <text x="384" y="191" class="section">Docker Desktop · Linux Engine</text>
-  <text x="384" y="220" class="body">One local platform · isolated task containers · persistent state</text>
-  <text x="28" y="181" class="small" font-size="17" style="font-size:17px;fill:#e4edff" fill="#e4edff" font-weight="700">HOW TO READ</text>
-  <path d="M30 213 H76" class="data" />
-  <text x="92" y="220" class="small" font-size="18" style="font-size:18px">Data movement</text>
-  <path d="M30 257 H76" class="control" />
-  <text x="92" y="264" class="small" font-size="18" style="font-size:18px">Control / SQL</text>
-  <path d="M30 301 H76" class="state" />
-  <text x="92" y="308" class="small" font-size="18" style="font-size:18px">Metadata state</text>
-  <text x="28" y="358" class="small" font-size="17" style="font-size:17px;fill:#8fa7c8" fill="#8fa7c8" font-weight="700">SOURCE OUTSIDE DOCKER</text>
-  <rect x="316" y="248" width="790" height="160" rx="14" fill="#192a44" stroke="#5a548d" />
-  <use href="#logo-apacheairflow" x="340" y="270" width="46" height="46" />
-  <text x="403" y="301" class="section">Apache Airflow</text>
-  <text x="624" y="301" class="body" font-size="21" style="font-size:21px;fill:#c8beff" fill="#c8beff">LocalExecutor</text>
-  <text x="340" y="334" class="body">07:00 + 19:00 VN · catchup off · one active run · RAM pool: 4 slots</text>
-  <rect x="340" y="355" width="186" height="33" rx="8" fill="#223755" stroke="#425876" />
-  <text x="433.0" y="377" class="small" text-anchor="middle" font-size="16" style="font-size:16px;fill:#dce7f8" fill="#dce7f8">API server :8080</text>
-  <rect x="542" y="355" width="240" height="33" rx="8" fill="#223755" stroke="#425876" />
-  <text x="662.0" y="377" class="small" text-anchor="middle" font-size="16" style="font-size:16px;fill:#dce7f8" fill="#dce7f8">Scheduler + DockerOperator</text>
-  <rect x="798" y="355" width="284" height="33" rx="8" fill="#223755" stroke="#425876" />
-  <text x="940.0" y="377" class="small" text-anchor="middle" font-size="16" style="font-size:16px;fill:#dce7f8" fill="#dce7f8">DAG processor · read-only DAG</text>
-  <rect x="1130" y="248" width="218" height="160" rx="14" fill="#17263c" stroke="#465b78" />
-  <rect x="1147" y="269" width="37" height="35" rx="7" fill="#f5f8fc" stroke="#c6d4e4" />
-  <use href="#logo-postgresql" x="1152" y="273" width="27" height="27" />
-  <text x="1194" y="294" class="cardtitle" font-size="19" style="font-size:19px">PostgreSQL 16</text>
-  <text x="1150" y="331" class="body" font-size="20" style="font-size:20px">Airflow metadata</text>
-  <text x="1150" y="360" class="small" font-size="19" style="font-size:19px">airflow_meta</text>
-  <text x="1150" y="387" class="small" font-size="17" style="font-size:17px">Runs · tasks · config</text>
-  <path d="M1107 324 H1123" class="state" />
-  <path d="M662 408 V422 H436 V456" class="control" />
-  <text x="466" y="449" class="small" font-size="19" style="font-size:19px;fill:#c8beff" fill="#c8beff">Scheduler creates containers through Docker Engine</text>
-  <rect x="28" y="464" width="240" height="148" rx="14" fill="#222a2b" stroke="#75682d" />
-  <use href="#logo-clickhouse" x="48" y="488" width="36" height="36" />
-  <text x="101" y="515" class="cardtitle" font-size="25" style="font-size:25px">ClickHouse</text>
-  <text x="48" y="555" class="body" font-size="21" style="font-size:21px">Public dataset</text>
-  <text x="48" y="585" class="body" font-size="19" style="font-size:19px">5 snapshots + events</text>
-  <path d="M269 538 H316" class="data" />
-  <rect x="324" y="464" width="224" height="148" rx="14" fill="#192a44" stroke="#5a548d" />
-  <rect x="339" y="483" width="40" height="38" rx="7" fill="#f5f8fc" stroke="#c6d4e4" />
-  <use href="#logo-python" x="344" y="487" width="30" height="30" />
-  <text x="390" y="510" class="cardtitle" font-size="21" style="font-size:21px">Python</text>
-  <text x="523" y="510" class="small" text-anchor="end" font-size="18" style="font-size:18px;fill:#c8beff" fill="#c8beff">01</text>
-  <text x="344" y="551" class="cardtitle" font-size="25" style="font-size:25px">ingest</text>
-  <text x="344" y="578" class="body" font-size="17.5" style="font-size:17.5px">5 snapshots + events</text>
-  <text x="344" y="601" class="small" font-size="16.5" style="font-size:16.5px">2h lookback · ID upsert</text>
-  <rect x="588" y="464" width="224" height="148" rx="14" fill="#192a44" stroke="#5a548d" />
-  <rect x="608" y="485" width="106" height="31" rx="7" fill="#f5f8fc" stroke="#c6d4e4" />
-  <use href="#logo-dbt" x="613" y="489" width="96" height="23" />
-  <text x="787" y="510" class="small" text-anchor="end" font-size="18" style="font-size:18px;fill:#c8beff" fill="#c8beff">02</text>
-  <text x="608" y="551" class="cardtitle" font-size="25" style="font-size:25px">freshness</text>
-  <text x="608" y="578" class="body" font-size="17.5" style="font-size:17.5px">Warn 24h / fail 48h</text>
-  <text x="608" y="601" class="small" font-size="16.5" style="font-size:16.5px">dbt source freshness</text>
-  <rect x="852" y="464" width="224" height="148" rx="14" fill="#192a44" stroke="#5a548d" />
-  <rect x="872" y="485" width="106" height="31" rx="7" fill="#f5f8fc" stroke="#c6d4e4" />
-  <use href="#logo-dbt" x="877" y="489" width="96" height="23" />
-  <text x="1051" y="510" class="small" text-anchor="end" font-size="18" style="font-size:18px;fill:#c8beff" fill="#c8beff">03</text>
-  <text x="872" y="551" class="cardtitle" font-size="25" style="font-size:25px">Cosmos + tests</text>
-  <text x="872" y="578" class="body" font-size="17.5" style="font-size:17.5px">31 models · 47 tests</text>
-  <text x="872" y="601" class="small" font-size="16.5" style="font-size:16.5px">SQL runs in PostgreSQL</text>
-  <rect x="1116" y="464" width="224" height="148" rx="14" fill="#192a44" stroke="#5a548d" />
-  <rect x="1131" y="483" width="40" height="38" rx="7" fill="#f5f8fc" stroke="#c6d4e4" />
-  <use href="#logo-python" x="1136" y="487" width="30" height="30" />
-  <text x="1182" y="510" class="cardtitle" font-size="21" style="font-size:21px">Python</text>
-  <text x="1315" y="510" class="small" text-anchor="end" font-size="18" style="font-size:18px;fill:#c8beff" fill="#c8beff">04</text>
-  <text x="1136" y="551" class="cardtitle" font-size="25" style="font-size:25px">reconcile</text>
-  <text x="1136" y="578" class="body" font-size="17.5" style="font-size:17.5px">IDs / rows / daily totals</text>
-  <text x="1136" y="601" class="small" font-size="16.5" style="font-size:16.5px">Validated Gold asset</text>
-  <path d="M555 538 H580" class="control" />
-  <path d="M819 538 H844" class="control" />
-  <path d="M1083 538 H1108" class="control" />
-  <path d="M700 612 V656 H760 V668" class="control" />
-  <path d="M964 612 V668" class="control" />
-  <path d="M1228 612 V640 H1082 V668" class="control" />
-  <text x="536" y="643" class="small" font-size="17" style="font-size:17px;fill:#c8beff" fill="#c8beff">Freshness queries</text>
-  <text x="829" y="643" class="small" font-size="17" style="font-size:17px;fill:#c8beff" fill="#c8beff">Models + tests</text>
-  <rect x="316" y="676" width="810" height="202" rx="14" fill="#162a3c" stroke="#3d7692" />
-  <rect x="336" y="697" width="42" height="40" rx="7" fill="#f5f8fc" stroke="#c6d4e4" />
-  <use href="#logo-postgresql" x="341" y="701" width="32" height="32" />
-  <text x="394" y="722" class="cardtitle" font-size="25" style="font-size:25px">PostgreSQL 16 · analytics warehouse</text>
-  <text x="394" y="751" class="small" font-size="18" style="font-size:18px">Host :55434  /  warehouse-laplaptech:5432</text>
-  <rect x="336" y="770" width="172" height="88" rx="10" fill="#1b3548" stroke="#80c4e7" />
-  <text x="422" y="805" class="cardtitle" text-anchor="middle" font-size="25" style="font-size:25px;fill:#80c4e7" fill="#80c4e7">Raw</text>
-  <text x="422" y="837" class="body" text-anchor="middle" font-size="20" style="font-size:20px">6 tables</text>
-  <rect x="534" y="770" width="172" height="88" rx="10" fill="#1b3548" stroke="#d7ad7b" />
-  <text x="620" y="805" class="cardtitle" text-anchor="middle" font-size="25" style="font-size:25px;fill:#d7ad7b" fill="#d7ad7b">Bronze</text>
-  <text x="620" y="837" class="body" text-anchor="middle" font-size="20" style="font-size:20px">6 views</text>
-  <rect x="732" y="770" width="172" height="88" rx="10" fill="#1b3548" stroke="#c7d7e5" />
-  <text x="818" y="805" class="cardtitle" text-anchor="middle" font-size="25" style="font-size:25px;fill:#c7d7e5" fill="#c7d7e5">Silver</text>
-  <text x="818" y="837" class="body" text-anchor="middle" font-size="20" style="font-size:20px">13 relations</text>
-  <rect x="930" y="770" width="172" height="88" rx="10" fill="#1b3548" stroke="#f3cc73" />
-  <text x="1016" y="805" class="cardtitle" text-anchor="middle" font-size="25" style="font-size:25px;fill:#f3cc73" fill="#f3cc73">Gold</text>
-  <text x="1016" y="837" class="body" text-anchor="middle" font-size="20" style="font-size:20px">12 tables</text>
-  <path d="M513 814 H527" class="data" />
-  <path d="M711 814 H725" class="data" />
-  <path d="M909 814 H923" class="data" />
-  <path d="M436 612 V646 H304 V814 H328" class="data" />
-  <rect x="1150" y="676" width="198" height="202" rx="14" fill="#282438" stroke="#865466" />
-  <use href="#logo-streamlit" x="1168" y="700" width="32" height="32" />
-  <text x="1213" y="724" class="cardtitle" font-size="23" style="font-size:23px">Streamlit</text>
-  <text x="1168" y="765" class="cardtitle" font-size="23" style="font-size:23px">Analytics UI</text>
-  <text x="1168" y="798" class="body" font-size="18" style="font-size:18px">5 tabs · 12 Gold</text>
-  <text x="1168" y="826" class="body" font-size="18" style="font-size:18px">localhost:8501</text>
-  <text x="1168" y="855" class="small" font-size="16" style="font-size:16px">Read only · cache 300s</text>
-  <path d="M1103 814 H1142" class="data" />
-  <rect x="316" y="904" width="1032" height="40" rx="9" fill="#13273a" stroke="#314b67" />
-  <text x="832" y="931" class="small" text-anchor="middle" font-size="18" style="font-size:18px;fill:#b6cde4" fill="#b6cde4">NAMED VOLUMES   warehouse · metadata · config · logs · artifacts</text>
-  <rect x="28" y="994" width="1344" height="142" rx="16" fill="#141f32" stroke="#475d7c" />
-  <rect x="45" y="1014" width="44" height="42" rx="7" fill="#f5f8fc" stroke="#c6d4e4" />
-  <use href="#logo-githubactions" x="50" y="1018" width="34" height="34" />
-  <text x="103" y="1047" class="section" font-size="26" style="font-size:26px">GitHub Actions</text>
-  <text x="50" y="1082" class="body" font-size="19" style="font-size:19px">PR / push develop + main</text>
-  <text x="50" y="1112" class="small" font-size="18" style="font-size:18px">CI · isolated PostgreSQL test DB</text>
-  <rect x="428" y="1018" width="280" height="96" rx="10" fill="#1b2a42" stroke="#3e5472" />
-  <text x="446" y="1049" class="cardtitle" font-size="23" style="font-size:23px">Python tests</text>
-  <text x="446" y="1079" class="body" font-size="17" style="font-size:17px">Unit + SQL integration</text>
-  <text x="446" y="1103" class="small" font-size="16.5" style="font-size:16.5px">43 tests at latest validation</text>
-  <rect x="730" y="1018" width="280" height="96" rx="10" fill="#1b2a42" stroke="#3e5472" />
-  <text x="748" y="1049" class="cardtitle" font-size="23" style="font-size:23px">Fixture dbt build</text>
-  <text x="748" y="1079" class="body" font-size="17" style="font-size:17px">Full build + incremental replay</text>
-  <text x="748" y="1103" class="small" font-size="16.5" style="font-size:16.5px">31 models / 47 data tests</text>
-  <rect x="1032" y="1018" width="316" height="96" rx="10" fill="#1b2a42" stroke="#3e5472" />
-  <text x="1050" y="1049" class="cardtitle" font-size="23" style="font-size:23px">Dashboard AppTest</text>
-  <text x="1050" y="1079" class="body" font-size="17" style="font-size:17px">Reads all 12 fixture Gold models</text>
-  <text x="1050" y="1103" class="small" font-size="16.5" style="font-size:16.5px">No ETL to the active warehouse</text>
-  <text x="30" y="1174" class="small" font-size="17" style="font-size:17px">Docker off → local scheduling stops. Data persists on volumes. Gold is validated per run; publication is not atomic across all models.</text>
+
+
+
+<filter id="shadow" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#233850" flood-opacity=".045"/></filter>
+<marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#087f73" stroke-width="1.6"/></marker>
+<marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#7951c5" stroke-width="1.6"/></marker>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#2867ba" stroke-width="1.6"/></marker>
+<marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#bb7115" stroke-width="1.6"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#bc5360" stroke-width="1.6"/></marker>
+<marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#64788e" stroke-width="1.6"/></marker>
+<symbol id="icon-person" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 23v-4a8 8 0 0 1 16 0v4"/></symbol>
+<symbol id="icon-file" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l5 5v16H5z M15 2v6h5 M8 12h8 M8 16h8 M8 20h5"/></symbol>
+<symbol id="icon-browser" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="21" height="18" rx="2"/><path d="M2 8h21 M5 5.5h1 M8 5.5h1 M11 5.5h1"/></symbol>
+<symbol id="icon-shield" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 4v6c0 6-9 11-9 11S3 18 3 12V6z M7 12l3 3 7-7"/></symbol>
+<symbol id="icon-volume" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5 M3 12c0 4 18 4 18 0"/></symbol>
+<symbol id="icon-clock" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 5v7l5 3"/></symbol>
+<symbol id="icon-layers" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l11 6-11 6L1 8z M1 13l11 6 11-6 M1 18l11 6 11-6"/></symbol>
+<symbol id="icon-key" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5"/><path d="M12 12l10 10 M17 17l3-3 M20 20l3-3"/></symbol>
+<symbol id="icon-check" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M6 12l4 4 8-9"/></symbol>
+</defs>
+<rect x="0" y="0" width="2400" height="1770" rx="0" fill="#f8fafd" stroke="none" stroke-width="1.3"/>
+<text x="42" y="39" font-size="15" font-weight="700" style="fill:#087f73" text-anchor="start" class="mono">LAPLAPTECH / SYSTEM ARCHITECTURE</text>
+<text x="40" y="91" font-size="39" font-weight="700" style="fill:#142538" text-anchor="start">Từ dữ liệu nguồn đến giao diện phân tích</text>
+<text x="42" y="128" font-size="18" font-weight="400" style="fill:#52677e" text-anchor="start">Batch ELT · Airflow điều phối container · PostgreSQL thực thi SQL · Streamlit đọc Gold</text>
+<rect x="1880" y="26" width="480" height="104" rx="12" fill="white" stroke="#d5dfeb" stroke-width="1.3"/>
+<text x="1904" y="62" font-size="22" font-weight="650" style="fill:#142538" text-anchor="start">36 Airflow tasks · 31 dbt models</text>
+<text x="1904" y="94" font-size="17" font-weight="400" style="fill:#52677e" text-anchor="start">47 data tests · 6 sources · 1 exposure</text>
+<rect x="40" y="180" width="285" height="1090" rx="16" fill="#f0f4f9" stroke="#d5dfeb" stroke-width="1.3" stroke-dasharray="6 5"/>
+<text x="62" y="211" font-size="14" font-weight="700" style="fill:#64788e" text-anchor="start" class="mono">EXTERNAL SOURCE</text>
+<text x="62" y="238" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Nguồn công khai có xác thực</text>
+<rect x="355" y="180" width="1510" height="330" rx="16" fill="#f0f4f9" stroke="#d5dfeb" stroke-width="1.3"/>
+<text x="377" y="211" font-size="14" font-weight="700" style="fill:#7951c5" text-anchor="start" class="mono">SHARED CONTROL PLANE</text>
+<text x="377" y="238" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Docker Compose · Airflow 3.3.2 · LocalExecutor · Cosmos 1.15.1</text>
+<rect x="355" y="540" width="1510" height="420" rx="16" fill="#f0f4f9" stroke="#d5dfeb" stroke-width="1.3"/>
+<text x="377" y="571" font-size="14" font-weight="700" style="fill:#087f73" text-anchor="start" class="mono">PROJECT RUNTIME · ON DEMAND</text>
+<text x="377" y="598" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">BudgetDockerOperator tạo container riêng cho từng task · runtime tag theo SHA manifest</text>
+<rect x="355" y="995" width="1510" height="275" rx="16" fill="#f0f4f9" stroke="#d5dfeb" stroke-width="1.3"/>
+<text x="377" y="1026" font-size="14" font-weight="700" style="fill:#2867ba" text-anchor="start" class="mono">WAREHOUSE · PostgreSQL 16</text>
+<text x="377" y="1053" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">warehouse-laplaptech:5432 · database laplaptech_pipeline_dev · role ghi laplaptech_pipeline</text>
+<rect x="1900" y="180" width="460" height="1090" rx="16" fill="#f0f4f9" stroke="#d5dfeb" stroke-width="1.3"/>
+<text x="1922" y="211" font-size="14" font-weight="700" style="fill:#bc5360" text-anchor="start" class="mono">USER INTERFACES</text>
+<text x="1922" y="238" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Airflow vận hành · Streamlit phân tích</text>
+<rect x="60" y="284" width="245" height="338" rx="12" fill="#fff7e8" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#logo-clickhouse" x="78" y="303" width="28" height="28" color="#bb7115"/>
+<text x="118" y="323" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">ClickHouse</text>
+<text x="80" y="352" font-size="15" font-weight="400" style="fill:#bb7115" text-anchor="start">HTTPS · port 443</text>
+<path d="M80 370 H285" stroke="#dbe5ee"/>
+<text x="80" y="398" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">5 bảng catalog /</text>
+<text x="80" y="425" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">benchmark snapshot</text>
+<text x="80" y="452" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">1 bảng clickstream</text>
+<text x="80" y="479" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">đọc incremental</text>
+<text x="80" y="506" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start"></text>
+<text x="80" y="533" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Server-received time</text>
+<text x="80" y="560" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">dùng làm watermark</text>
+<rect x="60" y="700" width="245" height="268" rx="12" fill="#ebf9f3" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-clock" x="78" y="719" width="28" height="28" color="#087f73"/>
+<text x="118" y="739" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Cửa sổ nạp</text>
+<text x="80" y="768" font-size="15" font-weight="400" style="fill:#087f73" text-anchor="start">Mặc định 7.200 giây</text>
+<path d="M80 786 H285" stroke="#dbe5ee"/>
+<text x="80" y="814" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">MAX Raw − lookback</text>
+<text x="80" y="841" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Dedup theo event ID</text>
+<text x="80" y="868" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Giữ version mới nhất</text>
+<text x="80" y="895" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Xung đột cùng version</text>
+<text x="80" y="922" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">→ dừng để kiểm tra</text>
+<text x="63" y="1021" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Raw và Silver dùng</text>
+<text x="63" y="1049" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">cùng lookback, mỗi tầng</text>
+<text x="63" y="1077" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">giữ MAX riêng.</text>
+<text x="63" y="1105" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start"></text>
+<text x="63" y="1133" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Event ngoài cutoff</text>
+<text x="63" y="1161" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">cần recovery theo khoảng.</text>
+<rect x="385" y="270" width="305" height="193" rx="12" fill="#f6f8fb" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-file" x="403" y="289" width="28" height="28" color="#64788e"/>
+<text x="443" y="309" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">DAG + manifest</text>
+<text x="405" y="338" font-size="15" font-weight="400" style="fill:#64788e" text-anchor="start">Repo LapLapTech · bind mount RO</text>
+<path d="M405 356 H670" stroke="#dbe5ee"/>
+<text x="405" y="384" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">laplaptech_pipeline.py</text>
+<text x="405" y="411" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">manifest.json → graph dbt</text>
+<text x="405" y="438" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Image release theo SHA</text>
+<rect x="740" y="270" width="650" height="193" rx="12" fill="#f3effd" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#logo-apacheairflow" x="758" y="289" width="28" height="28" color="#7951c5"/>
+<text x="798" y="309" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Airflow + Cosmos</text>
+<text x="760" y="338" font-size="15" font-weight="400" style="fill:#7951c5" text-anchor="start">07:00 / 19:00 · Asia/Ho_Chi_Minh</text>
+<path d="M760 356 H1370" stroke="#dbe5ee"/>
+<text x="760" y="384" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">DAG processor  →  Scheduler + LocalExecutor  →  Docker Engine</text>
+<text x="760" y="411" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">1 active run · 1 active task · platform_memory 4 slots</text>
+<text x="760" y="438" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">API server / UI · state, retries và logs theo task</text>
+<rect x="1440" y="270" width="390" height="193" rx="12" fill="#edf5ff" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#logo-postgresql" x="1458" y="289" width="28" height="28" color="#2867ba"/>
+<text x="1498" y="309" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Metadata PostgreSQL</text>
+<text x="1460" y="338" font-size="15" font-weight="400" style="fill:#2867ba" text-anchor="start">metadata:5432 / airflow_meta</text>
+<path d="M1460 356 H1810" stroke="#dbe5ee"/>
+<text x="1460" y="384" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">DAG runs · task states · users</text>
+<text x="1460" y="411" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Pool và lịch điều phối</text>
+<text x="1460" y="438" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Volume metadata riêng</text>
+<path d="M690 367 L740 367" class="flow" stroke="#7951c5" marker-end="url(#arrow-purple)"/>
+<circle cx="715" cy="367" r="17" fill="white" stroke="#7951c5" stroke-width="1.7"/>
+<text x="715" y="371.5" font-size="12.5" font-weight="700" style="fill:#7951c5" text-anchor="middle" class="mono">O1</text>
+<path d="M1390 367 L1440 367" class="flow" stroke="#7951c5" marker-end="url(#arrow-purple)"/>
+<circle cx="1415" cy="367" r="17" fill="white" stroke="#7951c5" stroke-width="1.7"/>
+<text x="1415" y="371.5" font-size="12.5" font-weight="700" style="fill:#7951c5" text-anchor="middle" class="mono">O2</text>
+<path d="M1070 463 L1070 611" class="flow" stroke="#7951c5" marker-end="url(#arrow-purple)"/>
+<circle cx="1070" cy="526" r="17" fill="white" stroke="#7951c5" stroke-width="1.7"/>
+<text x="1070" y="530.5" font-size="12.5" font-weight="700" style="fill:#7951c5" text-anchor="middle" class="mono">O3</text>
+<use href="#logo-docker" x="388" y="621" width="29" height="29" color="#142538"/>
+<text x="430" y="645" font-size="18" font-weight="600" style="fill:#142538" text-anchor="start">Docker Engine · task UID 10001 · config read-only · artifacts theo run / attempt</text>
+<use href="#logo-dbt" x="1688" y="620" width="112" height="26"/>
+<path d="M305 455 L335 455 L335 755 L410 755" class="flow" stroke="#087f73" marker-end="url(#arrow-teal)"/>
+<circle cx="335" cy="676" r="17" fill="white" stroke="#087f73" stroke-width="1.7"/>
+<text x="335" y="680.5" font-size="12.5" font-weight="700" style="fill:#087f73" text-anchor="middle" class="mono">B1</text>
+<rect x="410" y="690" width="200" height="130" rx="12" fill="#ebf9f3" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="430" y="729" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">ingest</text>
+<text x="430" y="758" font-size="15" font-weight="400" style="fill:#087f73" text-anchor="start">Python</text>
+<path d="M430 776 H590" stroke="#dbe5ee"/>
+<text x="430" y="804" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">5 snapshots + events</text>
+<polygon points="670,690 760,690 780,755.0 760,820 670,820 650,755.0" fill="#fff7e8" stroke="#dcba7b" stroke-width="1.5"/>
+<text x="715.0" y="725" font-size="18" font-weight="650" style="fill:#875018" text-anchor="middle">Freshness</text>
+<text x="715.0" y="755" font-size="15" font-weight="400" style="fill:#875018" text-anchor="middle">Raw timestamp</text>
+<text x="715.0" y="779" font-size="15" font-weight="400" style="fill:#875018" text-anchor="middle">warn &gt;24h</text>
+<text x="715.0" y="803" font-size="15" font-weight="400" style="fill:#875018" text-anchor="middle">fail &gt;48h</text>
+<rect x="820" y="690" width="260" height="130" rx="12" fill="#ebf9f3" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#logo-python" x="838" y="709" width="28" height="28" color="#087f73"/>
+<text x="878" y="729" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">31 model tasks</text>
+<text x="840" y="758" font-size="15" font-weight="400" style="fill:#087f73" text-anchor="start">dbt run · Cosmos graph</text>
+<path d="M840 776 H1060" stroke="#dbe5ee"/>
+<text x="840" y="804" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Bronze → Silver → Gold</text>
+<polygon points="1140,690 1230,690 1250,755.0 1230,820 1140,820 1120,755.0" fill="#fff7e8" stroke="#dcba7b" stroke-width="1.5"/>
+<text x="1185.0" y="725" font-size="18" font-weight="650" style="fill:#875018" text-anchor="middle">dbt tests</text>
+<text x="1185.0" y="755" font-size="15" font-weight="400" style="fill:#875018" text-anchor="middle">47 data tests</text>
+<text x="1185.0" y="779" font-size="15" font-weight="400" style="fill:#875018" text-anchor="middle">sau model</text>
+<text x="1185.0" y="803" font-size="15" font-weight="400" style="fill:#875018" text-anchor="middle">graph</text>
+<rect x="1290" y="690" width="210" height="130" rx="12" fill="#f3effd" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-check" x="1308" y="709" width="28" height="28" color="#7951c5"/>
+<text x="1348" y="729" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Collector</text>
+<text x="1310" y="758" font-size="15" font-weight="400" style="fill:#7951c5" text-anchor="start">Release / run / attempt</text>
+<path d="M1310 776 H1480" stroke="#dbe5ee"/>
+<text x="1310" y="804" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Đủ artifacts mới đi tiếp</text>
+<polygon points="1560,690 1780,690 1800,755.0 1780,820 1560,820 1540,755.0" fill="#fff7e8" stroke="#dcba7b" stroke-width="1.5"/>
+<text x="1670.0" y="725" font-size="18" font-weight="650" style="fill:#875018" text-anchor="middle">Reconcile</text>
+<text x="1670.0" y="755" font-size="15" font-weight="400" style="fill:#875018" text-anchor="middle">6 / 6 / 13 / 12 relations</text>
+<text x="1670.0" y="779" font-size="15" font-weight="400" style="fill:#875018" text-anchor="middle">ID · count · daily KPI</text>
+<path d="M610 755 L650 755" class="flow" stroke="#087f73" marker-end="url(#arrow-teal)"/>
+<path d="M780 755 L820 755" class="flow" stroke="#087f73" marker-end="url(#arrow-teal)"/>
+<path d="M1080 755 L1120 755" class="flow" stroke="#087f73" marker-end="url(#arrow-teal)"/>
+<path d="M1250 755 L1290 755" class="flow" stroke="#087f73" marker-end="url(#arrow-teal)"/>
+<path d="M1500 755 L1540 755" class="flow" stroke="#087f73" marker-end="url(#arrow-teal)"/>
+<text x="410" y="859" font-size="15" font-weight="600" style="fill:#087f73" text-anchor="start">Raw Asset sau ingest</text>
+<text x="1800" y="859" font-size="15" font-weight="600" style="fill:#7951c5" text-anchor="end">Validated Gold Asset sau reconcile</text>
+<text x="410" y="909" font-size="17" font-weight="400" style="fill:#52677e" text-anchor="start">Quality gate lỗi → downstream dừng. Các bảng đã commit vẫn còn trong warehouse.</text>
+<path d="M410 795 L370 795 L370 1160 L385 1160" class="flow" stroke="#087f73" marker-end="url(#arrow-teal)"/>
+<circle cx="370" cy="975" r="17" fill="white" stroke="#087f73" stroke-width="1.7"/>
+<text x="370" y="979.5" font-size="12.5" font-weight="700" style="fill:#087f73" text-anchor="middle" class="mono">B2</text>
+<path d="M950 820 L950 840 L1810 840 L1810 995" class="flow" stroke="#2867ba" marker-end="url(#arrow-blue)" stroke-dasharray="6 5"/>
+<circle cx="1810" cy="975" r="17" fill="white" stroke="#2867ba" stroke-width="1.7"/>
+<text x="1810" y="979.5" font-size="12.5" font-weight="700" style="fill:#2867ba" text-anchor="middle" class="mono">Q1</text>
+<rect x="385" y="1080" width="285" height="177" rx="12" fill="#f6f8fb" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-volume" x="403" y="1099" width="28" height="28" color="#64788e"/>
+<text x="443" y="1119" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Raw</text>
+<text x="405" y="1148" font-size="15" font-weight="400" style="fill:#64788e" text-anchor="start">6 tables</text>
+<path d="M405 1166 H650" stroke="#dbe5ee"/>
+<text x="405" y="1194" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">5 catalog snapshots</text>
+<text x="405" y="1221" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Event upsert theo ID</text>
+<text x="405" y="1248" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Atomic từng bảng</text>
+<rect x="710" y="1080" width="285" height="177" rx="12" fill="#fff7e8" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-volume" x="728" y="1099" width="28" height="28" color="#bb7115"/>
+<text x="768" y="1119" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Bronze</text>
+<text x="730" y="1148" font-size="15" font-weight="400" style="fill:#bb7115" text-anchor="start">6 views</text>
+<path d="M730 1166 H975" stroke="#dbe5ee"/>
+<text x="730" y="1194" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Ánh xạ source()</text>
+<text x="730" y="1221" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Đọc dữ liệu Raw</text>
+<text x="730" y="1248" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Dependency qua ref()</text>
+<rect x="1035" y="1080" width="350" height="177" rx="12" fill="#edf5ff" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-volume" x="1053" y="1099" width="28" height="28" color="#2867ba"/>
+<text x="1093" y="1119" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Silver</text>
+<text x="1055" y="1148" font-size="15" font-weight="400" style="fill:#2867ba" text-anchor="start">12 views + 1 incremental</text>
+<path d="M1055 1166 H1365" stroke="#dbe5ee"/>
+<text x="1055" y="1194" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Parse JSON · chuẩn hóa</text>
+<text x="1055" y="1221" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Event unique_key = id</text>
+<text x="1055" y="1248" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Session-day · VN timezone</text>
+<rect x="1425" y="1080" width="405" height="177" rx="12" fill="#ebf9f3" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-volume" x="1443" y="1099" width="28" height="28" color="#087f73"/>
+<text x="1483" y="1119" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Gold</text>
+<text x="1445" y="1148" font-size="15" font-weight="400" style="fill:#087f73" text-anchor="start">12 tables</text>
+<path d="M1445 1166 H1810" stroke="#dbe5ee"/>
+<text x="1445" y="1194" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Daily KPI · brand / hardware</text>
+<text x="1445" y="1221" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Behavior · benchmark / pin</text>
+<text x="1445" y="1248" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Commit riêng từng model</text>
+<path d="M670 1160 L710 1160" class="flow" stroke="#2867ba" marker-end="url(#arrow-blue)"/>
+<circle cx="690.0" cy="1160" r="17" fill="white" stroke="#2867ba" stroke-width="1.7"/>
+<text x="690.0" y="1164.5" font-size="12.5" font-weight="700" style="fill:#2867ba" text-anchor="middle" class="mono">B3</text>
+<path d="M995 1160 L1035 1160" class="flow" stroke="#2867ba" marker-end="url(#arrow-blue)"/>
+<circle cx="1015.0" cy="1160" r="17" fill="white" stroke="#2867ba" stroke-width="1.7"/>
+<text x="1015.0" y="1164.5" font-size="12.5" font-weight="700" style="fill:#2867ba" text-anchor="middle" class="mono">B4</text>
+<path d="M1385 1160 L1425 1160" class="flow" stroke="#2867ba" marker-end="url(#arrow-blue)"/>
+<circle cx="1405.0" cy="1160" r="17" fill="white" stroke="#2867ba" stroke-width="1.7"/>
+<text x="1405.0" y="1164.5" font-size="12.5" font-weight="700" style="fill:#2867ba" text-anchor="middle" class="mono">B5</text>
+<rect x="1930" y="270" width="400" height="138" rx="12" fill="#f6f8fb" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-person" x="1948" y="289" width="28" height="28" color="#64788e"/>
+<text x="1988" y="309" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Operator / analyst</text>
+<text x="1950" y="338" font-size="15" font-weight="400" style="fill:#64788e" text-anchor="start">Truy cập qua trình duyệt local</text>
+<path d="M1950 356 H2310" stroke="#dbe5ee"/>
+<text x="1950" y="384" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Theo dõi pipeline hoặc xem dữ liệu</text>
+<rect x="1930" y="458" width="400" height="172" rx="12" fill="#f3effd" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#logo-apacheairflow" x="1948" y="477" width="28" height="28" color="#7951c5"/>
+<text x="1988" y="497" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Airflow UI</text>
+<text x="1950" y="526" font-size="15" font-weight="400" style="fill:#7951c5" text-anchor="start">127.0.0.1:8080</text>
+<path d="M1950 544 H2310" stroke="#dbe5ee"/>
+<text x="1950" y="572" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Runs · Graph · logs · retries</text>
+<text x="1950" y="599" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Trigger / pause bằng tài khoản Airflow</text>
+<path d="M1280 463 L1280 491 L1882 491 L1882 552 L1930 552" class="flow" stroke="#7951c5" marker-end="url(#arrow-purple)"/>
+<circle cx="1818" cy="491" r="17" fill="white" stroke="#7951c5" stroke-width="1.7"/>
+<text x="1818" y="495.5" font-size="12.5" font-weight="700" style="fill:#7951c5" text-anchor="middle" class="mono">U1</text>
+<rect x="1930" y="675" width="400" height="335" rx="12" fill="#fff1f2" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#logo-streamlit" x="1948" y="694" width="28" height="28" color="#bc5360"/>
+<text x="1988" y="714" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Streamlit dashboard</text>
+<text x="1950" y="743" font-size="15" font-weight="400" style="fill:#bc5360" text-anchor="start">127.0.0.1:8501 · profile dashboard</text>
+<path d="M1950 761 H2310" stroke="#dbe5ee"/>
+<text x="1950" y="789" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Overview</text>
+<text x="1950" y="816" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Brands &amp; hardware</text>
+<text x="1950" y="843" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Behavior</text>
+<text x="1950" y="870" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Performance</text>
+<text x="1950" y="897" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Catalog</text>
+<text x="1950" y="924" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start"></text>
+<text x="1950" y="951" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">SELECT public_gold · cache 300 giây</text>
+<text x="1950" y="978" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Reader laplaptech_dashboard</text>
+<path d="M1830 1160 L1882 1160 L1882 858 L1930 858" class="flow" stroke="#2867ba" marker-end="url(#arrow-blue)"/>
+<circle cx="1882" cy="1040" r="17" fill="white" stroke="#2867ba" stroke-width="1.7"/>
+<text x="1882" y="1044.5" font-size="12.5" font-weight="700" style="fill:#2867ba" text-anchor="middle" class="mono">B6</text>
+<rect x="1930" y="1065" width="400" height="180" rx="12" fill="#fff7e8" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-clock" x="1948" y="1084" width="28" height="28" color="#bb7115"/>
+<text x="1988" y="1104" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Ngày dữ liệu trên UI</text>
+<text x="1950" y="1133" font-size="15" font-weight="400" style="fill:#bb7115" text-anchor="start">Today · giờ Việt Nam</text>
+<path d="M1950 1151 H2310" stroke="#dbe5ee"/>
+<text x="1950" y="1179" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Theo ngày server nguồn nhận event</text>
+<text x="1950" y="1206" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Một lượt nạp mới có thể bổ sung ngày cũ.</text>
+<text x="1950" y="1233" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Refresh data xóa cache và đọc lại Gold.</text>
+<rect x="40" y="1310" width="550" height="205" rx="12" fill="#f3effd" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-shield" x="58" y="1329" width="28" height="28" color="#7951c5"/>
+<text x="98" y="1349" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Resource policy</text>
+<text x="60" y="1378" font-size="15" font-weight="400" style="fill:#7951c5" text-anchor="start">resources.json · shared platform</text>
+<path d="M60 1396 H570" stroke="#dbe5ee"/>
+<text x="60" y="1424" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Pool 4 × 512 MiB · host policy 8 GiB</text>
+<text x="60" y="1451" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Ingest 2 GiB · model/tests/collector 1 GiB</text>
+<text x="60" y="1478" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Freshness/reconcile 512 MiB · Docker caps</text>
+<text x="60" y="1505" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">SQL còn dùng RAM/CPU của warehouse</text>
+<rect x="620" y="1310" width="550" height="205" rx="12" fill="#edf5ff" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-layers" x="638" y="1329" width="28" height="28" color="#2867ba"/>
+<text x="678" y="1349" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Persistent state</text>
+<text x="640" y="1378" font-size="15" font-weight="400" style="fill:#2867ba" text-anchor="start">Named volumes giữ dữ liệu qua stop</text>
+<path d="M640 1396 H1150" stroke="#dbe5ee"/>
+<text x="640" y="1424" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Warehouse data · Airflow metadata + logs</text>
+<text x="640" y="1451" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Config riêng · /run/laplaptech/pipeline.env</text>
+<text x="640" y="1478" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Artifacts riêng · /artifacts/&lt;run-hash&gt;</text>
+<text x="640" y="1505" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Task container tự xóa sau khi kết thúc</text>
+<rect x="1200" y="1310" width="550" height="205" rx="12" fill="#fff7e8" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#icon-clock" x="1218" y="1329" width="28" height="28" color="#bb7115"/>
+<text x="1258" y="1349" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">Manual recovery</text>
+<text x="1220" y="1378" font-size="15" font-weight="400" style="fill:#bb7115" text-anchor="start">Cửa sổ bảo trì đã pause / drain</text>
+<path d="M1220 1396 H1730" stroke="#dbe5ee"/>
+<text x="1220" y="1424" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Backfill [start,end) theo server time</text>
+<text x="1220" y="1451" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">→ freshness → full dbt build → reconcile</text>
+<text x="1220" y="1478" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Scheduler dừng · kiểm writer và budget</text>
+<text x="1220" y="1505" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Lookback thường có giới hạn hữu hạn</text>
+<rect x="1780" y="1310" width="580" height="205" rx="12" fill="#f6f8fb" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
+<use href="#logo-githubactions" x="1798" y="1329" width="28" height="28" color="#64788e"/>
+<text x="1838" y="1349" font-size="21" font-weight="650" style="fill:#142538" text-anchor="start">CI · GitHub Actions</text>
+<text x="1800" y="1378" font-size="15" font-weight="400" style="fill:#64788e" text-anchor="start">PostgreSQL fixture cô lập</text>
+<path d="M1800 1396 H2340" stroke="#dbe5ee"/>
+<text x="1800" y="1424" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Code + locks → Python tests → dbt parse</text>
+<text x="1800" y="1451" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Fixture full build / replay → AppTest UI</text>
+<text x="1800" y="1478" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Bằng chứng theo run được lưu thành artifact</text>
+<text x="1800" y="1505" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">CI dùng database test riêng</text>
+<rect x="40" y="1545" width="2320" height="180" rx="12" fill="white" stroke="#d5dfeb" stroke-width="1.3"/>
+<text x="64" y="1578" font-size="15" font-weight="700" style="fill:#52677e" text-anchor="start" class="mono">FLOW LEGEND · đọc theo mã trên đường nối</text>
+<circle cx="82.0" cy="1619" r="17" fill="white" stroke="#087f73" stroke-width="1.7"/>
+<text x="82.0" y="1623.5" font-size="12.5" font-weight="700" style="fill:#087f73" text-anchor="middle" class="mono">B</text>
+<text x="111.0" y="1625" font-size="18" font-weight="650" style="fill:#087f73" text-anchor="start">Batch ingestion &amp; transformation</text>
+<text x="64.0" y="1664" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">B1  HTTPS extract  →  B2  ghi Raw</text>
+<text x="64.0" y="1689" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">B3–B5  lineage Raw → Bronze → Silver → Gold</text>
+<text x="64.0" y="1714" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">B6  SELECT Gold trả dữ liệu cho Streamlit</text>
+<path d="M806.3333333333334 1602 V1703" stroke="#e0e7ef"/>
+<circle cx="839.3333333333334" cy="1619" r="17" fill="white" stroke="#7951c5" stroke-width="1.7"/>
+<text x="839.3333333333334" y="1623.5" font-size="12.5" font-weight="700" style="fill:#7951c5" text-anchor="middle" class="mono">O</text>
+<text x="868.3333333333334" y="1625" font-size="18" font-weight="650" style="fill:#7951c5" text-anchor="start">Orchestration &amp; SQL</text>
+<text x="821.3333333333334" y="1664" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">O1  parse DAG / manifest  ·  O2  metadata</text>
+<text x="821.3333333333334" y="1689" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">O3  operator tạo task container theo resource pool</text>
+<text x="821.3333333333334" y="1714" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">Q1  runtime gửi SQL; PostgreSQL thực thi</text>
+<path d="M1563.6666666666667 1602 V1703" stroke="#e0e7ef"/>
+<circle cx="1596.6666666666667" cy="1619" r="17" fill="white" stroke="#bb7115" stroke-width="1.7"/>
+<text x="1596.6666666666667" y="1623.5" font-size="12.5" font-weight="700" style="fill:#bb7115" text-anchor="middle" class="mono">U</text>
+<text x="1625.6666666666667" y="1625" font-size="18" font-weight="650" style="fill:#bb7115" text-anchor="start">UI &amp; publication boundary</text>
+<text x="1578.6666666666667" y="1664" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">U1  vận hành qua Airflow UI</text>
+<text x="1578.6666666666667" y="1689" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">Gold Asset là thông báo sau lượt reconcile đạt.</text>
+<text x="1578.6666666666667" y="1714" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">Dashboard có thể đọc Gold trong lúc build.</text>
+<text x="42" y="1750" font-size="13" font-weight="400" style="fill:#52677e" text-anchor="start">LapLapTech · kiến trúc từ source code · 11 Dec 2026</text>
+<text x="2358" y="1750" font-size="13" font-weight="400" style="fill:#52677e" text-anchor="end">Container view + component detail · C4-inspired</text>
 </svg>

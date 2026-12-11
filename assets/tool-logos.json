@@ -1,5 +1,6 @@
 {
   "artifact": "data-flow.svg",
+  "additional_artifacts": ["ui-architecture.svg"],
   "retrieved_on": "2026-10-20",
   "usage": "Embedded vector logos identify the tools used by this project; no affiliation or endorsement is implied.",
   "artwork": "Original upstream paths, colors and aspect ratios are retained. IDs for clips and masks are namespaced. White chips provide contrast for dark wordmarks.",

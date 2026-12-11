@@ -21,7 +21,9 @@ Pipeline học Data Engineering: đọc ClickHouse public, nạp PostgreSQL, bi�
 
 ## 2. Data flow
 
-![LaplapTech: ClickHouse → Airflow runtime → PostgreSQL → Streamlit](assets/data-flow.svg)
+![Kiến trúc LapLapTech với Airflow, runtime Docker, warehouse PostgreSQL và UI](assets/data-flow.svg)
+
+Mở poster vector để phóng to các luồng có đánh số. Bản hệ thống trình bày pipeline, quality gates, resource policy và recovery. Bản UI ánh xạ Airflow và năm tab Streamlit về dữ liệu phía sau. [System architecture](assets/data-flow.svg) · [UI architecture](assets/ui-architecture.svg).
 
 Airflow tạo các runtime container theo thứ tự `ingest → freshness → Cosmos model tasks → dbt_tests → collect_dbt_results → reconcile`. Cosmos đọc graph từ manifest của release; PostgreSQL thực thi SQL. Metadata Airflow tách khỏi warehouse Raw/Bronze/Silver/Gold. Dashboard đọc Gold và cache 300 giây.
 
