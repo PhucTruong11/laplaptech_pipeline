@@ -6,6 +6,10 @@ Tài liệu này mô tả kiến trúc hiện hành, đối chiếu với lượ
 
 Tra cứu nhanh: [Toàn hệ thống](#1-toàn-hệ-thống-ai-làm-việc-gì) · [Ingestion](#2-ingestion-dữ-liệu-vào-raw-như-thế-nào) · [dbt/dashboard](#3-dbt-từ-raw-tới-dashboard) · [Lỗi và recovery](#4-khi-lỗi-thì-dữ-liệu-ở-trạng-thái-nào) · [Guide thao tác](#5-đi-đâu-tiếp).
 
+![System architecture của LapLapTech](../../assets/data-flow.svg)
+
+Poster nền sáng trình bày container và chi tiết task trong runtime. Các mã `B`, `O`, `Q`, `U` tương ứng với chú giải phía dưới. Bản vẽ đối chiếu source ngày 11/12/2026, mô tả cấu trúc và cấu hình mặc định. [Mở SVG để phóng to](../../assets/data-flow.svg).
+
 | Thuật ngữ | Nghĩa trong project |
 |---|---|
 | Control plane | Airflow và metadata quản lý lịch, dependency, trạng thái và retry |
@@ -406,6 +410,10 @@ Cosmos gọi `dbt run` cho từng model theo dependency trong manifest. Một ta
 Source: [model_tests.yml](../../dbt/models/model_tests.yml), [SQL tests](../../dbt/tests/assert_raw_to_silver.sql) và [reconcile entrypoint](../../scripts/run_airflow_stage.py). Inventory hiện có 31 models, 47 data tests, 6 sources, 1 exposure; số này là baseline code, không phải kết quả execution mới.
 
 ### 3.6. Dashboard, exposure và giới hạn phục vụ dữ liệu
+
+![Kiến trúc UI Airflow và Streamlit, cùng ánh xạ các tab về Gold](../../assets/ui-architecture.svg)
+
+Poster UI mô tả luồng vận hành và chức năng hiện có. Các hình biểu đồ minh họa loại hiển thị, còn ứng dụng Streamlit hiện dùng giao diện tối. [Mở UI architecture](../../assets/ui-architecture.svg).
 
 [exposures.yml](../../dbt/models/exposures.yml) khai báo dashboard phụ thuộc 12 Gold models để thể hiện lineage/owner trong dbt docs. Exposure không tự chạy app, không cấp quyền SQL và không thay data tests.
 
