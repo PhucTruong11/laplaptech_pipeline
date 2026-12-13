@@ -165,7 +165,8 @@ def main():
                     first, last = recovery_epochs(*backfill)
                     batch_report = ingest('recovery_ingest', start_epoch=first, end_epoch=last)
                     counts = batch_report['events']['user_event_tracking']
-                    assert counts == {'source_rows': 1, 'source_ids': 1, 'older_ids_skipped': 0, 'written_ids': 1}
+                    assert counts == {'source_rows': 1, 'source_ids': 1, 'older_ids_skipped': 0,
+                                      'unchanged_ids_skipped': 1, 'written_ids': 0}
                 elif stage == 'reconcile':
                     assert reconcile_pipeline(env)['daily_metric_mismatches'] == 0
                 else:

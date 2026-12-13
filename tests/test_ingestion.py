@@ -163,6 +163,23 @@ class PostgresTests(unittest.TestCase):
     def seed_dimension(self):
         ingestion.load_to_postgres(pd.DataFrame([{"id": 1, "name": "old"}]), "brand", self.engine, truncate_first=True)
 
+    def test_multi_chunk_refresh_preserves_values_and_rolls_back_late_failure(self):
+        self.seed_dimension()
+        batch = pd.DataFrame({
+            "id": range(1001),
+            "name": [None] + ["So sánh 50%"] * 999 + ["cuối"],
+        })
+        ingestion.load_to_postgres(batch, "brand", self.engine, truncate_first=True)
+        expected = [(0, None)] + [(i, "So sánh 50%") for i in range(1, 1000)] + [(1000, "cuối")]
+        self.assertEqual(self.rows("brand"), expected)
+        with self.engine.begin() as conn:
+            conn.execute(text(f"""ALTER TABLE {self.relation("brand")} ADD CHECK (name <> 'bad')"""))
+        batch.loc[0, "name"] = "changed"
+        batch.loc[1000, "name"] = "bad"
+        with self.assertRaises((SQLAlchemyError, pd.errors.DatabaseError)):
+            ingestion.load_to_postgres(batch, "brand", self.engine, truncate_first=True)
+        self.assertEqual(self.rows("brand"), expected)
+
     def test_full_refresh_rolls_back_insert_failure_and_preserves_view(self):
         self.seed_dimension()
         with self.engine.begin() as conn:
@@ -181,6 +198,56 @@ class PostgresTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ingestion.load_to_postgres(batch, "brand", self.engine, truncate_first=True)
             self.assertEqual(self.rows("brand"), [(1, "old")])
+
+    def event_versions(self):
+        with self.engine.connect() as conn:
+            rows = conn.execute(text(
+                f'SELECT id, xmin::text, ctid::text FROM {self.relation("user_event_tracking")}'
+            ))
+            return {key: (xmin, ctid) for key, xmin, ctid in rows}
+
+    def test_replay_unchanged_nulls_and_mixed_versions(self):
+        table = "user_event_tracking"
+
+        def load(frame):
+            return ingestion.load_incremental_to_postgres(frame, table, self.engine)
+
+        seed = pd.concat([events(payload=None), events(event_id=2), events(event_id=3)])
+        self.assertEqual(load(seed)["written_ids"], 3)
+        before = self.event_versions()
+        replay = load(seed[["payload", TS, "id"]])
+        self.assertEqual(self.event_versions(), before)
+        self.assertEqual(replay["unchanged_ids_skipped"], 3)
+        self.assertEqual(replay["written_ids"], 0)
+        with self.engine.connect() as conn:
+            persistence = conn.scalar(text(
+                "SELECT relpersistence FROM pg_class WHERE oid = to_regclass(:target)"
+            ), {"target": self.relation(table)})
+            self.assertEqual(persistence, "p")
+        mixed = pd.concat([events(payload=None), events(100, "old", 2),
+                           events(300, "updated", 3), events(event_id=4), events(event_id=4)])
+        self.assertEqual(load(mixed), {"source_rows": 5, "source_ids": 4, "written_ids": 2,
+                                       "unchanged_ids_skipped": 1, "older_ids_skipped": 1})
+        after = self.event_versions()
+        self.assertEqual([after[1], after[2]], [before[1], before[2]])
+        self.assertNotEqual(after[3], before[3])
+        self.assertEqual(self.rows(table), [(1, 200, None), (2, 200, "new"),
+                                            (3, 300, "updated"), (4, 200, "new")])
+        with self.assertRaisesRegex(ValueError, "payload"):
+            load(pd.concat([events(200, "not null", 1), events(400, "later", 3)]))
+        self.assertEqual(self.event_versions(), after)
+        self.assert_no_staging()
+
+    def test_replay_repairs_duplicate_target_instead_of_skipping(self):
+        table = "user_event_tracking"
+        ingestion.load_incremental_to_postgres(events(), table, self.engine)
+        with self.engine.begin() as conn:
+            conn.execute(text(f'INSERT INTO {self.relation(table)} SELECT * FROM {self.relation(table)}'))
+        counts = ingestion.load_incremental_to_postgres(events(), table, self.engine)
+        self.assertEqual(self.rows(table), [(1, 200, "new")])
+        self.assertEqual(counts["written_ids"], 1)
+        self.assertEqual(counts["unchanged_ids_skipped"], 0)
+        self.assert_no_staging()
 
     def test_replay_older_batch_and_new_version(self):
         load = lambda frame: ingestion.load_incremental_to_postgres(frame, "user_event_tracking", self.engine)

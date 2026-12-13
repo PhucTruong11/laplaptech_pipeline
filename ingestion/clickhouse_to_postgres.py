@@ -135,7 +135,7 @@ def write_frame(df: pd.DataFrame, table_name: str, conn):
         raise ValueError("Batch phải có tên cột duy nhất và ít nhất một cột")
     df.to_sql(
         table_name, con=conn, schema=RAW_SCHEMA, if_exists="append", index=False,
-        chunksize=max(1, min(1000, 60000 // len(df.columns))), method="multi",
+        chunksize=max(1, min(1000, 60000 // len(df.columns))),
     )
 
 
@@ -246,7 +246,10 @@ def load_incremental_to_postgres(
         raise ValueError("Loader event chỉ hỗ trợ bảng cấu hình sẵn với khóa id")
     ts_col = INCREMENTAL_TABLES[table_name]
     batch = prepare_event_batch(df, primary_key, ts_col)
-    counts = {"source_rows": len(df), "source_ids": len(batch), "older_ids_skipped": 0, "written_ids": len(batch)}
+    counts = {
+        "source_rows": len(df), "source_ids": len(batch), "older_ids_skipped": 0,
+        "unchanged_ids_skipped": 0, "written_ids": len(batch),
+    }
     if batch.empty:
         logger.info("Không có event cần nạp: %s", table_name)
         return counts
@@ -261,29 +264,43 @@ def load_incremental_to_postgres(
             staging = raw_relation(conn, stg_name)
             pk, ts = quote_ident(conn, primary_key), quote_ident(conn, ts_col)
             columns = ", ".join(quote_ident(conn, c) for c in batch.columns)
-            conn.execute(text(f"CREATE TABLE {staging} (LIKE {target})"))
+            # Staging chỉ sống trong transaction này. Raw vẫn ghi WAL như trước.
+            conn.execute(text(f"CREATE UNLOGGED TABLE {staging} (LIKE {target})"))
             write_frame(batch, stg_name, conn)
-            older = conn.execute(text(f"""
-                DELETE FROM {staging} s USING {target} t
-                WHERE s.{pk} = t.{pk} AND s.{ts} < t.{ts}
-            """)).rowcount
-            counts["older_ids_skipped"] = older
-            counts["written_ids"] -= older
             staged_row = ", ".join(f"s.{quote_ident(conn, c)}" for c in batch.columns)
             target_row = ", ".join(f"t.{quote_ident(conn, c)}" for c in batch.columns)
-            conflict = conn.execute(text(f"""
-                SELECT EXISTS (
-                    SELECT 1 FROM {staging} s JOIN {target} t ON s.{pk} = t.{pk}
-                    WHERE s.{ts} = t.{ts}
-                      AND ROW({staged_row}) IS DISTINCT FROM ROW({target_row})
+            # Chỉ bỏ qua khi raw có đúng một bản khớp. ID trùng cần được ghi lại để sửa.
+            older, unchanged, conflict = conn.execute(text(f"""
+                WITH matched AS (
+                    SELECT s.{pk} AS event_id,
+                           bool_or(s.{ts} < t.{ts}) AS older,
+                           count(*) = 1 AND bool_and(s.{ts} = t.{ts}) AS same_version,
+                           bool_or(s.{ts} = t.{ts} AND
+                               ROW({staged_row}) IS DISTINCT FROM ROW({target_row})) AS conflict
+                    FROM {staging} s JOIN {target} t ON s.{pk} = t.{pk}
+                    GROUP BY s.{pk}
+                ), summary AS (
+                    SELECT count(*) FILTER (WHERE older) AS older_count,
+                           count(*) FILTER (WHERE same_version AND NOT conflict) AS unchanged_count,
+                           bool_or(conflict AND NOT older) AS has_conflict
+                    FROM matched
+                ), prune AS (
+                    DELETE FROM {staging} s USING matched m, summary a
+                    WHERE a.older_count + a.unchanged_count < :batch_size
+                      AND s.{pk} = m.event_id AND (m.older OR m.same_version)
                 )
-            """)).scalar()
+                SELECT * FROM summary
+            """), {"batch_size": len(batch)}).one()
             if conflict:
                 raise ValueError("Raw và batch có cùng ID/watermark nhưng payload khác nhau")
-            conn.execute(text(f"DELETE FROM {target} t USING {staging} s WHERE t.{pk} = s.{pk}"))
-            conn.execute(text(f"INSERT INTO {target} ({columns}) SELECT {columns} FROM {staging}"))
+            counts["older_ids_skipped"] = older
+            counts["unchanged_ids_skipped"] = unchanged
+            counts["written_ids"] -= older + unchanged
+            if counts["written_ids"]:
+                conn.execute(text(f"DELETE FROM {target} t USING {staging} s WHERE t.{pk} = s.{pk}"))
+                conn.execute(text(f"INSERT INTO {target} ({columns}) SELECT {columns} FROM {staging}"))
             conn.execute(text(f"DROP TABLE {staging}"))
-    logger.info("Commit batch %s: %s ID đầu vào", table_name, len(batch))
+    logger.info("Commit batch %s: %s", table_name, counts)
     return counts
 
 

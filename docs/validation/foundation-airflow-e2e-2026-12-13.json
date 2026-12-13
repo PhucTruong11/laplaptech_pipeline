@@ -1,0 +1,2049 @@
+{
+  "created_at_utc": "2026-12-13T10:16:34.014352+00:00",
+  "scope": "Airflow 3.3.2 / Cosmos 1.15.1 / DockerOperator, isolated metadata and warehouse, fixture source, current uncommitted loader",
+  "source": {
+    "anchor_utc": "2026-12-13T10:00:46.461921+00:00",
+    "source_hashes": {
+      "ingestion/clickhouse_to_postgres.py": "2fce670055a14ec47c1dedc067f78fabed396b5c266e2df93a58173c04705ec0",
+      "ingestion/settings.py": "97a534d23c66dc64df09ff28f0c63f5baaa606da14fe2bf6a1fd4422bc67a372",
+      "ingestion/__init__.py": "6bc175dff50c3c49a2e834935d9b962c88b428bae1fa8e67b5465a3bb912d5ea",
+      "scripts/run_airflow_stage.py": "2a6711a6939143e8f6cd7007b16db2071eb1beed5c616fc83de1f152baa0885d",
+      "scripts/run_cosmos.py": "561dea165a5615592bd484b41340ca69918cb34b5bad0c16d066ec51d5cb3d5a",
+      "scripts/recover_pipeline.py": "4d6ee610c1a4b1d6ba209eaa0cfd5d9924b635b0b8fff73966cc8347c9e62a5d",
+      "scripts/provision_access.py": "d219bf449ad27b32ecea2670e4d7c3e10439581f95caffab97f9b1999e1fa880",
+      "scripts/dev_fixtures.py": "db862a7b9aaf7198fce3e3e0e95068213f4a541419277a14a497600fc2eaffa7",
+      "dbt/logs/query_log.sql": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "dbt/macros/business_time.sql": "80fa21208d8bf3c9cd1097d7fb47d7da805bafc9053690a22309a028ad2f4aad",
+      "dbt/macros/clean_string.sql": "b2c175591b2b204b216ef84db27c3de990eb62a0186a93c1a04e3dccfa45914e",
+      "dbt/macros/event_lookback_seconds.sql": "1618adf2674dc50de4265e5871b513bb58e0ac4ffd278317f5a7a91c8c67f7cc",
+      "dbt/macros/safe_divide.sql": "d39aefb4086d47071095852accbdd2a024b5ddfcd486c0bbd18e354e3094855f",
+      "dbt/tests/assert_daily_event_counts.sql": "df49dd1997432a80ecaf13af199ce9107f2169ad79dfa82f261395f61e849f30",
+      "dbt/tests/assert_daily_rates.sql": "917cae1d3ae0d4c40b656551e80cc637cc076dfe888649f006e1d7a05b3fa0d5",
+      "dbt/tests/assert_gold_definitions.sql": "7e5f2247038b7d60ad8333f6b819757094658edaffb7e3cf98b3d96c0e5eb67e",
+      "dbt/tests/assert_gold_totals.sql": "c98723c6598cb2605c43d539d2bdba64a2672973b2526f59ca790e9c346b2c3a",
+      "dbt/tests/assert_raw_to_silver.sql": "7216464d7f39e4265f6e695c655a85b9ca72fe9d25072c1b23f3a94fbecd0580",
+      "dbt/tests/assert_source_taxonomy.sql": "035b959922ea4d035ade0912be29932abd2cd6fe19c49d5bb2488e91c1838766",
+      "dbt/models/bronze/bronze_brand.sql": "2dc10724228de52e3e595bca1fb2972b986bce57a51ce796fe5d46d61a90aa2e",
+      "dbt/models/bronze/bronze_cpu_model.sql": "7dc377f233b03c5be0f38c2f02de0528764e3e34be8cf0bf91234526b645a024",
+      "dbt/models/bronze/bronze_gpu_model.sql": "801954cb3493b1d3c5eb93d1698ecdb895e9d7b4ac1a5004d542accf575f4188",
+      "dbt/models/bronze/bronze_laptop_benchmark_result.sql": "12c7cbd599091dd7e5dc3e1f362360ac7ab8f37b7b4e828feb44389b38327dde",
+      "dbt/models/bronze/bronze_laptop_model.sql": "51605308111d427edf2ef15b4a81a34f708a444104b9341cfeb14ffa8a01e637",
+      "dbt/models/bronze/bronze_user_event_tracking.sql": "e75f079c0c88dda8283a31cfd0a9f6663e64004fa9c1d3bb346a7a29a7efe10d",
+      "dbt/models/gold/gold_battery_vs_interest.sql": "47a6f07149ee9439882b1fee1f3aa3da5a9574a7cfc7be59577df6593d64fb38",
+      "dbt/models/gold/gold_behavior_funnel_daily.sql": "cfdf746d81dad45bf903e380a729a9bae091d7c5f6cdef1c6dd7da0d4d50c7d8",
+      "dbt/models/gold/gold_brand_comparison.sql": "43d7938ea55666efc7fe1988a04c6f216dc0d01fbd9471b06c170950df5c4a0a",
+      "dbt/models/gold/gold_brand_interest.sql": "bcaa30df47cbf96823bd60db15c57f26498c7c0e24e3f04161026696b797948c",
+      "dbt/models/gold/gold_cpu_trend.sql": "ab7a028cab6b6b590960403119e750cff2c95259eb563ad26c7394f3cf0a629d",
+      "dbt/models/gold/gold_daily_site_kpis.sql": "f3e30df7139cb3bd3582d7581b1a57f16ea0452c6c2b7718f9fbfd4c8e5d62b4",
+      "dbt/models/gold/gold_gpu_trend.sql": "b752d471efa85ddea6ab087d5f00339442b44a712c00354e23f9a598caaa1beb",
+      "dbt/models/gold/gold_performance_efficiency.sql": "7f8aa5171e016b74a12a6ef598e14142d7d5ca36ebfc8e4d5deb8cb03bb27913",
+      "dbt/models/gold/gold_performance_ranking.sql": "b283f583b41b0b9a09ffdec67b31a1701dc40b99919cabff41d2ddf7390d6def",
+      "dbt/models/gold/gold_search_analytics.sql": "679327a475e29ebc19e33279a684d08a5a69068fc9fe7a8aa71fcc473173ed17",
+      "dbt/models/gold/gold_spec_popularity.sql": "918ca58e46f31dc8ba965ac859439f1c5532b093cb270969d50473e274d37fc8",
+      "dbt/models/gold/gold_user_os.sql": "30bdd12b6d1583ddab044e92c9a18fd0b890299cda2d4b2f1f160692bb050e2c",
+      "dbt/models/silver/silver_brand.sql": "363d8fe2eb68c5f194e7a977f24670dd95cc43c24884a0ee07ead8eaa1310192",
+      "dbt/models/silver/silver_comparison_event_device.sql": "9edb3af4d995bfd22baa6ac4c843ab9eaff6f484b8bddf70a21d19300cef05eb",
+      "dbt/models/silver/silver_comparison_session_device.sql": "1d0f1fe65521a19858ec33d9e7aa386e99051b3af770d530b64e11360d4aadaa",
+      "dbt/models/silver/silver_comparison_sort_event.sql": "05e02b2668ab4307756d49f99426a6b5becca33ee7823def9a6624d59f9fc099",
+      "dbt/models/silver/silver_cpu_model.sql": "3873b97113de6b241bd142437af4b391227e14a6b1bed4375c2d62601622990b",
+      "dbt/models/silver/silver_device_traffic_event.sql": "02be07aa4ef421d251ccaad7ab41088e5e3a114b94bfa0f0ec0c077ab18e6363",
+      "dbt/models/silver/silver_gpu_model.sql": "c6263b300d661af21ac1e72e1046ad95c3c74e058618078c1f4ef62c545d3980",
+      "dbt/models/silver/silver_laptop_benchmark_result.sql": "9055827f6697aa993abb2be3b9c8370b3a4f226cede11bc910306bcc95ec9501",
+      "dbt/models/silver/silver_laptop_model.sql": "aa8bcad7f3d1b1dbe7a40203c3eef3b02517d42ce0bc663c7ff22877f671f04d",
+      "dbt/models/silver/silver_session_activity.sql": "24022206cb9ebe09eddfd5c7c55fa6459188542d891a9d52a7d8c590f91b97f7",
+      "dbt/models/silver/silver_session_day.sql": "3a928ed3759e0ebed602705a09ba31189cb1c550bee4934217ac8a9164104d5e",
+      "dbt/models/silver/silver_session_funnel.sql": "e5ac45ec994a5e5b0f127d14b24d2ad6a3475b4998c9235124f3fc85ced53d06",
+      "dbt/models/silver/silver_user_event_tracking.sql": "c81b702767a290aa070c1e9f1e80223f0a8a8bb0c9a300e8721bab81aba42c12"
+    },
+    "runtime_tag": "lap-foundation-e2e-20261213:candidate",
+    "scope": "isolated Airflow scheduler, copied DAG with endpoint/image/asset adaptations, fixture client only; no production services"
+  },
+  "runs": {
+    "foundation_first_load": {
+      "run_id": "foundation_first_load",
+      "state": "success",
+      "start_date": "2026-12-13T10:02:55.808503+00:00",
+      "end_date": "2026-12-13T10:07:45.148702+00:00",
+      "tasks": [
+        {
+          "task_id": "collect_dbt_results",
+          "state": "success",
+          "try_number": 1,
+          "duration": 2.493522,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "dbt_tests",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.428442,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "freshness",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.797883,
+          "pool": "platform_memory",
+          "pool_slots": 1
+        },
+        {
+          "task_id": "ingest",
+          "state": "success",
+          "try_number": 1,
+          "duration": 10.540141,
+          "pool": "platform_memory",
+          "pool_slots": 4
+        },
+        {
+          "task_id": "reconcile",
+          "state": "success",
+          "try_number": 1,
+          "duration": 2.390422,
+          "pool": "platform_memory",
+          "pool_slots": 1
+        },
+        {
+          "task_id": "transform.bronze_brand_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.419697,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_cpu_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 6.993924,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_gpu_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.10769,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_laptop_benchmark_result_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.164068,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_laptop_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.114401,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_user_event_tracking_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.218473,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_battery_vs_interest_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.21798,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_behavior_funnel_daily_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.763526,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_brand_comparison_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.860706,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_brand_interest_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.032048,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_cpu_trend_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.358344,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_daily_site_kpis_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.589814,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_gpu_trend_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.210261,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_performance_efficiency_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.735025,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_performance_ranking_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.09461,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_search_analytics_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.615322,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_spec_popularity_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.413287,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_user_os_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.604475,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_brand_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.324637,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_comparison_event_device_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.993757,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_comparison_session_device_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.169822,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_comparison_sort_event_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.050552,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_cpu_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.704828,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_device_traffic_event_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.236336,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_gpu_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.531209,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_laptop_benchmark_result_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.935986,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_laptop_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.03424,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_session_activity_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.3948,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_session_day_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.957817,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_session_funnel_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.017545,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_user_event_tracking_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.178818,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        }
+      ],
+      "model_count": 31,
+      "data_test_count": 47,
+      "release": "183ea97f1d6689c93ad33672cc76ac755a905b5108ccd27adf015be4bd23ac96",
+      "full_refresh": true,
+      "ingestion": {
+        "lookback_seconds": 7200,
+        "events": {
+          "user_event_tracking": {
+            "source_rows": 16,
+            "source_ids": 15,
+            "older_ids_skipped": 0,
+            "unchanged_ids_skipped": 0,
+            "written_ids": 15
+          }
+        }
+      },
+      "stages": {
+        "ingest": {
+          "run_id": "foundation_first_load",
+          "stage": "ingest",
+          "attempt": 1,
+          "started_at": "2026-12-13T10:03:04.450352+00:00",
+          "status": "success",
+          "exit_code": 0,
+          "resource_limits": {
+            "memory.max": "2147483648",
+            "cpu.max": "200000 100000",
+            "pids.max": "256"
+          },
+          "lookback_seconds": 7200,
+          "finished_at": "2026-12-13T10:03:06.401367+00:00"
+        },
+        "freshness": {
+          "run_id": "foundation_first_load",
+          "stage": "freshness",
+          "attempt": 1,
+          "started_at": "2026-12-13T10:03:08.972627+00:00",
+          "status": "success",
+          "exit_code": 0,
+          "resource_limits": {
+            "memory.max": "536870912",
+            "cpu.max": "100000 100000",
+            "pids.max": "256"
+          },
+          "lookback_seconds": 7200,
+          "finished_at": "2026-12-13T10:03:14.497512+00:00"
+        },
+        "reconcile": {
+          "run_id": "foundation_first_load",
+          "stage": "reconcile",
+          "attempt": 1,
+          "started_at": "2026-12-13T10:07:44.018449+00:00",
+          "status": "success",
+          "exit_code": 0,
+          "resource_limits": {
+            "memory.max": "536870912",
+            "cpu.max": "100000 100000",
+            "pids.max": "256"
+          },
+          "lookback_seconds": 7200,
+          "reconciliation": {
+            "schema_counts": {
+              "raw": 6,
+              "public_bronze": 6,
+              "public_silver": 13,
+              "public_gold": 12
+            },
+            "row_counts": {
+              "public_bronze.bronze_brand": 2,
+              "public_bronze.bronze_cpu_model": 2,
+              "public_bronze.bronze_gpu_model": 2,
+              "public_bronze.bronze_laptop_benchmark_result": 4,
+              "public_bronze.bronze_laptop_model": 3,
+              "public_bronze.bronze_user_event_tracking": 15,
+              "public_gold.gold_battery_vs_interest": 3,
+              "public_gold.gold_behavior_funnel_daily": 4,
+              "public_gold.gold_brand_comparison": 1,
+              "public_gold.gold_brand_interest": 2,
+              "public_gold.gold_cpu_trend": 3,
+              "public_gold.gold_daily_site_kpis": 4,
+              "public_gold.gold_gpu_trend": 3,
+              "public_gold.gold_performance_efficiency": 2,
+              "public_gold.gold_performance_ranking": 3,
+              "public_gold.gold_search_analytics": 1,
+              "public_gold.gold_spec_popularity": 2,
+              "public_gold.gold_user_os": 1,
+              "public_silver.silver_brand": 2,
+              "public_silver.silver_comparison_event_device": 6,
+              "public_silver.silver_comparison_session_device": 3,
+              "public_silver.silver_comparison_sort_event": 1,
+              "public_silver.silver_cpu_model": 2,
+              "public_silver.silver_device_traffic_event": 11,
+              "public_silver.silver_gpu_model": 2,
+              "public_silver.silver_laptop_benchmark_result": 3,
+              "public_silver.silver_laptop_model": 3,
+              "public_silver.silver_session_activity": 6,
+              "public_silver.silver_session_day": 8,
+              "public_silver.silver_session_funnel": 8,
+              "public_silver.silver_user_event_tracking": 14,
+              "raw.brand": 2,
+              "raw.cpu_model": 2,
+              "raw.gpu_model": 2,
+              "raw.laptop_benchmark_result": 4,
+              "raw.laptop_model": 3,
+              "raw.user_event_tracking": 15
+            },
+            "raw_events": 15,
+            "silver_events": 14,
+            "gold_daily_events": 14,
+            "duplicate_raw_ids": 0,
+            "daily_metric_mismatches": 0
+          },
+          "finished_at": "2026-12-13T10:07:44.091672+00:00"
+        }
+      },
+      "freshness_statuses": {
+        "pass": 1
+      }
+    },
+    "foundation_identical_replay": {
+      "run_id": "foundation_identical_replay",
+      "state": "success",
+      "start_date": "2026-12-13T10:07:53.221884+00:00",
+      "end_date": "2026-12-13T10:12:38.71594+00:00",
+      "tasks": [
+        {
+          "task_id": "collect_dbt_results",
+          "state": "success",
+          "try_number": 1,
+          "duration": 1.930816,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "dbt_tests",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.33641,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "freshness",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.11164,
+          "pool": "platform_memory",
+          "pool_slots": 1
+        },
+        {
+          "task_id": "ingest",
+          "state": "success",
+          "try_number": 1,
+          "duration": 4.18559,
+          "pool": "platform_memory",
+          "pool_slots": 4
+        },
+        {
+          "task_id": "reconcile",
+          "state": "success",
+          "try_number": 1,
+          "duration": 1.960027,
+          "pool": "platform_memory",
+          "pool_slots": 1
+        },
+        {
+          "task_id": "transform.bronze_brand_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.390417,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_cpu_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.52053,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_gpu_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.371009,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_laptop_benchmark_result_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.197977,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_laptop_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.800179,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_user_event_tracking_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.189289,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_battery_vs_interest_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.421774,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_behavior_funnel_daily_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.563171,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_brand_comparison_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 11.36894,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_brand_interest_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.867307,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_cpu_trend_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 10.755584,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_daily_site_kpis_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.529747,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_gpu_trend_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.437575,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_performance_efficiency_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.91986,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_performance_ranking_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.839888,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_search_analytics_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.127143,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_spec_popularity_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.306618,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_user_os_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 6.755185,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_brand_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.172551,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_comparison_event_device_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.539989,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_comparison_session_device_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.714467,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_comparison_sort_event_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 6.580219,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_cpu_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.301867,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_device_traffic_event_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 6.86664,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_gpu_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.677099,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_laptop_benchmark_result_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.651686,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_laptop_model_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.608027,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_session_activity_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.659919,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_session_day_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.630142,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_session_funnel_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 7.537348,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_user_event_tracking_run",
+          "state": "success",
+          "try_number": 1,
+          "duration": 8.080484,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        }
+      ],
+      "model_count": 31,
+      "data_test_count": 47,
+      "release": "183ea97f1d6689c93ad33672cc76ac755a905b5108ccd27adf015be4bd23ac96",
+      "full_refresh": false,
+      "ingestion": {
+        "lookback_seconds": 7200,
+        "events": {
+          "user_event_tracking": {
+            "source_rows": 2,
+            "source_ids": 1,
+            "older_ids_skipped": 0,
+            "unchanged_ids_skipped": 1,
+            "written_ids": 0
+          }
+        }
+      },
+      "stages": {
+        "ingest": {
+          "run_id": "foundation_identical_replay",
+          "stage": "ingest",
+          "attempt": 1,
+          "started_at": "2026-12-13T10:07:55.566456+00:00",
+          "status": "success",
+          "exit_code": 0,
+          "resource_limits": {
+            "memory.max": "2147483648",
+            "cpu.max": "200000 100000",
+            "pids.max": "256"
+          },
+          "lookback_seconds": 7200,
+          "finished_at": "2026-12-13T10:07:57.154276+00:00"
+        },
+        "freshness": {
+          "run_id": "foundation_identical_replay",
+          "stage": "freshness",
+          "attempt": 1,
+          "started_at": "2026-12-13T10:08:00.012129+00:00",
+          "status": "success",
+          "exit_code": 0,
+          "resource_limits": {
+            "memory.max": "536870912",
+            "cpu.max": "100000 100000",
+            "pids.max": "256"
+          },
+          "lookback_seconds": 7200,
+          "finished_at": "2026-12-13T10:08:05.520186+00:00"
+        },
+        "reconcile": {
+          "run_id": "foundation_identical_replay",
+          "stage": "reconcile",
+          "attempt": 1,
+          "started_at": "2026-12-13T10:12:37.422236+00:00",
+          "status": "success",
+          "exit_code": 0,
+          "resource_limits": {
+            "memory.max": "536870912",
+            "cpu.max": "100000 100000",
+            "pids.max": "256"
+          },
+          "lookback_seconds": 7200,
+          "reconciliation": {
+            "schema_counts": {
+              "raw": 6,
+              "public_bronze": 6,
+              "public_silver": 13,
+              "public_gold": 12
+            },
+            "row_counts": {
+              "public_bronze.bronze_brand": 2,
+              "public_bronze.bronze_cpu_model": 2,
+              "public_bronze.bronze_gpu_model": 2,
+              "public_bronze.bronze_laptop_benchmark_result": 4,
+              "public_bronze.bronze_laptop_model": 3,
+              "public_bronze.bronze_user_event_tracking": 15,
+              "public_gold.gold_battery_vs_interest": 3,
+              "public_gold.gold_behavior_funnel_daily": 4,
+              "public_gold.gold_brand_comparison": 1,
+              "public_gold.gold_brand_interest": 2,
+              "public_gold.gold_cpu_trend": 3,
+              "public_gold.gold_daily_site_kpis": 4,
+              "public_gold.gold_gpu_trend": 3,
+              "public_gold.gold_performance_efficiency": 2,
+              "public_gold.gold_performance_ranking": 3,
+              "public_gold.gold_search_analytics": 1,
+              "public_gold.gold_spec_popularity": 2,
+              "public_gold.gold_user_os": 1,
+              "public_silver.silver_brand": 2,
+              "public_silver.silver_comparison_event_device": 6,
+              "public_silver.silver_comparison_session_device": 3,
+              "public_silver.silver_comparison_sort_event": 1,
+              "public_silver.silver_cpu_model": 2,
+              "public_silver.silver_device_traffic_event": 11,
+              "public_silver.silver_gpu_model": 2,
+              "public_silver.silver_laptop_benchmark_result": 3,
+              "public_silver.silver_laptop_model": 3,
+              "public_silver.silver_session_activity": 6,
+              "public_silver.silver_session_day": 8,
+              "public_silver.silver_session_funnel": 8,
+              "public_silver.silver_user_event_tracking": 14,
+              "raw.brand": 2,
+              "raw.cpu_model": 2,
+              "raw.gpu_model": 2,
+              "raw.laptop_benchmark_result": 4,
+              "raw.laptop_model": 3,
+              "raw.user_event_tracking": 15
+            },
+            "raw_events": 15,
+            "silver_events": 14,
+            "gold_daily_events": 14,
+            "duplicate_raw_ids": 0,
+            "daily_metric_mismatches": 0
+          },
+          "finished_at": "2026-12-13T10:12:37.502632+00:00"
+        }
+      },
+      "freshness_statuses": {
+        "pass": 1
+      }
+    }
+  },
+  "caps_match_policy": true,
+  "replay": {
+    "physical_raw_unchanged": true,
+    "all_12_gold_values_unchanged": true,
+    "staging_tables_left": 0,
+    "raw_count": 15,
+    "silver_count": 14
+  },
+  "negative_test": {
+    "run": {
+      "run_id": "foundation_expected_conflict",
+      "state": "failed",
+      "start_date": "2026-12-13T10:12:50.818199+00:00",
+      "end_date": "2026-12-13T10:15:06.029788+00:00",
+      "tasks": [
+        {
+          "task_id": "collect_dbt_results",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "dbt_tests",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "freshness",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 1
+        },
+        {
+          "task_id": "ingest",
+          "state": "failed",
+          "try_number": 2,
+          "duration": 3.165469,
+          "pool": "platform_memory",
+          "pool_slots": 4
+        },
+        {
+          "task_id": "reconcile",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 1
+        },
+        {
+          "task_id": "transform.bronze_brand_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_cpu_model_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_gpu_model_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_laptop_benchmark_result_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_laptop_model_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.bronze_user_event_tracking_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_battery_vs_interest_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_behavior_funnel_daily_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_brand_comparison_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_brand_interest_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_cpu_trend_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_daily_site_kpis_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_gpu_trend_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_performance_efficiency_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_performance_ranking_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_search_analytics_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_spec_popularity_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.gold_user_os_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_brand_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_comparison_event_device_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_comparison_session_device_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_comparison_sort_event_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_cpu_model_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_device_traffic_event_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_gpu_model_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_laptop_benchmark_result_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_laptop_model_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_session_activity_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_session_day_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_session_funnel_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        },
+        {
+          "task_id": "transform.silver_user_event_tracking_run",
+          "state": "upstream_failed",
+          "try_number": 0,
+          "duration": 0,
+          "pool": "platform_memory",
+          "pool_slots": 2
+        }
+      ]
+    },
+    "expected_failure": true,
+    "ingest_attempts": 2,
+    "downstream_tasks_executed": 0,
+    "event_rows_and_gold_preserved": true,
+    "stage_reports": [
+      {
+        "run_id": "foundation_expected_conflict",
+        "stage": "ingest",
+        "attempt": 1,
+        "started_at": "2026-12-13T10:12:52.744367+00:00",
+        "status": "failed",
+        "exit_code": 1,
+        "resource_limits": {
+          "memory.max": "2147483648",
+          "cpu.max": "200000 100000",
+          "pids.max": "256"
+        },
+        "lookback_seconds": 7200,
+        "finished_at": "2026-12-13T10:12:54.302157+00:00"
+      },
+      {
+        "run_id": "foundation_expected_conflict",
+        "stage": "ingest",
+        "attempt": 2,
+        "started_at": "2026-12-13T10:14:56.990574+00:00",
+        "status": "failed",
+        "exit_code": 1,
+        "resource_limits": {
+          "memory.max": "2147483648",
+          "cpu.max": "200000 100000",
+          "pids.max": "256"
+        },
+        "lookback_seconds": 7200,
+        "finished_at": "2026-12-13T10:14:58.200350+00:00"
+      }
+    ],
+    "same_version_conflict_confirmed_in_both_attempt_logs": true
+  },
+  "oracle": {
+    "anchor_utc": "2026-12-13T10:00:46.461921+00:00",
+    "raw_values_match_source": true,
+    "daily_event_and_session_oracle_pass": true,
+    "raw_events": 15,
+    "silver_events": 14,
+    "unique_sessions": 6,
+    "session_days": 8,
+    "daily_events": {
+      "2026-12-12": 1,
+      "2026-12-13": 11,
+      "2026-11-30": 1,
+      "2026-12-01": 1
+    },
+    "row_counts": {
+      "public_bronze.bronze_brand": 2,
+      "public_bronze.bronze_cpu_model": 2,
+      "public_bronze.bronze_gpu_model": 2,
+      "public_bronze.bronze_laptop_benchmark_result": 4,
+      "public_bronze.bronze_laptop_model": 3,
+      "public_bronze.bronze_user_event_tracking": 15,
+      "public_gold.gold_battery_vs_interest": 3,
+      "public_gold.gold_behavior_funnel_daily": 4,
+      "public_gold.gold_brand_comparison": 1,
+      "public_gold.gold_brand_interest": 2,
+      "public_gold.gold_cpu_trend": 3,
+      "public_gold.gold_daily_site_kpis": 4,
+      "public_gold.gold_gpu_trend": 3,
+      "public_gold.gold_performance_efficiency": 2,
+      "public_gold.gold_performance_ranking": 3,
+      "public_gold.gold_search_analytics": 1,
+      "public_gold.gold_spec_popularity": 2,
+      "public_gold.gold_user_os": 1,
+      "public_silver.silver_brand": 2,
+      "public_silver.silver_comparison_event_device": 6,
+      "public_silver.silver_comparison_session_device": 3,
+      "public_silver.silver_comparison_sort_event": 1,
+      "public_silver.silver_cpu_model": 2,
+      "public_silver.silver_device_traffic_event": 11,
+      "public_silver.silver_gpu_model": 2,
+      "public_silver.silver_laptop_benchmark_result": 3,
+      "public_silver.silver_laptop_model": 3,
+      "public_silver.silver_session_activity": 6,
+      "public_silver.silver_session_day": 8,
+      "public_silver.silver_session_funnel": 8,
+      "public_silver.silver_user_event_tracking": 14,
+      "raw.brand": 2,
+      "raw.cpu_model": 2,
+      "raw.gpu_model": 2,
+      "raw.laptop_benchmark_result": 4,
+      "raw.laptop_model": 3,
+      "raw.user_event_tracking": 15
+    },
+    "benchmark_ranking_expected": 10000,
+    "schema_counts": {
+      "public_bronze": 6,
+      "public_gold": 12,
+      "public_silver": 13,
+      "raw": 6
+    },
+    "reconciliation": {
+      "schema_counts": {
+        "raw": 6,
+        "public_bronze": 6,
+        "public_silver": 13,
+        "public_gold": 12
+      },
+      "row_counts": {
+        "public_bronze.bronze_brand": 2,
+        "public_bronze.bronze_cpu_model": 2,
+        "public_bronze.bronze_gpu_model": 2,
+        "public_bronze.bronze_laptop_benchmark_result": 4,
+        "public_bronze.bronze_laptop_model": 3,
+        "public_bronze.bronze_user_event_tracking": 15,
+        "public_gold.gold_battery_vs_interest": 3,
+        "public_gold.gold_behavior_funnel_daily": 4,
+        "public_gold.gold_brand_comparison": 1,
+        "public_gold.gold_brand_interest": 2,
+        "public_gold.gold_cpu_trend": 3,
+        "public_gold.gold_daily_site_kpis": 4,
+        "public_gold.gold_gpu_trend": 3,
+        "public_gold.gold_performance_efficiency": 2,
+        "public_gold.gold_performance_ranking": 3,
+        "public_gold.gold_search_analytics": 1,
+        "public_gold.gold_spec_popularity": 2,
+        "public_gold.gold_user_os": 1,
+        "public_silver.silver_brand": 2,
+        "public_silver.silver_comparison_event_device": 6,
+        "public_silver.silver_comparison_session_device": 3,
+        "public_silver.silver_comparison_sort_event": 1,
+        "public_silver.silver_cpu_model": 2,
+        "public_silver.silver_device_traffic_event": 11,
+        "public_silver.silver_gpu_model": 2,
+        "public_silver.silver_laptop_benchmark_result": 3,
+        "public_silver.silver_laptop_model": 3,
+        "public_silver.silver_session_activity": 6,
+        "public_silver.silver_session_day": 8,
+        "public_silver.silver_session_funnel": 8,
+        "public_silver.silver_user_event_tracking": 14,
+        "raw.brand": 2,
+        "raw.cpu_model": 2,
+        "raw.gpu_model": 2,
+        "raw.laptop_benchmark_result": 4,
+        "raw.laptop_model": 3,
+        "raw.user_event_tracking": 15
+      },
+      "raw_events": 15,
+      "silver_events": 14,
+      "gold_daily_events": 14,
+      "duplicate_raw_ids": 0,
+      "daily_metric_mismatches": 0
+    }
+  },
+  "runtime_identity": {
+    "hashes": {
+      "ingestion/clickhouse_to_postgres.py": "2fce670055a14ec47c1dedc067f78fabed396b5c266e2df93a58173c04705ec0",
+      "scripts/run_airflow_stage.py": "2a6711a6939143e8f6cd7007b16db2071eb1beed5c616fc83de1f152baa0885d",
+      "scripts/run_cosmos.py": "561dea165a5615592bd484b41340ca69918cb34b5bad0c16d066ec51d5cb3d5a",
+      "requirements.lock.txt": "bea5ca2d8648d300aa31460330fd8629a9a8c903d25890a9bb7d828637e3f61f"
+    },
+    "dependencies": {
+      "agate": {
+        "expected": "1.9.1",
+        "actual": "1.9.1"
+      },
+      "altair": {
+        "expected": "6.2.2",
+        "actual": "6.2.2"
+      },
+      "annotated-types": {
+        "expected": "0.8.0",
+        "actual": "0.8.0"
+      },
+      "anyio": {
+        "expected": "4.14.2",
+        "actual": "4.14.2"
+      },
+      "attrs": {
+        "expected": "26.1.0",
+        "actual": "26.1.0"
+      },
+      "babel": {
+        "expected": "2.18.0",
+        "actual": "2.18.0"
+      },
+      "backports-zstd": {
+        "expected": "1.7.0",
+        "actual": "1.7.0"
+      },
+      "blinker": {
+        "expected": "1.9.0",
+        "actual": "1.9.0"
+      },
+      "certifi": {
+        "expected": "2026.7.22",
+        "actual": "2026.7.22"
+      },
+      "charset-normalizer": {
+        "expected": "3.5.1",
+        "actual": "3.5.1"
+      },
+      "click": {
+        "expected": "8.5.0",
+        "actual": "8.5.0"
+      },
+      "clickhouse-connect": {
+        "expected": "1.7.2",
+        "actual": "1.7.2"
+      },
+      "colorama": {
+        "expected": "0.4.6",
+        "actual": "0.4.6"
+      },
+      "daff": {
+        "expected": "1.4.2",
+        "actual": "1.4.2"
+      },
+      "dbt-adapters": {
+        "expected": "1.24.5",
+        "actual": "1.24.5"
+      },
+      "dbt-common": {
+        "expected": "1.39.0",
+        "actual": "1.39.0"
+      },
+      "dbt-core": {
+        "expected": "1.12.3",
+        "actual": "1.12.3"
+      },
+      "dbt-core-experimental-parser": {
+        "expected": "2.0.0b2",
+        "actual": "2.0.0b2"
+      },
+      "dbt-extractor": {
+        "expected": "0.6.0",
+        "actual": "0.6.0"
+      },
+      "dbt-postgres": {
+        "expected": "1.11.0",
+        "actual": "1.11.0"
+      },
+      "dbt-protos": {
+        "expected": "1.0.565",
+        "actual": "1.0.565"
+      },
+      "deepdiff": {
+        "expected": "8.6.2",
+        "actual": "8.6.2"
+      },
+      "greenlet": {
+        "expected": "3.5.5",
+        "actual": "3.5.5"
+      },
+      "h11": {
+        "expected": "0.16.0",
+        "actual": "0.16.0"
+      },
+      "httptools": {
+        "expected": "0.8.0",
+        "actual": "0.8.0"
+      },
+      "idna": {
+        "expected": "3.19",
+        "actual": "3.19"
+      },
+      "importlib-metadata": {
+        "expected": "9.0.1",
+        "actual": "9.0.1"
+      },
+      "isodate": {
+        "expected": "0.7.2",
+        "actual": "0.7.2"
+      },
+      "itsdangerous": {
+        "expected": "2.2.0",
+        "actual": "2.2.0"
+      },
+      "jinja2": {
+        "expected": "3.1.6",
+        "actual": "3.1.6"
+      },
+      "jsonschema": {
+        "expected": "4.26.0",
+        "actual": "4.26.0"
+      },
+      "jsonschema-specifications": {
+        "expected": "2025.9.1",
+        "actual": "2025.9.1"
+      },
+      "leather": {
+        "expected": "0.4.1",
+        "actual": "0.4.1"
+      },
+      "lz4": {
+        "expected": "4.4.5",
+        "actual": "4.4.5"
+      },
+      "markupsafe": {
+        "expected": "3.0.3",
+        "actual": "3.0.3"
+      },
+      "mashumaro": {
+        "expected": "3.17",
+        "actual": "3.17"
+      },
+      "metricflow": {
+        "expected": "0.212.0",
+        "actual": "0.212.0"
+      },
+      "more-itertools": {
+        "expected": "10.8.0",
+        "actual": "10.8.0"
+      },
+      "msgpack": {
+        "expected": "1.2.2",
+        "actual": "1.2.2"
+      },
+      "narwhals": {
+        "expected": "2.25.0",
+        "actual": "2.25.0"
+      },
+      "networkx": {
+        "expected": "3.6.1",
+        "actual": "3.6.1"
+      },
+      "numpy": {
+        "expected": "2.5.2",
+        "actual": "2.5.2"
+      },
+      "opentelemetry-api": {
+        "expected": "1.44.0",
+        "actual": "1.44.0"
+      },
+      "orderly-set": {
+        "expected": "5.5.0",
+        "actual": "5.5.0"
+      },
+      "packaging": {
+        "expected": "26.3",
+        "actual": "26.3"
+      },
+      "pandas": {
+        "expected": "3.0.5",
+        "actual": "3.0.5"
+      },
+      "parsedatetime": {
+        "expected": "2.6",
+        "actual": "2.6"
+      },
+      "pathspec": {
+        "expected": "1.0.4",
+        "actual": "1.0.4"
+      },
+      "pillow": {
+        "expected": "12.3.0",
+        "actual": "12.3.0"
+      },
+      "plotly": {
+        "expected": "7.0.0",
+        "actual": "7.0.0"
+      },
+      "protobuf": {
+        "expected": "6.33.6",
+        "actual": "6.33.6"
+      },
+      "psycopg2-binary": {
+        "expected": "2.9.12",
+        "actual": "2.9.12"
+      },
+      "pyarrow": {
+        "expected": "25.0.1",
+        "actual": "25.0.1"
+      },
+      "pydantic": {
+        "expected": "2.13.5",
+        "actual": "2.13.5"
+      },
+      "pydantic-core": {
+        "expected": "2.46.5",
+        "actual": "2.46.5"
+      },
+      "pydeck": {
+        "expected": "0.9.3",
+        "actual": "0.9.3"
+      },
+      "python-dateutil": {
+        "expected": "2.9.0.post0",
+        "actual": "2.9.0.post0"
+      },
+      "python-dotenv": {
+        "expected": "1.2.3",
+        "actual": "1.2.3"
+      },
+      "python-multipart": {
+        "expected": "0.0.32",
+        "actual": "0.0.32"
+      },
+      "python-slugify": {
+        "expected": "8.0.4",
+        "actual": "8.0.4"
+      },
+      "pytimeparse": {
+        "expected": "1.1.8",
+        "actual": "1.1.8"
+      },
+      "pytz": {
+        "expected": "2026.3.post1",
+        "actual": "2026.3.post1"
+      },
+      "pyyaml": {
+        "expected": "6.0.3",
+        "actual": "6.0.3"
+      },
+      "rapidfuzz": {
+        "expected": "3.14.6",
+        "actual": "3.14.6"
+      },
+      "referencing": {
+        "expected": "0.37.0",
+        "actual": "0.37.0"
+      },
+      "requests": {
+        "expected": "2.34.2",
+        "actual": "2.34.2"
+      },
+      "rpds-py": {
+        "expected": "2026.6.3",
+        "actual": "2026.6.3"
+      },
+      "six": {
+        "expected": "1.17.0",
+        "actual": "1.17.0"
+      },
+      "snowplow-tracker": {
+        "expected": "1.1.0",
+        "actual": "1.1.0"
+      },
+      "sqlalchemy": {
+        "expected": "2.0.52",
+        "actual": "2.0.52"
+      },
+      "sqlglot": {
+        "expected": "30.17.0",
+        "actual": "30.17.0"
+      },
+      "sqlparse": {
+        "expected": "0.6.0",
+        "actual": "0.6.0"
+      },
+      "starlette": {
+        "expected": "1.6.0",
+        "actual": "1.6.0"
+      },
+      "streamlit": {
+        "expected": "1.62.0",
+        "actual": "1.62.0"
+      },
+      "tabulate": {
+        "expected": "0.10.0",
+        "actual": "0.10.0"
+      },
+      "text-unidecode": {
+        "expected": "1.3",
+        "actual": "1.3"
+      },
+      "toml": {
+        "expected": "0.10.2",
+        "actual": "0.10.2"
+      },
+      "typing-extensions": {
+        "expected": "4.16.0",
+        "actual": "4.16.0"
+      },
+      "typing-inspection": {
+        "expected": "0.4.4",
+        "actual": "0.4.4"
+      },
+      "tzdata": {
+        "expected": "2026.3",
+        "actual": "2026.3"
+      },
+      "urllib3": {
+        "expected": "2.7.0",
+        "actual": "2.7.0"
+      },
+      "uvicorn": {
+        "expected": "0.52.4",
+        "actual": "0.52.4"
+      },
+      "watchdog": {
+        "expected": "6.0.0",
+        "actual": "6.0.0"
+      },
+      "websockets": {
+        "expected": "16.1.1",
+        "actual": "16.1.1"
+      },
+      "zipp": {
+        "expected": "4.1.0",
+        "actual": "4.1.0"
+      }
+    }
+  },
+  "production_runtime_identity": {
+    "hashes": {
+      "ingestion/clickhouse_to_postgres.py": "ce9ff6ad83ec4473334e7099fe15f80efaa983ef24c2af10756ce9e64bdb7cc5",
+      "scripts/run_airflow_stage.py": "2a6711a6939143e8f6cd7007b16db2071eb1beed5c616fc83de1f152baa0885d",
+      "scripts/run_cosmos.py": "9510ffa301a009745e95ea00e069477b990469c77edaa89a1dc4b94944c46d48",
+      "requirements.lock.txt": "bea5ca2d8648d300aa31460330fd8629a9a8c903d25890a9bb7d828637e3f61f"
+    },
+    "dependencies": {
+      "agate": {
+        "expected": "1.9.1",
+        "actual": "1.9.1"
+      },
+      "altair": {
+        "expected": "6.2.2",
+        "actual": "6.2.2"
+      },
+      "annotated-types": {
+        "expected": "0.8.0",
+        "actual": "0.8.0"
+      },
+      "anyio": {
+        "expected": "4.14.2",
+        "actual": "4.14.2"
+      },
+      "attrs": {
+        "expected": "26.1.0",
+        "actual": "26.1.0"
+      },
+      "babel": {
+        "expected": "2.18.0",
+        "actual": "2.18.0"
+      },
+      "backports-zstd": {
+        "expected": "1.7.0",
+        "actual": "1.7.0"
+      },
+      "blinker": {
+        "expected": "1.9.0",
+        "actual": "1.9.0"
+      },
+      "certifi": {
+        "expected": "2026.7.22",
+        "actual": "2026.7.22"
+      },
+      "charset-normalizer": {
+        "expected": "3.5.1",
+        "actual": "3.5.1"
+      },
+      "click": {
+        "expected": "8.5.0",
+        "actual": "8.5.0"
+      },
+      "clickhouse-connect": {
+        "expected": "1.7.2",
+        "actual": "1.7.2"
+      },
+      "colorama": {
+        "expected": "0.4.6",
+        "actual": "0.4.6"
+      },
+      "daff": {
+        "expected": "1.4.2",
+        "actual": "1.4.2"
+      },
+      "dbt-adapters": {
+        "expected": "1.24.5",
+        "actual": "1.24.5"
+      },
+      "dbt-common": {
+        "expected": "1.39.0",
+        "actual": "1.39.0"
+      },
+      "dbt-core": {
+        "expected": "1.12.3",
+        "actual": "1.12.3"
+      },
+      "dbt-core-experimental-parser": {
+        "expected": "2.0.0b2",
+        "actual": "2.0.0b2"
+      },
+      "dbt-extractor": {
+        "expected": "0.6.0",
+        "actual": "0.6.0"
+      },
+      "dbt-postgres": {
+        "expected": "1.11.0",
+        "actual": "1.11.0"
+      },
+      "dbt-protos": {
+        "expected": "1.0.565",
+        "actual": "1.0.565"
+      },
+      "deepdiff": {
+        "expected": "8.6.2",
+        "actual": "8.6.2"
+      },
+      "greenlet": {
+        "expected": "3.5.5",
+        "actual": "3.5.5"
+      },
+      "h11": {
+        "expected": "0.16.0",
+        "actual": "0.16.0"
+      },
+      "httptools": {
+        "expected": "0.8.0",
+        "actual": "0.8.0"
+      },
+      "idna": {
+        "expected": "3.19",
+        "actual": "3.19"
+      },
+      "importlib-metadata": {
+        "expected": "9.0.1",
+        "actual": "9.0.1"
+      },
+      "isodate": {
+        "expected": "0.7.2",
+        "actual": "0.7.2"
+      },
+      "itsdangerous": {
+        "expected": "2.2.0",
+        "actual": "2.2.0"
+      },
+      "jinja2": {
+        "expected": "3.1.6",
+        "actual": "3.1.6"
+      },
+      "jsonschema": {
+        "expected": "4.26.0",
+        "actual": "4.26.0"
+      },
+      "jsonschema-specifications": {
+        "expected": "2025.9.1",
+        "actual": "2025.9.1"
+      },
+      "leather": {
+        "expected": "0.4.1",
+        "actual": "0.4.1"
+      },
+      "lz4": {
+        "expected": "4.4.5",
+        "actual": "4.4.5"
+      },
+      "markupsafe": {
+        "expected": "3.0.3",
+        "actual": "3.0.3"
+      },
+      "mashumaro": {
+        "expected": "3.17",
+        "actual": "3.17"
+      },
+      "metricflow": {
+        "expected": "0.212.0",
+        "actual": "0.212.0"
+      },
+      "more-itertools": {
+        "expected": "10.8.0",
+        "actual": "10.8.0"
+      },
+      "msgpack": {
+        "expected": "1.2.2",
+        "actual": "1.2.2"
+      },
+      "narwhals": {
+        "expected": "2.25.0",
+        "actual": "2.25.0"
+      },
+      "networkx": {
+        "expected": "3.6.1",
+        "actual": "3.6.1"
+      },
+      "numpy": {
+        "expected": "2.5.2",
+        "actual": "2.5.2"
+      },
+      "opentelemetry-api": {
+        "expected": "1.44.0",
+        "actual": "1.44.0"
+      },
+      "orderly-set": {
+        "expected": "5.5.0",
+        "actual": "5.5.0"
+      },
+      "packaging": {
+        "expected": "26.3",
+        "actual": "26.3"
+      },
+      "pandas": {
+        "expected": "3.0.5",
+        "actual": "3.0.5"
+      },
+      "parsedatetime": {
+        "expected": "2.6",
+        "actual": "2.6"
+      },
+      "pathspec": {
+        "expected": "1.0.4",
+        "actual": "1.0.4"
+      },
+      "pillow": {
+        "expected": "12.3.0",
+        "actual": "12.3.0"
+      },
+      "plotly": {
+        "expected": "7.0.0",
+        "actual": "7.0.0"
+      },
+      "protobuf": {
+        "expected": "6.33.6",
+        "actual": "6.33.6"
+      },
+      "psycopg2-binary": {
+        "expected": "2.9.12",
+        "actual": "2.9.12"
+      },
+      "pyarrow": {
+        "expected": "25.0.1",
+        "actual": "25.0.1"
+      },
+      "pydantic": {
+        "expected": "2.13.5",
+        "actual": "2.13.5"
+      },
+      "pydantic-core": {
+        "expected": "2.46.5",
+        "actual": "2.46.5"
+      },
+      "pydeck": {
+        "expected": "0.9.3",
+        "actual": "0.9.3"
+      },
+      "python-dateutil": {
+        "expected": "2.9.0.post0",
+        "actual": "2.9.0.post0"
+      },
+      "python-dotenv": {
+        "expected": "1.2.3",
+        "actual": "1.2.3"
+      },
+      "python-multipart": {
+        "expected": "0.0.32",
+        "actual": "0.0.32"
+      },
+      "python-slugify": {
+        "expected": "8.0.4",
+        "actual": "8.0.4"
+      },
+      "pytimeparse": {
+        "expected": "1.1.8",
+        "actual": "1.1.8"
+      },
+      "pytz": {
+        "expected": "2026.3.post1",
+        "actual": "2026.3.post1"
+      },
+      "pyyaml": {
+        "expected": "6.0.3",
+        "actual": "6.0.3"
+      },
+      "rapidfuzz": {
+        "expected": "3.14.6",
+        "actual": "3.14.6"
+      },
+      "referencing": {
+        "expected": "0.37.0",
+        "actual": "0.37.0"
+      },
+      "requests": {
+        "expected": "2.34.2",
+        "actual": "2.34.2"
+      },
+      "rpds-py": {
+        "expected": "2026.6.3",
+        "actual": "2026.6.3"
+      },
+      "six": {
+        "expected": "1.17.0",
+        "actual": "1.17.0"
+      },
+      "snowplow-tracker": {
+        "expected": "1.1.0",
+        "actual": "1.1.0"
+      },
+      "sqlalchemy": {
+        "expected": "2.0.52",
+        "actual": "2.0.52"
+      },
+      "sqlglot": {
+        "expected": "30.17.0",
+        "actual": "30.17.0"
+      },
+      "sqlparse": {
+        "expected": "0.6.0",
+        "actual": "0.6.0"
+      },
+      "starlette": {
+        "expected": "1.6.0",
+        "actual": "1.6.0"
+      },
+      "streamlit": {
+        "expected": "1.62.0",
+        "actual": "1.62.0"
+      },
+      "tabulate": {
+        "expected": "0.10.0",
+        "actual": "0.10.0"
+      },
+      "text-unidecode": {
+        "expected": "1.3",
+        "actual": "1.3"
+      },
+      "toml": {
+        "expected": "0.10.2",
+        "actual": "0.10.2"
+      },
+      "typing-extensions": {
+        "expected": "4.16.0",
+        "actual": "4.16.0"
+      },
+      "typing-inspection": {
+        "expected": "0.4.4",
+        "actual": "0.4.4"
+      },
+      "tzdata": {
+        "expected": "2026.3",
+        "actual": "2026.3"
+      },
+      "urllib3": {
+        "expected": "2.7.0",
+        "actual": "2.7.0"
+      },
+      "uvicorn": {
+        "expected": "0.52.4",
+        "actual": "0.52.4"
+      },
+      "watchdog": {
+        "expected": "6.0.0",
+        "actual": "6.0.0"
+      },
+      "websockets": {
+        "expected": "16.1.1",
+        "actual": "16.1.1"
+      },
+      "zipp": {
+        "expected": "4.1.0",
+        "actual": "4.1.0"
+      }
+    }
+  },
+  "import_errors": 0,
+  "status": "PASS"
+}

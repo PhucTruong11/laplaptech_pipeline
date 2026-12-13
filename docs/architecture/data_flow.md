@@ -265,11 +265,13 @@ flowchart TB
     TX --> EXISTS{"Đã có target?"}
     EXISTS -->|"chưa"| FIRST["Tạo target và ghi batch dedup"]
     FIRST --> COMMIT["COMMIT"]
-    EXISTS -->|"có"| STG["Tạo staging UUID<br/>ghi batch trong transaction"]
+    EXISTS -->|"có"| STG["Tạo staging UNLOGGED<br/>ghi batch trong transaction"]
     STG --> OLD["Loại version cũ hơn target"]
     OLD --> EQ{"Version bằng target<br/>nhưng payload khác?"}
     EQ -->|"có"| RB["ROLLBACK"]
-    EQ -->|"không"| UP["DELETE ID tương ứng<br/>INSERT staging → target"]
+    EQ -->|"không"| DIFF{"Bỏ qua ID khớp duy nhất<br/>còn ID cần ghi?"}
+    DIFF -->|"có"| UP["DELETE ID cần thay<br/>INSERT phần còn lại → target"]
+    DIFF -->|"không"| DONE
     UP --> DONE["DROP staging + COMMIT"]
 ```
 
@@ -280,10 +282,12 @@ Nhánh target chưa có ghi batch đã dedup trực tiếp; nhánh target đã c
 | ID mới | Insert |
 | Cùng ID, timestamp lớn hơn | Thay bản raw cũ bằng bản mới |
 | Cùng ID, timestamp nhỏ hơn | Không ghi đè bản mới hơn |
-| Cùng ID/timestamp/payload | Replay cho kết quả logic không đổi; có thể vẫn DELETE/INSERT vật lý |
+| Cùng ID/timestamp/payload | Nếu chỉ có một dòng khớp, giữ nguyên cả dòng vật lý. Nếu Raw trùng bản giống nhau, ghi lại một dòng để sửa trùng |
 | Cùng ID/timestamp, payload khác | Fail để điều tra version nguồn |
 
 Advisory transaction lock phối hợp các writer dùng cùng quy tắc trên **một bảng**, không khóa toàn luồng ingestion → build → reconcile. Code bên ngoài bỏ qua lock vẫn có thể ghi. Raw không lưu mọi version, không capture source delete kiểu CDC, không có cam kết exactly-once từ đầu nguồn đến dashboard. Test uniqueness giúp phát hiện duplicate; `unique_key` trong dbt cũng không thay cho constraint database.
+
+So sánh tất cả cột theo tên với `IS DISTINCT FROM` để hai giá trị NULL được coi là giống nhau. Chỉ staging dùng `UNLOGGED`. Bảng này được tạo và bỏ trong cùng transaction, không dùng để phục hồi hay đọc trên replica. Nếu gián đoạn, chạy lại từ nguồn. Raw vẫn ghi WAL. Replay không đổi vẫn cần đọc, ghi staging và đối chiếu.
 
 ### 2.4. Hai watermark và giới hạn dữ liệu đến muộn
 
