@@ -163,6 +163,23 @@ class PostgresTests(unittest.TestCase):
     def seed_dimension(self):
         ingestion.load_to_postgres(pd.DataFrame([{"id": 1, "name": "old"}]), "brand", self.engine, truncate_first=True)
 
+    def test_multi_chunk_refresh_preserves_values_and_rolls_back_late_failure(self):
+        self.seed_dimension()
+        batch = pd.DataFrame({
+            "id": range(1001),
+            "name": [None] + ["So sánh 50%"] * 999 + ["cuối"],
+        })
+        ingestion.load_to_postgres(batch, "brand", self.engine, truncate_first=True)
+        expected = [(0, None)] + [(i, "So sánh 50%") for i in range(1, 1000)] + [(1000, "cuối")]
+        self.assertEqual(self.rows("brand"), expected)
+        with self.engine.begin() as conn:
+            conn.execute(text(f"""ALTER TABLE {self.relation("brand")} ADD CHECK (name <> 'bad')"""))
+        batch.loc[0, "name"] = "changed"
+        batch.loc[1000, "name"] = "bad"
+        with self.assertRaises((SQLAlchemyError, pd.errors.DatabaseError)):
+            ingestion.load_to_postgres(batch, "brand", self.engine, truncate_first=True)
+        self.assertEqual(self.rows("brand"), expected)
+
     def test_full_refresh_rolls_back_insert_failure_and_preserves_view(self):
         self.seed_dimension()
         with self.engine.begin() as conn:

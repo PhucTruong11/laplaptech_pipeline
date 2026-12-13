@@ -135,7 +135,7 @@ def write_frame(df: pd.DataFrame, table_name: str, conn):
         raise ValueError("Batch phải có tên cột duy nhất và ít nhất một cột")
     df.to_sql(
         table_name, con=conn, schema=RAW_SCHEMA, if_exists="append", index=False,
-        chunksize=max(1, min(1000, 60000 // len(df.columns))), method="multi",
+        chunksize=max(1, min(1000, 60000 // len(df.columns))),
     )
 
 
