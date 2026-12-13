@@ -3,6 +3,11 @@
 .env.*
 LOCAL_ACCESS.md
 AGENTS.md
+.de-foundation/
+.cursor/
+CLAUDE.md
+GEMINI.md
+.github/copilot-instructions.md
 **/.env
 **/.env.*
 venv

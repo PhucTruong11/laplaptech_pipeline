@@ -4,6 +4,17 @@ Pipeline học Data Engineering: đọc ClickHouse public, nạp PostgreSQL, bi�
 
 **Nếu mới đến repo:** đọc mục 2 để hiểu luồng dữ liệu, làm mục 3 để chạy. Khi đã chạy được, chỉ mở guide đúng với công việc ở mục 4; không cần đọc hết tài liệu trước. Các giới hạn và kế hoạch nâng cấp được ghi riêng để không nhầm với chức năng hiện có.
 
+### Dùng DE_Foundation với agent
+
+Đặt bản checkout tin cậy của `DE_Foundation` cạnh `laplaptech_pipeline`. Bốn tệp hướng dẫn cho Claude, Gemini, Copilot và Cursor trỏ đến `../DE_Foundation/rules/core.md` tính từ gốc dự án. Cho phép agent đọc thư mục đó khi cần. Codex dùng `AGENTS.md` riêng trên từng máy, Git bỏ qua tệp này. Sau khi clone, chạy từ gốc pipeline với bản Foundation hỗ trợ `--mode link`.
+
+```powershell
+python ../DE_Foundation/tools/adopt.py . --mode link --agent agents --apply
+python ../DE_Foundation/tools/adopt.py . --mode link --check
+```
+
+`Pending 0` cùng cảnh báo Git bỏ qua `AGENTS.md` là kết quả dự kiến. Pipeline và CI chạy độc lập với kho hướng dẫn. Xem [kết quả thử nghiệm](docs/validation/foundation-trial-2026-12-13.md).
+
 ## 1. Hệ thống hiện tại
 
 | Thành phần | Cấu hình |

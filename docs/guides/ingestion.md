@@ -60,7 +60,7 @@ Sau ingestion, dùng [dbt guide](dbt.md) để chạy freshness/build và đối
    .\scripts\Invoke-LocalRecovery.ps1 -Start '2026-10-01T00:00:00+07:00' -End '2026-10-02T00:00:00+07:00'
    ```
 
-4. Đọc `recovery.json` và report từng stage tại đường dẫn `/artifacts/...` in ra, trong volume `laplaptech-lab-artifacts`. So sánh counts/watermark trước–sau, số ID tải từ nguồn, số bản cũ được giữ ngoài ghi đè, kết quả dbt test và đối soát Gold. `written_ids` gồm cả ID nạp lại, nên không dùng số này như số event mới. Kiểm tra ID/version cần khôi phục nếu nguồn còn có dữ liệu, rồi kiểm dashboard đọc Gold.
+4. Đọc `recovery.json` và report từng stage tại đường dẫn `/artifacts/...` in ra, trong volume `laplaptech-lab-artifacts`. So sánh counts/watermark trước–sau, kết quả dbt test và đối soát Gold. Sau dedup, kiểm tra `source_ids = older_ids_skipped + unchanged_ids_skipped + written_ids`. `written_ids` gồm ID mới, phiên bản mới hơn và ID cần sửa trùng. Nếu replay toàn bộ ID khớp duy nhất thì số này bằng 0. Kiểm tra ID/version cần khôi phục nếu nguồn còn có dữ liệu, rồi kiểm dashboard đọc Gold.
 5. Sau khi đã kiểm chứng, chạy `docker start airflow-platform-airflow-scheduler-1` và khôi phục đúng trạng thái pause trước đó. Nếu lỗi, đọc report của stage đầu tiên thất bại và giữ LapLapTech paused trong lúc xử lý. Có thể chạy lại cùng khoảng sau khi sửa lỗi.
 
 Recovery có khóa phiên để chặn hai lượt recovery đồng thời. Giữ cửa sổ bảo trì cho cả các writer CLI khác. Mỗi stage/model vẫn có transaction riêng, nên lỗi giữa chừng có thể để lại một phần dữ liệu đã commit. Freshness vẫn chạy theo quy tắc hiện có; nếu nguồn/Raw đã quá cũ, lệnh dừng trước build và giữ report ingest.
