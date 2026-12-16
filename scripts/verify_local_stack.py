@@ -63,6 +63,25 @@ def validated_timetable(serialized: dict) -> dict:
             'serialized_at_utc': serialized.get('last_updated')}
 
 
+def validate_model_graph(graph: dict, models: dict) -> None:
+    """Compare the deployed Cosmos edges to the release, not just its task count."""
+    if len(graph) != 36 or len(models) != 31:
+        raise RuntimeError('Expected 36 Airflow tasks including 31 dbt models')
+    ids = {key: f"transform.{node['name']}_run" for key, node in models.items()}
+    expected = {'ingest': {'freshness'}, 'freshness': set(), 'dbt_tests': {'collect_dbt_results'},
+                'collect_dbt_results': {'reconcile'}, 'reconcile': set()}
+    expected.update({task: set() for task in ids.values()})
+    for key, node in models.items():
+        parents = [ids[p] for p in node['depends_on']['nodes'] if p in ids]
+        for parent in parents or ['freshness']:
+            expected[parent].add(ids[key])
+    for task in ids.values():
+        if not expected[task]:
+            expected[task].add('dbt_tests')
+    if {key: set(children) for key, children in graph.items()} != expected:
+        raise RuntimeError('Airflow dependency graph differs from the release manifest')
+
+
 def health_snapshot(services: tuple[str, ...]) -> dict:
     details = json.loads(command(['docker', 'inspect', *map(container, services)]))
     return {item['Name'].lstrip('/'): {
@@ -225,6 +244,22 @@ def verify(platform: Path, *, run_pipeline: bool, with_dashboard: bool,
     record('schedule', {**json.loads(dag_state), **validated_timetable(json.loads(deployed))})
     if metadata(f"SELECT count(*) FROM dag_run WHERE dag_id={sql_literal(DAG_ID)} AND state IN ('running','queued');") != '0':
         raise RuntimeError('A run is active; repeat verification after it finishes')
+
+    release_dir = PROJECT / 'infra/laplaptech/dags/.cosmos'
+    mode = release_dir / 'mode'
+    if mode.is_file() and mode.read_text(encoding='utf-8').strip() == 'cosmos':
+        nodes = json.loads((release_dir / 'manifest.json').read_bytes())['nodes']
+        models = {k: n for k, n in nodes.items() if n['resource_type'] == 'model'}
+        if not any(n['meta'].get('lap_layer_runs') for n in models.values()):
+            graph = json.loads(metadata(f"""
+                SELECT json_object_agg(t->>'task_id', coalesce(t->'downstream_task_ids','[]'::jsonb))
+                FROM (SELECT data FROM serialized_dag WHERE dag_id={sql_literal(DAG_ID)}
+                      ORDER BY last_updated DESC LIMIT 1) d,
+                     LATERAL jsonb_array_elements(d.data::jsonb->'dag'->'tasks') item,
+                     LATERAL (SELECT item->'__var' AS t) tasks;
+            """))
+            validate_model_graph(graph, models)
+            record('cosmos_model_graph', {'tasks': len(graph), 'models': len(models)})
 
     if run_pipeline:
         if json.loads(dag_state)['is_paused']:
