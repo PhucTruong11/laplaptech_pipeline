@@ -7,7 +7,8 @@ from unittest.mock import patch
 
 from sqlalchemy import create_engine, text
 
-from scripts.run_airflow_stage import candidate_schema, publish_gold, reconcile_snapshot, require_build
+from scripts.run_airflow_stage import (candidate_schema, prepare_transform_schemas, publish_gold,
+                                       reconcile_snapshot, require_build)
 from scripts.run_cosmos import collect, model_groups
 from scripts.run_dev_pipeline import validated_dev_url
 from streamlit_app.constants import GOLD_NAMES
@@ -63,6 +64,19 @@ class PublicationTests(unittest.TestCase):
         self.sql(f'CREATE SCHEMA {self.schema}')
         for table in GOLD_NAMES:
             self.sql(f'CREATE TABLE {self.schema}.{table} AS TABLE public_gold.{table}')
+
+    def test_schema_preparation_is_idempotent_before_fanout(self):
+        run_id = 'clean_install'
+        candidate = 'public_' + candidate_schema(run_id)
+        # Rename inside this test transaction. Teardown rolls back all DDL.
+        self.sql('ALTER SCHEMA public_bronze RENAME TO fixture_bronze')
+        self.sql('ALTER SCHEMA public_silver RENAME TO fixture_silver')
+        for _ in range(2):
+            prepare_transform_schemas(self.conn, run_id)
+            for schema in ('public_bronze', 'public_silver', candidate):
+                self.assertEqual(self.sql(f"SELECT to_regnamespace('{schema}')::text").scalar(), schema)
+        self.assertEqual(self.sql("SELECT count(*) FROM information_schema.tables "
+                                  "WHERE table_schema='public_gold'").scalar_one(), len(GOLD_NAMES))
 
     def test_combined_counts_match_independent_queries(self):
         report = reconcile_snapshot(self.conn, self.schema)

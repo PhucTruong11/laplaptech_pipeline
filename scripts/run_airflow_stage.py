@@ -247,6 +247,12 @@ def publish_gold(connection, run_id: str) -> dict:
     return result
 
 
+def prepare_transform_schemas(connection, run_id: str) -> None:
+    # Concurrent CREATE SCHEMA IF NOT EXISTS can still race on pg_namespace.
+    for schema in ('public_bronze', 'public_silver', 'public_' + candidate_schema(run_id)):
+        connection.execute(text(f'CREATE SCHEMA IF NOT EXISTS {schema}'))
+
+
 def publication_stage(env: dict, run_id: str, *, publish: bool) -> dict:
     engine = create_engine(warehouse_url(env), isolation_level='REPEATABLE READ')
     try:
@@ -264,6 +270,7 @@ def publication_stage(env: dict, run_id: str, *, publish: bool) -> dict:
                 INSERT INTO lap_control.publication VALUES (true, :active, false)
                 ON CONFLICT (singleton) DO UPDATE SET active = excluded.active, published = false
             """), {'active': candidate_schema(run_id)})
+            prepare_transform_schemas(connection, run_id)
             return {}
     finally:
         engine.dispose()
