@@ -17,7 +17,9 @@ clean-targets:
 models:
   laplaptech_pipeline:
     +meta:
-      lap_layer_runs: true
+      lap_layer_runs: false
+      lap_model_concurrency: 2
+      lap_parse_cache: true
     bronze:
       +materialized: view
       +schema: bronze
