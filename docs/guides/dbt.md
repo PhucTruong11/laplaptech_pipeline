@@ -34,7 +34,7 @@ Sau khi [Docker stack](docker.md) đã được dựng:
 
 1. Mở [Airflow](http://localhost:8080), chọn `laplaptech_pipeline`.
 2. Trigger với `full_refresh=false` cho lượt thường; dùng `true` khi cần rebuild Silver incremental từ raw.
-3. Theo dõi `ingest → freshness → transform → dbt_tests → collect_dbt_results → reconcile`. Mỗi model trong `transform` có một task Cosmos. Lệnh `dbt build` vẫn dùng cho fixture, recovery và chế độ legacy.
+3. Theo dõi `ingest → freshness → transform → dbt_tests → collect_dbt_results → reconcile`. Manifest có `lap_layer_runs` chọn ba task Bronze, Silver, Gold. Release cũ giữ task riêng từng model. Lệnh `dbt build` vẫn dùng cho fixture, recovery và chế độ legacy.
 4. Mở log task để tìm đường dẫn artifacts, rồi xem dashboard.
 
 Airflow gọi `run_airflow_stage.py` cho ingest, freshness và reconcile. Task model và data test gọi `run_cosmos.py` để đối chiếu SHA của manifest, xác nhận đích warehouse và ghi output theo run/task/attempt. `collect_dbt_results` đọc các artifact đó để xác nhận đủ kết quả trước reconcile. [Stage entrypoint](../../scripts/run_airflow_stage.py) · [Cosmos entrypoint](../../scripts/run_cosmos.py).
@@ -77,7 +77,11 @@ Nếu cần rebuild toàn bộ incremental model, dùng `Invoke-DbtStage build -
 
 `--full-refresh` của dbt chỉ xử lý raw hiện có; nó không extract lại mọi event ClickHouse hoặc tự sửa dữ liệu nằm ngoài raw. Backfill xem [ingestion](ingestion.md).
 
+Trong runtime mới, `build` ghi Gold vào schema riêng theo run. `reconcile` kiểm tra đủ 31 model, 47 test, đối chiếu event và KPI trước khi cập nhật 12 bảng phục vụ trong một giao dịch. Dùng cùng run ID cho các stage. Khi thay đổi tên hoặc kiểu cột, rà migration trước khi rebuild. Silver bỏ qua dòng giống hệt trong lookback bằng `EXCEPT` và giữ lại ID trùng trong cửa sổ để dbt sửa.
+
 ## 4. Dùng dbt CLI trên máy để học và sửa model
+
+Lệnh dbt trực tiếp bỏ qua bước công bố của runtime. Chỉ thử lệnh ghi trên DB cô lập. Không dùng `dbt run/build` trực tiếp trên warehouse chia sẻ.
 
 Cách này phục vụ parse, chọn model, debug kết nối hoặc tạo tài liệu. Chạy từ **root repo** trong PowerShell. Cần Python 3.13; bước Docker setup và root `.env` đã hoàn tất.
 
