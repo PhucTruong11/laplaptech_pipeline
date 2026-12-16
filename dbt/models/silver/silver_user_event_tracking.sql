@@ -1,6 +1,7 @@
 {{ config(
     materialized='incremental',
     unique_key='id',
+    indexes=[{'columns': ['server_timestamp']}, {'columns': ['id']}],
     on_schema_change='fail'
 ) }}
 {% set lookback_seconds = event_lookback_seconds() %}
@@ -81,6 +82,10 @@ parsed AS (
       AND session_id IS NOT NULL
 
     {% if is_incremental() %}
+    -- Cận thô dùng index epoch Raw. Giữ cận chính xác phía sau cho epoch phân số.
+    AND event_received_on_server_timestamp >= (
+        SELECT floor(extract(epoch FROM start_at))::bigint - 1 FROM cutoff
+    )
     AND to_timestamp(event_received_on_server_timestamp) >= (SELECT start_at FROM cutoff)
     {% endif %}
 )
