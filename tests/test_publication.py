@@ -26,13 +26,14 @@ class ReleaseTests(unittest.TestCase):
     def test_collector_requires_fresh_downstream_and_complete_layers(self):
         keys = ('bronze', 'silver', 'gold', 'tests')
         models = {k: {'fqn': ['project', k, k], 'meta': {'lap_layer_runs': True}} for k in keys[:3]}
-        reports = {k: {'task_id': k, 'started_at': str(index), 'full_refresh': False,
+        reports = {k: {'task_id': k, 'started_at': f'2026-12-16T00:00:0{index}+00:00',
+                         'finished_at': f'2026-12-16T00:00:0{index}.500+00:00', 'full_refresh': False,
                        'results': {k: 'pass' if k == 'tests' else 'success'}}
                    for index, k in enumerate(keys)}
         with patch('scripts.run_cosmos.latest_attempt', side_effect=lambda _, k, *args: reports[k]):
             args = (Path('.'), 'release', 'run', models, {'tests'}, 'collector')
             self.assertEqual(collect(*args)['model_count'], 3)
-            reports['silver']['started_at'] = '9'
+            reports['silver']['finished_at'] = '2026-12-16T00:00:09+00:00'
             with self.assertRaisesRegex(ValueError, 'Stale'):
                 collect(*args)
             reports['silver']['results'] = {}

@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from scripts import run_cosmos
 from scripts.run_cosmos import collect, release_nodes
 
 
@@ -30,6 +31,7 @@ class CosmosArtifactTests(unittest.TestCase):
             target.mkdir(parents=True)
             (target / 'report.json').write_text(json.dumps({
                 'started_at': f'2026-11-22T00:00:0{attempt}+00:00',
+                'finished_at': f'2026-11-22T00:00:0{attempt}.500+00:00',
                 'status': outcome, 'results': results, 'task_id': task_id,
                 'release': 'this_release', 'run_id': 'this_run', 'attempt': attempt,
                 'full_refresh': False,
@@ -45,8 +47,36 @@ class CosmosArtifactTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Latest Cosmos attempt'):
                 collect(root, 'this_release', 'this_run', dict.fromkeys((first, second)), {test}, 'collect')
             save(root, second, 3, 'success', {second: 'success'}, 'models.b')
+            with self.assertRaisesRegex(ValueError, 'Stale.*tests'):
+                collect(root, 'this_release', 'this_run', dict.fromkeys((first, second)), {test}, 'collect')
+            save(root, 'tests', 4, 'success', {test: 'pass'}, 'dbt_tests')
             result = collect(root, 'this_release', 'this_run', dict.fromkeys((first, second)), {test}, 'collect')
             self.assertEqual(result['model_count'], 2)
             self.assertEqual(result['test_count'], 1)
             self.assertEqual(result['models'][first]['attempt'], 1)
             self.assertEqual(result['models'][second]['attempt'], 3)
+
+    def test_parent_retry_invalidates_only_dependent_models_even_if_tests_are_new(self):
+        from unittest.mock import patch
+
+        a, b, c = 'model.a', 'model.b', 'model.c'
+        models = {a: {}, b: {'depends_on': {'nodes': [a, 'source.raw']}}, c: {}}
+        reports = {}
+        for key, start, end in [(a, 1, 3), (b, 4, 5), (c, 1, 4), ('tests', 8, 9)]:
+            reports[key] = {
+                'started_at': f'2026-12-16T10:00:0{start}+00:00',
+                'finished_at': f'2026-12-16T10:00:0{end}+00:00',
+                'task_id': key, 'full_refresh': False,
+                'results': {key: 'success'} if key != 'tests' else {'t': 'pass'},
+            }
+        args = (Path('.'), 'sha', 'run', models, {'t'}, 'collect')
+        with patch.object(run_cosmos, 'latest_attempt', side_effect=lambda _, k, *args: reports[k]):
+            self.assertEqual(collect(*args)['model_count'], 3)
+            reports[a]['finished_at'] = '2026-12-16T10:00:06+00:00'
+            with self.assertRaisesRegex(ValueError, 'Stale.*model.b'):
+                collect(*args)
+            reports[b].update(started_at='2026-12-16T10:00:06+00:00', finished_at='2026-12-16T10:00:07+00:00')
+            self.assertEqual(collect(*args)['model_count'], 3)
+            del reports[a]['finished_at']
+            with self.assertRaisesRegex(ValueError, 'timing'):
+                collect(*args)

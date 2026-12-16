@@ -52,7 +52,7 @@ def latest_attempt(base: Path, key: str, release: str, run_id: str) -> dict:
                for path in (base / 'cosmos' / key).glob('*/report.json')]
     if not reports:
         raise ValueError(f'Missing Cosmos report for {key}')
-    report = max(reports, key=lambda row: (row['started_at'], row['attempt']))
+    report = max(reports, key=lambda row: (row['attempt'], row['started_at']))
     if (report['status'] != 'success' or report['release'] != release
             or report['run_id'] != run_id or not report['task_id']):
         raise ValueError(f'Latest Cosmos attempt is not valid for {key}')
@@ -73,6 +73,31 @@ def model_groups(models: dict) -> dict[str, set[str]]:
     return groups
 
 
+def check_dependencies(models: dict, reports: dict, tests: dict) -> None:
+    """Require fresh evidence on each edge, including manually cleared tasks."""
+    intervals = {}
+    for key, row in {**reports, 'tests': tests}.items():
+        try:
+            start = datetime.fromisoformat(row['started_at'])
+            end = datetime.fromisoformat(row['finished_at'])
+            if start.tzinfo is None or end.tzinfo is None or end < start:
+                raise ValueError
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f'Invalid timing for {key}') from exc
+        intervals[key] = (start, end)
+
+    if set(reports) == {'bronze', 'silver', 'gold'}:
+        parents = {'silver': ['bronze'], 'gold': ['silver']}
+    else:
+        parents = {key: [p for p in (node or {}).get('depends_on', {}).get('nodes', [])
+                         if p in models] for key, node in models.items()}
+    parents['tests'] = reports.keys()
+    for child, upstream in parents.items():
+        for parent in upstream:
+            if intervals[parent][1] > intervals[child][0]:
+                raise ValueError(f'Stale {child} after retry of {parent}')
+
+
 def collect(base: Path, release: str, run_id: str, models: dict, tests: set[str], task_id: str) -> dict:
     model_runs = {}
     for key, group in model_groups(models).items():
@@ -83,12 +108,7 @@ def collect(base: Path, release: str, run_id: str, models: dict, tests: set[str]
     test_report = latest_attempt(base, 'tests', release, run_id)
     if test_report['results'] != dict.fromkeys(tests, 'pass'):
         raise ValueError('dbt test outcomes differ from the release inventory')
-    # Clearing a layer without its downstream tasks must invalidate old test evidence.
-    if set(model_runs) == {'bronze', 'silver', 'gold'}:
-        times = [model_runs[layer]['started_at'] for layer in ('bronze', 'silver', 'gold')]
-        times.append(test_report['started_at'])
-        if times != sorted(times):
-            raise ValueError('Stale downstream results after a layer retry')
+    check_dependencies(models, model_runs, test_report)
     task_ids = [report['task_id'] for report in model_runs.values()] + [test_report['task_id'], task_id]
     if len(set(task_ids)) != len(task_ids):
         raise ValueError('Each release result must have its own Airflow task')
@@ -112,7 +132,10 @@ def execute_dbt(base: Path, *, release: str, run_id: str, task_id: str, attempt:
         'task_id': task_id, 'release': release, 'full_refresh': full_refresh,
         'status': 'failed', 'resource_limits': cgroup_limits(),
     }
+    # An interrupted retry must never leave a previous success as the latest attempt.
+    write_report(output / 'report.json', report)
     try:
+        verify_database(env)
         code = subprocess.run(
             ['dbt', *dbt_args, '--project-dir', '/app/dbt', '--profiles-dir', '/app/dbt',
              '--target-path', str(output / 'target'), '--log-path', str(output / 'logs')],
@@ -129,6 +152,7 @@ def execute_dbt(base: Path, *, release: str, run_id: str, task_id: str, attempt:
         report['status'] = 'success'
         return 0
     finally:
+        report['finished_at'] = datetime.now(timezone.utc).isoformat()
         write_report(output / 'report.json', report)
         print(f'Cosmos task artifacts: {output}', flush=True)
 
@@ -159,10 +183,9 @@ def main() -> int:
         print(f'Verified {len(models)} models and {len(tests)} data tests: {target}', flush=True)
         return 0
 
-    env = lab_environment()
-    verify_database(env)
-    env['LAP_GOLD_SCHEMA'] = candidate_schema(run_id)
     (base / 'cosmos-summary.json').unlink(missing_ok=True)
+    env = lab_environment()
+    env['LAP_GOLD_SCHEMA'] = candidate_schema(run_id)
     if args.action == 'layer':
         expected = dict.fromkeys(model_groups(models)[args.layer], 'success')
         dbt_args = ['run', '--select', 'path:models/' + args.layer]
