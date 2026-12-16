@@ -1,21 +1,25 @@
 # Vận hành Cosmos cho LapLapTech
 
-Với manifest có `lap_layer_runs`, DAG dùng `BudgetDockerOperator` chạy một lệnh dbt mỗi tầng. dbt xếp dependency trong tầng. Cosmos 1.15.1 vẫn dựng task từng model cho manifest cũ. dbt và adapter PostgreSQL nằm trong runtime LapLapTech, còn SQL chạy trong warehouse.
+Mặc định Cosmos 1.15.1 dựng 31 task model từ manifest. Mỗi task dùng `BudgetDockerOperator` chạy đúng một model trong một container riêng. dbt và adapter PostgreSQL nằm trong runtime LapLapTech, còn SQL chạy trong warehouse.
 
 ```text
-ingest → freshness → transform_bronze → transform_silver → transform_gold → dbt_tests (47 tests)
+ingest → freshness → transform (31 task) → dbt_tests (47 tests)
        → collect_dbt_results → reconcile → validated Gold Asset
 ```
 
-DAG chính giữ ID `laplaptech_pipeline`, một active run, một active task và lịch 07:00 / 19:00 giờ Việt Nam. Các tầng, tests và collector dùng ngân sách `build`. Đọc `mode` và manifest của **release đang chạy** rồi đối chiếu Graph.
+DAG chính giữ ID `laplaptech_pipeline`, một active run, tối đa hai task đồng thời và lịch 07:00 / 19:00 giờ Việt Nam. Các model, tests và collector dùng ngân sách `build`. Đọc `mode` và manifest của **release đang chạy** rồi đối chiếu Graph.
 
 | Cấu hình | Dấu hiệu trên Graph | Số task |
 |---|---|---:|
-| `cosmos` với `lap_layer_runs` | `transform_bronze` → `transform_silver` → `transform_gold` | 8 |
-| `cosmos` với manifest cũ | Nhóm `transform` gồm 31 task model | 36 |
+| `cosmos` với `lap_layer_runs: true` | `transform_bronze` → `transform_silver` → `transform_gold` | 8 |
+| `cosmos` mặc định (`lap_layer_runs: false` hoặc thiếu cờ) | Nhóm `transform` gồm 31 task model | 36 |
 | `legacy` hoặc thiếu file mode | `ingest` → `freshness` → `build` → `reconcile` | 4 |
 
 Trong mode `trial`, DAG chính chạy legacy. DAG thử nghiệm chọn nhánh theo manifest, dùng chung warehouse và không phát Asset. Việc công bố Gold trong một giao dịch phụ thuộc vào **image runtime**. Không suy ra hành vi này chỉ từ số task hoặc code vừa pull.
+
+Với release 36 task, `lap_model_concurrency: 2` cho phép chạy đồng thời hai model đã đủ dependency và slot. Mỗi task build dùng hai trong bốn slot. Giữ `max_active_runs=1`, giữ writer lock và không tăng pool khi thiếu chỗ. Manifest cũ thiếu cờ song song vẫn chạy tuần tự.
+
+Các cờ trong `models.laplaptech_pipeline.+meta` của [dbt_project.yml](../../dbt/dbt_project.yml) được đóng vào image. Muốn thử chạy tuần tự, đặt `lap_model_concurrency: 1`. Muốn tắt cache, đặt `lap_parse_cache: false`. Chỉ bật `lap_layer_runs: true` khi chủ động thử lại 8 task. Mỗi thay đổi cần build và phát hành lại cả image và manifest. [Kết quả benchmark](../validation/cosmos-36-2026-12-16.md).
 
 ## 1. Chuẩn bị và phát hành runtime
 
@@ -35,26 +39,32 @@ Manifest nằm ở `infra/laplaptech/dags/.cosmos/manifest.json` trong DAG bind 
 
 ## 2. Đọc graph và retry
 
-1. Các tầng lần lượt chạy 6, 13 và 12 model. dbt sắp dependency trong từng tầng. Với manifest cũ, mỗi task chọn đúng một model theo FQN.
-2. `dbt_tests` chạy sau Gold. Collector kiểm ID, trạng thái, release, run, attempt mới nhất và chế độ refresh. Nếu một tầng chạy lại sau downstream, kết quả downstream cũ không còn hợp lệ.
+1. Mỗi task chọn một model theo FQN. Có 6 Bronze, 13 Silver và 12 Gold. Mở nhóm `transform` trong Graph để xem từng model.
+2. `dbt_tests` chạy sau Gold. Collector kiểm ID, trạng thái, release, run, attempt mới nhất và chế độ refresh. Với runtime mới, mỗi model cha phải kết thúc trước khi model con bắt đầu. Mọi model phải hoàn tất trước khi bắt đầu tests. Thiếu giờ hoàn tất, attempt hỏng hoặc kết quả cũ sẽ chặn công bố.
 3. Runtime mới dựng Gold trong `public_candidate_<hash>`. Sau khi khóa và xác nhận run còn hiệu lực, `reconcile` kiểm lại dữ liệu và công bố 12 bảng trong một giao dịch. DAG chính chỉ phát Gold Asset khi task thành công.
 
 | Khi gặp lỗi | Phạm vi xử lý |
 |---|---|
-| Lỗi tạm thời ở một tầng | Có một lần retry tự động. Khi Clear thủ công, chọn cả tầng lỗi và mọi bước sau nó, kể cả tests, collector và reconcile |
+| Lỗi model trước khi công bố | Airflow tự retry model một lần. Nếu Clear thủ công, chọn model đó và toàn bộ downstream, gồm tests, collector và reconcile. Không cần chạy lại nhánh độc lập |
+| Release 8 task lỗi ở một tầng | Retry theo tầng và chạy lại các tầng sau, tests, collector và reconcile |
+| Run đã công bố | Nếu cần dựng lại dữ liệu, tạo run mới. Không Clear model của run đã publish để ghi đè Gold |
 | Lệch schema hoặc sai KPI | Điều tra ứng viên và bằng chứng trước khi dọn. Nếu sửa SQL hoặc manifest, phát hành lại và chạy run mới |
 | Mất kết nối quanh commit | Kiểm tra run active và trạng thái published. Retry reconcile của run đã công bố, còn active và đủ bằng chứng chỉ đối soát lại |
 | Run bị thay thế bởi ingestion mới | Không ép công bố ứng viên cũ. Kiểm tra run mới và các writer trước khi quyết định chạy lại |
 
 Rollback giao dịch chỉ bảo vệ lần công bố chưa commit. Sau commit, đổi image không khôi phục dữ liệu hoặc watermark. Giữ backup, xác minh khoảng cần phục hồi và làm theo [quy trình recovery](../guides/ingestion.md#4-backfill-event-theo-khoảng-thời-gian).
 
-Mỗi tầng dùng thư mục `/artifacts/<run-hash>/cosmos/<layer>/attempt-...`. Release cũ dùng ID model thay cho tên tầng. Global test dùng `cosmos/tests/`. Summary là `/artifacts/<run-hash>/cosmos-summary.json`, có số model/test và thông tin task attempts. Verifier còn đối chiếu attempt trong Airflow và cgroup với resource policy:
+Trước khi chia task, giao dịch khởi tạo run tạo sẵn schema Bronze, Silver và Gold ứng viên. Điều này tránh hai model cùng tạo một schema trống. Nếu ingest dừng giữa chừng có thể còn schema ứng viên rỗng. Xác minh run, writer và bằng chứng trước khi dọn.
+
+Khi bật `lap_parse_cache`, freshness parse cùng schema ứng viên của run. Mỗi attempt sao chép riêng `partial_parse.msgpack` sau khi kiểm run ID, SHA release, trạng thái freshness và checksum. Nếu thiếu cache, checksum sai hoặc có nhiều attempt freshness, dbt parse lại. dbt vẫn kiểm tra thay đổi profile, biến môi trường và project. `cache_seeded` chỉ cho biết đã sao chép file. Kiểm log dbt để biết có dùng lại kết quả parse hay không.
+
+Mỗi model ghi vào `/artifacts/<run-hash>/cosmos/<model-id>/attempt-...`. Bản 8 task dùng tên tầng thay cho ID model. Global test dùng `cosmos/tests/`. Summary là `/artifacts/<run-hash>/cosmos-summary.json`, có số model/test và thông tin task attempts. Verifier còn đối chiếu attempt trong Airflow và cgroup với resource policy:
 
 ```powershell
 python scripts/verify_local_stack.py --run-pipeline --with-dashboard --output scratch/cosmos-verification.json
 ```
 
-Tham số `--run-pipeline` thực hiện một lượt thật; bỏ tham số đó nếu chỉ kiểm stack đang chạy. Số lượng checkpoint hiện tại là **8 Airflow task (36 với manifest cũ), 31 dbt model, 47 data test**. Các lượt trước chuyển sang Cosmos vẫn có artifact `build` theo định dạng cũ.
+Tham số `--run-pipeline` thực hiện một lượt thật; bỏ tham số đó nếu chỉ kiểm stack đang chạy. Số lượng checkpoint hiện tại là **36 Airflow task (8 khi chủ động gom tầng), 31 dbt model, 47 data test**. Các lượt trước chuyển sang Cosmos vẫn có artifact `build` theo định dạng cũ.
 
 ## 3. Trial và quay lại luồng cũ
 

@@ -37,7 +37,7 @@ python scripts/verify_local_stack.py --platform-dir '../airflow-platform' --outp
 python scripts/verify_local_stack.py --run-pipeline --output scratch/system-check-live.json
 ```
 
-Lệnh này trigger một run incremental với `full_refresh=false`. Với Cosmos, verifier đợi 8 task thành công (36 với manifest cũ), xác minh **31 model/47 data test**, task IDs, attempts và cgroup trong artifacts của run. Verifier cũng đọc được dạng artifact bốn task của luồng cũ. Lệnh có đọc nguồn và ghi warehouse; khi timeout, run vẫn còn trong Airflow để kiểm tra.
+Lệnh này trigger một run incremental với `full_refresh=false`. Với Cosmos, verifier đợi 36 task thành công (8 với manifest gom tầng), xác minh **31 model/47 data test**, task IDs, attempts và cgroup trong artifacts của run. Trước khi trigger, verifier so sánh task ID và từng cạnh của graph 36 task đã nạp trong Airflow với manifest. Verifier cũng đọc được dạng artifact bốn task của luồng cũ. Lệnh có đọc nguồn và ghi warehouse; khi timeout, run vẫn còn trong Airflow để kiểm tra.
 
 ## 3. Chuẩn bị Python và PostgreSQL test riêng
 
@@ -136,6 +136,7 @@ Mỗi báo cáo gắn với một phiên bản và dữ liệu cụ thể. Chọ
 | Câu hỏi | Bằng chứng ngày 16/12/2026 |
 |---|---|
 | Đúng dữ liệu khi replay, sửa ID trùng, lệch schema hay lỗi giữa chừng? | [Fixture và các ca lỗi](../validation/pipeline-quality-2026-12-16.md) |
+| Giữ retry từng model và tăng tốc 36 task được bao nhiêu? | [Đối chiếu 4 cấu hình](../validation/cosmos-36-2026-12-16.md) |
 | Gom 31 task model thành 3 tầng tác động thế nào tới DAG? | [ClickHouse đợt 1](../validation/clickhouse-live-2026-12-16.md) · `88400db` → `30b7c24` |
 | Streaming giảm RAM bao nhiêu, có đánh đổi khi dựng index, rollback Gold có an toàn? | [ClickHouse đợt 2](../validation/streaming-replay-2026-12-16.md) · `30b7c24` → `3950509` |
 

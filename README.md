@@ -34,10 +34,10 @@ Xem [kết quả đo trên ClickHouse](docs/validation/streaming-replay-2026-12-
 
 ![Kiến trúc LapLapTech với Airflow, runtime Docker, warehouse PostgreSQL và UI](assets/data-flow.svg)
 
-Poster mô tả các thành phần của hệ thống. Để xác định số task đang chạy, đối chiếu [mode và manifest của release](docs/plans/cosmos.md). Với `lap_layer_runs`, DAG có 8 task.
+Poster mô tả các thành phần của hệ thống. Để xác định số task đang chạy, đối chiếu [mode và manifest của release](docs/plans/cosmos.md). Mặc định **36 task**. Mỗi model có log và retry riêng. Tối đa hai model độc lập cùng chạy khi pool đủ chỗ. Xem [đo 36 và 8 task trên ClickHouse](docs/validation/cosmos-36-2026-12-16.md).
 
 ```text
-ingest → freshness → transform_bronze → transform_silver → transform_gold
+ingest → freshness → transform (31 task theo dependency của dbt)
        → dbt_tests → collect_dbt_results → reconcile
 ```
 

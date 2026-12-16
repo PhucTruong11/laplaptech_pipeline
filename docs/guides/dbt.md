@@ -34,10 +34,10 @@ Sau khi [Docker stack](docker.md) đã được dựng:
 
 1. Mở [Airflow](http://localhost:8080), chọn `laplaptech_pipeline`.
 2. Trigger với `full_refresh=false` cho lượt thường; dùng `true` khi cần rebuild Silver incremental từ raw.
-3. Với [manifest chạy theo tầng](../plans/cosmos.md), theo dõi Bronze → Silver → Gold ứng viên → `dbt_tests` → `collect_dbt_results` → `reconcile` sau ingest và freshness.
+3. Với [manifest mặc định](../plans/cosmos.md), theo dõi 31 task trong nhóm transform → `dbt_tests` → `collect_dbt_results` → `reconcile` sau ingest và freshness.
 4. Mở log task để tìm đường dẫn artifacts, rồi xem dashboard.
 
-Airflow gọi [run_airflow_stage.py](../../scripts/run_airflow_stage.py) cho ingest, freshness và reconcile. Các tầng, data test và collector gọi [run_cosmos.py](../../scripts/run_cosmos.py). Kiểm `cosmos-summary.json` của đúng release và run, tránh dùng lại kết quả downstream trước lần retry.
+Airflow gọi [run_airflow_stage.py](../../scripts/run_airflow_stage.py) cho ingest, freshness và reconcile. Các model, data test và collector gọi [run_cosmos.py](../../scripts/run_cosmos.py). Kiểm `cosmos-summary.json` của đúng release và run, tránh dùng lại kết quả downstream trước lần retry.
 
 Khi sửa SQL hoặc runtime, [phát hành image cùng manifest](../plans/cosmos.md#1-chuẩn-bị-và-phát-hành-runtime) trước khi chạy run mới. Nếu chỉ sửa DAG Python, chờ DAG processor parse và kiểm tra Graph.
 
