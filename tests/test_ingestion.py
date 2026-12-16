@@ -206,6 +206,48 @@ class PostgresTests(unittest.TestCase):
             ))
             return {key: (xmin, ctid) for key, xmin, ctid in rows}
 
+    def test_stream_blocks_pick_only_latest_even_across_boundaries(self):
+        table = "user_event_tracking"
+        blocks = [events(10, "old"), events(10, "different"), events(12, "latest"),
+                  events(12, "latest"), events(11, "other", 2)]
+        counts = ingestion.load_event_blocks(iter(blocks), table, self.engine)
+        self.assertEqual((counts["source_rows"], counts["source_ids"], counts["written_ids"]), (5, 2, 2))
+        self.assertEqual(self.rows(table), [(1, 12, "latest"), (2, 11, "other")])
+        before = self.event_versions()
+        with self.assertRaisesRegex(ValueError, "payload"):
+            ingestion.load_event_blocks([events(15, "a"), events(14, "b", 3), events(15, "b")],
+                                        table, self.engine)
+        self.assertEqual(self.event_versions(), before)
+        self.assert_no_staging()
+
+    def test_stream_copy_preserves_null_quotes_and_large_integers(self):
+        table = "user_event_tracking"
+        types = [Mock(base_type=t) for t in ("Int64", "Int64", "Int64", "String")]
+        def frame(rows):
+            return ingestion.event_frame(rows, ["id", TS, "user_id", "payload"], types)
+        big = 2**53 + 1
+        payload = 'a,"b"\n\\N'
+        blocks = [frame([(1, 10, None, None)]),
+                  frame([(big, 12, big, payload), (2, 11, None, "")])]
+        ingestion.load_event_blocks(blocks, table, self.engine)
+        self.assertEqual(self.rows(table), [(1, 10, None, None), (2, 11, None, ""), (big, 12, big, payload)])
+
+    def test_stream_last_block_failure_keeps_old_watermark(self):
+        table = "user_event_tracking"
+        def broken():
+            yield events(900, "late")
+            raise RuntimeError("stream interrupted")
+        with self.assertRaisesRegex(RuntimeError, "interrupted"):
+            ingestion.load_event_blocks(broken(), table, self.engine)
+        ingestion.load_event_blocks([events(200)], table, self.engine)
+        with self.assertRaisesRegex(RuntimeError, "interrupted"):
+            ingestion.load_event_blocks(broken(), table, self.engine)
+        with self.assertRaisesRegex(ValueError, "Schema"):
+            ingestion.load_event_blocks([events(901), events(902).drop(columns="payload")],
+                                        table, self.engine)
+        self.assertEqual(self.rows(table), [(1, 200, "new")])
+        self.assert_no_staging()
+
     def test_replay_unchanged_nulls_and_mixed_versions(self):
         table = "user_event_tracking"
 
