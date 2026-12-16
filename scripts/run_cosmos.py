@@ -98,6 +98,27 @@ def check_dependencies(models: dict, reports: dict, tests: dict) -> None:
                 raise ValueError(f'Stale {child} after retry of {parent}')
 
 
+def seed_parse_cache(base: Path, output: Path, run_id: str, release: str) -> bool:
+    """Only copy a verified freshness cache. dbt still checks profile and project changes."""
+    try:
+        reports = list((base / 'freshness').glob('*/report.json'))
+        if len(reports) != 1:
+            return False
+        report = json.loads(reports[0].read_bytes())
+        if (not isinstance(report, dict) or report.get('status') != 'success'
+                or report.get('release') != release or report.get('run_id') != run_id):
+            return False
+        data = (reports[0].parent / 'target/partial_parse.msgpack').read_bytes()
+        if sha256(data).hexdigest() != report.get('parse_sha256'):
+            return False
+    except (OSError, ValueError):
+        return False
+    target = output / 'target'
+    target.mkdir()
+    (target / 'partial_parse.msgpack').write_bytes(data)
+    return True
+
+
 def collect(base: Path, release: str, run_id: str, models: dict, tests: set[str], task_id: str) -> dict:
     model_runs = {}
     for key, group in model_groups(models).items():
@@ -124,7 +145,8 @@ def collect(base: Path, release: str, run_id: str, models: dict, tests: set[str]
 
 
 def execute_dbt(base: Path, *, release: str, run_id: str, task_id: str, attempt: int, env: dict,
-                key: str, dbt_args: list[str], expected: dict, full_refresh: bool) -> int:
+                key: str, dbt_args: list[str], expected: dict, full_refresh: bool,
+                parse_cache: bool = False) -> int:
     output = base / 'cosmos' / key / f'attempt-{attempt}-{uuid4().hex[:8]}'
     output.mkdir(parents=True, exist_ok=False)
     report = {
@@ -136,6 +158,7 @@ def execute_dbt(base: Path, *, release: str, run_id: str, task_id: str, attempt:
     write_report(output / 'report.json', report)
     try:
         verify_database(env)
+        report['cache_seeded'] = parse_cache and seed_parse_cache(base, output, run_id, release)
         code = subprocess.run(
             ['dbt', *dbt_args, '--project-dir', '/app/dbt', '--profiles-dir', '/app/dbt',
              '--target-path', str(output / 'target'), '--log-path', str(output / 'logs')],
@@ -203,7 +226,9 @@ def main() -> int:
         expected = dict.fromkeys(tests, 'pass')
     return execute_dbt(base, release=release, run_id=run_id, task_id=task_id, attempt=attempt,
                        env=env, key=args.layer or args.model or 'tests', dbt_args=dbt_args, expected=expected,
-                       full_refresh=args.full_refresh)
+                       full_refresh=args.full_refresh,
+                       parse_cache=all(node.get('meta', {}).get('lap_parse_cache') is True
+                                       for node in models.values()))
 
 
 if __name__ == '__main__':

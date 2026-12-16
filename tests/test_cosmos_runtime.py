@@ -80,3 +80,29 @@ class CosmosArtifactTests(unittest.TestCase):
             del reports[a]['finished_at']
             with self.assertRaisesRegex(ValueError, 'timing'):
                 collect(*args)
+
+    def test_partial_parse_cache_is_private_per_attempt_and_fails_open_to_full_parse(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / 'freshness' / 'attempt-1'
+            (folder / 'target').mkdir(parents=True)
+            cache = folder / 'target' / 'partial_parse.msgpack'
+            cache.write_bytes(b'parse')
+            report = {'status': 'success', 'run_id': 'run', 'release': 'sha',
+                      'parse_sha256': hashlib.sha256(b'parse').hexdigest()}
+            (folder / 'report.json').write_text(json.dumps(report))
+            def seed(name, run='run', release='sha'):
+                output = root / name
+                output.mkdir()
+                return run_cosmos.seed_parse_cache(root, output, run, release)
+            self.assertTrue(seed('one'))
+            (root / 'one/target/partial_parse.msgpack').write_bytes(b'changed')
+            self.assertTrue(seed('two'))
+            self.assertEqual((root / 'two/target/partial_parse.msgpack').read_bytes(), b'parse')
+            self.assertFalse(seed('other', run='other'))
+            self.assertFalse(seed('release', release='old'))
+            cache.write_bytes(b'corrupt')
+            self.assertFalse(seed('invalid'))
+            self.assertFalse((root / 'invalid/target/partial_parse.msgpack').exists())
+            cache.unlink()
+            self.assertFalse(seed('missing'))

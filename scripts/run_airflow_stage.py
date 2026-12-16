@@ -319,12 +319,20 @@ def run_stage(stage: str, *, full_refresh: bool = False, backfill: tuple[str, st
             # Manual dbt-only runs build from existing Raw after writers are drained.
             if stage == 'ingest' or (stage == 'build' and not (output.parent.parent / 'ingest').exists()):
                 publication_stage(env, run_id, publish=False)
-            if stage == 'build':
+            if stage in ('build', 'freshness'):
+                # Parse with the same candidate schema as every model in this run.
                 env = {**env, 'LAP_GOLD_SCHEMA': candidate_schema(run_id)}
             code = subprocess.run(
                 stage_command(stage, output, full_refresh=full_refresh, backfill=backfill),
                 cwd='/app', env=env, check=False,
             ).returncode
+            if stage == 'freshness' and code == 0 and env.get('LAPLAPTECH_MANIFEST_SHA256'):
+                cache = output / 'target/partial_parse.msgpack'
+                try:
+                    report.update(release=env['LAPLAPTECH_MANIFEST_SHA256'],
+                                  parse_sha256=hashlib.sha256(cache.read_bytes()).hexdigest())
+                except OSError:
+                    pass  # Partial parsing is optional.
         if backfill is not None and code == 0:
             report['backfill'] = json.loads((output / 'backfill.json').read_text(encoding='utf-8'))
         report.update(status='success' if code == 0 else 'failed', exit_code=code)
