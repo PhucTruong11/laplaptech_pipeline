@@ -8,6 +8,7 @@ COPY requirements.txt requirements.lock.txt ./
 RUN pip install --no-cache-dir -r requirements.txt && pip check
 COPY --chown=pipeline:pipeline ingestion ./ingestion
 COPY --chown=pipeline:pipeline dbt ./dbt
+COPY --chown=pipeline:pipeline streamlit_app/constants.py ./streamlit_app/constants.py
 COPY --chown=pipeline:pipeline scripts/run_airflow_stage.py ./scripts/run_airflow_stage.py
 COPY --chown=pipeline:pipeline scripts/run_cosmos.py ./scripts/run_cosmos.py
 COPY --chown=pipeline:pipeline scripts/recover_pipeline.py ./scripts/recover_pipeline.py

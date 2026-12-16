@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 from uuid import uuid4
 
-from scripts.run_airflow_stage import lab_environment, verify_database
+from scripts.run_airflow_stage import candidate_schema, lab_environment, verify_database
 
 
 MANIFEST = Path('/app/cosmos/manifest.json')
@@ -59,16 +59,36 @@ def latest_attempt(base: Path, key: str, release: str, run_id: str) -> dict:
     return report
 
 
+def model_groups(models: dict) -> dict[str, set[str]]:
+    if not any((node or {}).get('meta', {}).get('lap_layer_runs') for node in models.values()):
+        return {key: {key} for key in models}
+    groups = {layer: set() for layer in ('bronze', 'silver', 'gold')}
+    for key, node in models.items():
+        layer = node['fqn'][1]
+        if layer not in groups or not node['meta'].get('lap_layer_runs'):
+            raise ValueError(f'Unexpected layer for {key}')
+        groups[layer].add(key)
+    if not all(groups.values()):
+        raise ValueError('Incomplete dbt layers')
+    return groups
+
+
 def collect(base: Path, release: str, run_id: str, models: dict, tests: set[str], task_id: str) -> dict:
     model_runs = {}
-    for unique_id in models:
-        report = latest_attempt(base, unique_id, release, run_id)
-        if report['results'] != {unique_id: 'success'}:
-            raise ValueError(f'Model result mismatch: {unique_id}')
-        model_runs[unique_id] = report
+    for key, group in model_groups(models).items():
+        report = latest_attempt(base, key, release, run_id)
+        if report['results'] != dict.fromkeys(group, 'success'):
+            raise ValueError(f'Model result mismatch: {key}')
+        model_runs[key] = report
     test_report = latest_attempt(base, 'tests', release, run_id)
     if test_report['results'] != dict.fromkeys(tests, 'pass'):
         raise ValueError('dbt test outcomes differ from the release inventory')
+    # Clearing a layer without its downstream tasks must invalidate old test evidence.
+    if set(model_runs) == {'bronze', 'silver', 'gold'}:
+        times = [model_runs[layer]['started_at'] for layer in ('bronze', 'silver', 'gold')]
+        times.append(test_report['started_at'])
+        if times != sorted(times):
+            raise ValueError('Stale downstream results after a layer retry')
     task_ids = [report['task_id'] for report in model_runs.values()] + [test_report['task_id'], task_id]
     if len(set(task_ids)) != len(task_ids):
         raise ValueError('Each release result must have its own Airflow task')
@@ -115,12 +135,14 @@ def execute_dbt(base: Path, *, release: str, run_id: str, task_id: str, attempt:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['model', 'test', 'collect'])
+    parser.add_argument('action', choices=['model', 'layer', 'test', 'collect'])
     parser.add_argument('--model')
+    parser.add_argument('--layer', choices=['bronze', 'silver', 'gold'])
     parser.add_argument('--full-refresh', action='store_true')
     args = parser.parse_args()
-    if (args.action == 'model') != bool(args.model) or (args.full_refresh and args.action != 'model'):
-        parser.error('Only model tasks accept --model and --full-refresh')
+    if ((args.action == 'model') != bool(args.model) or (args.action == 'layer') != bool(args.layer)
+            or (args.full_refresh and args.action not in ('model', 'layer'))):
+        parser.error('Inconsistent model/layer selection or refresh flag')
     release = os.environ['LAPLAPTECH_MANIFEST_SHA256']
     run_id, task_id = os.environ['PIPELINE_RUN_ID'], os.environ['PIPELINE_TASK_ID']
     attempt = int(os.environ['PIPELINE_ATTEMPT'])
@@ -134,12 +156,19 @@ def main() -> int:
         target.unlink(missing_ok=True)
         summary = collect(base, release, run_id, models, tests, task_id)
         write_report(target, summary)
-        print(f'Verified {len(models)} model tasks and {len(tests)} data tests: {target}', flush=True)
+        print(f'Verified {len(models)} models and {len(tests)} data tests: {target}', flush=True)
         return 0
 
     env = lab_environment()
     verify_database(env)
-    if args.action == 'model':
+    env['LAP_GOLD_SCHEMA'] = candidate_schema(run_id)
+    (base / 'cosmos-summary.json').unlink(missing_ok=True)
+    if args.action == 'layer':
+        expected = dict.fromkeys(model_groups(models)[args.layer], 'success')
+        dbt_args = ['run', '--select', 'path:models/' + args.layer]
+        if args.full_refresh:
+            dbt_args.append('--full-refresh')
+    elif args.action == 'model':
         if args.model not in models:
             parser.error('The requested model is not in the release')
         dbt_args = ['run', '--select', 'fqn:' + '.'.join(models[args.model]['fqn'])]
@@ -150,7 +179,7 @@ def main() -> int:
         dbt_args = ['test']
         expected = dict.fromkeys(tests, 'pass')
     return execute_dbt(base, release=release, run_id=run_id, task_id=task_id, attempt=attempt,
-                       env=env, key=args.model or 'tests', dbt_args=dbt_args, expected=expected,
+                       env=env, key=args.layer or args.model or 'tests', dbt_args=dbt_args, expected=expected,
                        full_refresh=args.full_refresh)
 
 
