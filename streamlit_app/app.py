@@ -16,7 +16,7 @@ import plotly.express as px
 import streamlit as st
 
 from streamlit_app.data import (
-    GOLD_NAMES, brand_share, filter_days, literal_search, load_gold,
+    brand_share, filter_days, literal_search, load_gold,
     numeric_label, summarize_daily,
 )
 
@@ -55,7 +55,7 @@ with action:
         st.rerun()
 
 try:
-    gold = {name: load_gold(name) for name in GOLD_NAMES}
+    gold = load_gold()
 except Exception:
     logging.getLogger(__name__).exception('Dashboard warehouse query failed')
     st.error('Data is unavailable. Check the warehouse connection and build the Gold models before opening the dashboard.')
@@ -181,7 +181,7 @@ with behavior:
     left, right = st.columns([1.5, 1])
     with left:
         st.subheader('Top search queries')
-        searches = gold['gold_search_analytics'].sort_values(['search_volume', 'search_keyword'], ascending=[False, True]).head(25)
+        searches = gold['gold_search_analytics']
         if not searches.empty:
             chart(px.bar(searches, x='search_keyword', y='search_volume', color_discrete_sequence=COLORS))
         else:
