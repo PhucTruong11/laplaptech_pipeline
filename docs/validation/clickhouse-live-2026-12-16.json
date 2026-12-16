@@ -1,0 +1,1520 @@
+{
+  "gold_size": {
+    "replay_A": {
+      "total_bytes": 3334144,
+      "table_bytes": 3129344
+    },
+    "full_B": {
+      "total_bytes": 3416064,
+      "table_bytes": 3088384
+    },
+    "replay_B": {
+      "total_bytes": 6488064,
+      "table_bytes": 6103040
+    },
+    "probe1": {
+      "total_bytes": 18620416,
+      "table_bytes": 18096128
+    }
+  },
+  "date": "2026-12-16",
+  "baseline": "88400db",
+  "branch": "dev-pipeline-quality",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "window_seconds": [
+    1736879550,
+    1797352304
+  ],
+  "lookback": 7200,
+  "units": "Durations in seconds, peak in bytes, read/write summaries [min, median, max] excluding turn 0. DAG duration includes between-task gaps.",
+  "raw_key": [
+    "rows",
+    "ids",
+    "invalid",
+    "min_server_epoch",
+    "max_server_epoch",
+    "lookback_rows",
+    "xmin_versions"
+  ],
+  "silver_key": [
+    "rows",
+    "ids",
+    "sessions",
+    "pageviews",
+    "lookback_rows",
+    "xmin_versions",
+    "rows_after_initial_xmin"
+  ],
+  "gold_key": [
+    "days",
+    "events",
+    "session_days",
+    "pageviews",
+    "min_day",
+    "max_day"
+  ],
+  "source_daily_differences": {
+    "full_A": 0,
+    "replay_A": 0,
+    "full_B": 0,
+    "replay_B": 0
+  },
+  "source_total": [
+    800570,
+    92582,
+    265526
+  ],
+  "dags": {
+    "full_A": {
+      "total": 411.56,
+      "tasks": {
+        "transform.gold_search_analytics_run": 9.856,
+        "transform.gold_spec_popularity_run": 8.168,
+        "transform.gold_gpu_trend_run": 7.812,
+        "transform.gold_brand_interest_run": 12.361,
+        "transform.gold_daily_site_kpis_run": 10.316,
+        "transform.gold_performance_efficiency_run": 7.27,
+        "transform.gold_battery_vs_interest_run": 13.257,
+        "transform.gold_user_os_run": 9.21,
+        "transform.gold_brand_comparison_run": 11.452,
+        "transform.gold_cpu_trend_run": 8.702,
+        "transform.silver_cpu_model_run": 7.064,
+        "transform.gold_performance_ranking_run": 7.864,
+        "transform.silver_laptop_model_run": 6.875,
+        "transform.gold_behavior_funnel_daily_run": 8.939,
+        "transform.silver_comparison_sort_event_run": 8.164,
+        "transform.silver_laptop_benchmark_result_run": 6.543,
+        "transform.silver_session_funnel_run": 6.312,
+        "dbt_tests": 43.256,
+        "transform.silver_comparison_session_device_run": 7.1,
+        "collect_dbt_results": 2.059,
+        "reconcile": 9.733,
+        "ingest": 59.211,
+        "transform.silver_gpu_model_run": 7.082,
+        "freshness": 10.553,
+        "transform.bronze_user_event_tracking_run": 7.696,
+        "transform.bronze_gpu_model_run": 6.449,
+        "transform.bronze_laptop_benchmark_result_run": 6.347,
+        "transform.silver_device_traffic_event_run": 8.969,
+        "transform.silver_user_event_tracking_run": 24.39,
+        "transform.bronze_cpu_model_run": 6.658,
+        "transform.bronze_brand_run": 6.462,
+        "transform.bronze_laptop_model_run": 6.783,
+        "transform.silver_brand_run": 6.308,
+        "transform.silver_comparison_event_device_run": 6.719,
+        "transform.silver_session_day_run": 6.228,
+        "transform.silver_session_activity_run": 6.465
+      },
+      "transform": 263.821,
+      "dbt": {
+        "release": "bd65dab54438e068b43f294081a99236a674f7cee50d9419adba6e70a50e90e9",
+        "dbt_status_counts": {
+          "success": 31,
+          "pass": 47
+        },
+        "full_refresh": true
+      },
+      "reconcile": {
+        "schema_counts": {
+          "raw": 6,
+          "public_bronze": 6,
+          "public_silver": 13,
+          "public_gold": 12
+        },
+        "row_counts": {
+          "public_bronze.bronze_brand": 20,
+          "public_bronze.bronze_cpu_model": 91,
+          "public_bronze.bronze_gpu_model": 58,
+          "public_bronze.bronze_laptop_benchmark_result": 10,
+          "public_bronze.bronze_laptop_model": 166,
+          "public_bronze.bronze_user_event_tracking": 800570,
+          "public_gold.gold_battery_vs_interest": 157,
+          "public_gold.gold_behavior_funnel_daily": 700,
+          "public_gold.gold_brand_comparison": 90,
+          "public_gold.gold_brand_interest": 14,
+          "public_gold.gold_cpu_trend": 2005,
+          "public_gold.gold_daily_site_kpis": 700,
+          "public_gold.gold_gpu_trend": 1745,
+          "public_gold.gold_performance_efficiency": 6,
+          "public_gold.gold_performance_ranking": 157,
+          "public_gold.gold_search_analytics": 36349,
+          "public_gold.gold_spec_popularity": 155,
+          "public_gold.gold_user_os": 11,
+          "public_silver.silver_brand": 20,
+          "public_silver.silver_comparison_event_device": 46805,
+          "public_silver.silver_comparison_session_device": 30854,
+          "public_silver.silver_comparison_sort_event": 3574,
+          "public_silver.silver_cpu_model": 91,
+          "public_silver.silver_device_traffic_event": 265526,
+          "public_silver.silver_gpu_model": 58,
+          "public_silver.silver_laptop_benchmark_result": 10,
+          "public_silver.silver_laptop_model": 166,
+          "public_silver.silver_session_activity": 90967,
+          "public_silver.silver_session_day": 92582,
+          "public_silver.silver_session_funnel": 92582,
+          "public_silver.silver_user_event_tracking": 800570,
+          "raw.brand": 20,
+          "raw.cpu_model": 91,
+          "raw.gpu_model": 58,
+          "raw.laptop_benchmark_result": 10,
+          "raw.laptop_model": 166,
+          "raw.user_event_tracking": 800570
+        },
+        "raw_events": 800570,
+        "silver_events": 800570,
+        "gold_daily_events": 800570,
+        "duplicate_raw_ids": 0,
+        "daily_metric_mismatches": 0
+      },
+      "attempts": 36,
+      "freshness": {
+        "pass": 1
+      },
+      "ingestion_tries": 1,
+      "checks": {
+        "timings": {
+          "other": 0.014959554000142816,
+          "inventory": 4.921282182998311,
+          "valid_raw": 0.6285446539995974,
+          "daily": 0.8148899630000415,
+          "reconcile_pipeline": 6.392124830000284
+        },
+        "loader": {
+          "extract_full_table": 0.14525729299975865,
+          "load_to_postgres": 0.1729344650002531,
+          "extract_incremental": 11.575707477999913,
+          "prepare_event_batch": 2.177628523000294,
+          "load_incremental_to_postgres": 36.261632956000085,
+          "report": {
+            "lookback_seconds": 7200,
+            "events": {
+              "user_event_tracking": {
+                "source_rows": 800570,
+                "source_ids": 800570,
+                "older_ids_skipped": 0,
+                "unchanged_ids_skipped": 0,
+                "written_ids": 800570
+              }
+            }
+          },
+          "peak": 2060271616,
+          "peak_MiB": 1964.83
+        },
+        "silver_affected": 800570,
+        "silver_exec_seconds": 17.723524808883667
+      },
+      "duration_outside_tasks": 22.927
+    },
+    "replay_A": {
+      "total": 401.406,
+      "tasks": {
+        "transform.silver_device_traffic_event_run": 9.504,
+        "dbt_tests": 52.792,
+        "transform.gold_gpu_trend_run": 8.578,
+        "transform.gold_daily_site_kpis_run": 9.78,
+        "transform.gold_behavior_funnel_daily_run": 10.699,
+        "transform.gold_user_os_run": 12.509,
+        "ingest": 10.152,
+        "transform.gold_brand_comparison_run": 15.194,
+        "transform.bronze_user_event_tracking_run": 7.246,
+        "transform.bronze_gpu_model_run": 7.623,
+        "transform.gold_search_analytics_run": 8.145,
+        "transform.gold_cpu_trend_run": 8.185,
+        "reconcile": 11.688,
+        "freshness": 10.387,
+        "transform.silver_session_activity_run": 7.277,
+        "collect_dbt_results": 3.467,
+        "transform.silver_comparison_sort_event_run": 9.164,
+        "transform.silver_user_event_tracking_run": 9.564,
+        "transform.gold_spec_popularity_run": 12.039,
+        "transform.bronze_brand_run": 7.863,
+        "transform.gold_performance_ranking_run": 8.114,
+        "transform.bronze_cpu_model_run": 7.67,
+        "transform.silver_gpu_model_run": 9.882,
+        "transform.bronze_laptop_model_run": 9.288,
+        "transform.silver_cpu_model_run": 8.065,
+        "transform.silver_brand_run": 8.712,
+        "transform.silver_laptop_model_run": 10.024,
+        "transform.silver_comparison_event_device_run": 13.24,
+        "transform.bronze_laptop_benchmark_result_run": 12.3,
+        "transform.silver_session_day_run": 8.854,
+        "transform.silver_laptop_benchmark_result_run": 7.651,
+        "transform.silver_session_funnel_run": 7.21,
+        "transform.silver_comparison_session_device_run": 7.957,
+        "transform.gold_performance_efficiency_run": 7.058,
+        "transform.gold_battery_vs_interest_run": 9.45,
+        "transform.gold_brand_interest_run": 11.855
+      },
+      "transform": 290.7,
+      "dbt": {
+        "release": "bd65dab54438e068b43f294081a99236a674f7cee50d9419adba6e70a50e90e9",
+        "dbt_status_counts": {
+          "success": 31,
+          "pass": 47
+        },
+        "full_refresh": false
+      },
+      "reconcile": {
+        "schema_counts": {
+          "raw": 6,
+          "public_bronze": 6,
+          "public_silver": 13,
+          "public_gold": 12
+        },
+        "row_counts": {
+          "public_bronze.bronze_brand": 20,
+          "public_bronze.bronze_cpu_model": 91,
+          "public_bronze.bronze_gpu_model": 58,
+          "public_bronze.bronze_laptop_benchmark_result": 10,
+          "public_bronze.bronze_laptop_model": 166,
+          "public_bronze.bronze_user_event_tracking": 800570,
+          "public_gold.gold_battery_vs_interest": 157,
+          "public_gold.gold_behavior_funnel_daily": 700,
+          "public_gold.gold_brand_comparison": 90,
+          "public_gold.gold_brand_interest": 14,
+          "public_gold.gold_cpu_trend": 2005,
+          "public_gold.gold_daily_site_kpis": 700,
+          "public_gold.gold_gpu_trend": 1745,
+          "public_gold.gold_performance_efficiency": 6,
+          "public_gold.gold_performance_ranking": 157,
+          "public_gold.gold_search_analytics": 36349,
+          "public_gold.gold_spec_popularity": 155,
+          "public_gold.gold_user_os": 11,
+          "public_silver.silver_brand": 20,
+          "public_silver.silver_comparison_event_device": 46805,
+          "public_silver.silver_comparison_session_device": 30854,
+          "public_silver.silver_comparison_sort_event": 3574,
+          "public_silver.silver_cpu_model": 91,
+          "public_silver.silver_device_traffic_event": 265526,
+          "public_silver.silver_gpu_model": 58,
+          "public_silver.silver_laptop_benchmark_result": 10,
+          "public_silver.silver_laptop_model": 166,
+          "public_silver.silver_session_activity": 90967,
+          "public_silver.silver_session_day": 92582,
+          "public_silver.silver_session_funnel": 92582,
+          "public_silver.silver_user_event_tracking": 800570,
+          "raw.brand": 20,
+          "raw.cpu_model": 91,
+          "raw.gpu_model": 58,
+          "raw.laptop_benchmark_result": 10,
+          "raw.laptop_model": 166,
+          "raw.user_event_tracking": 800570
+        },
+        "raw_events": 800570,
+        "silver_events": 800570,
+        "gold_daily_events": 800570,
+        "duplicate_raw_ids": 0,
+        "daily_metric_mismatches": 0
+      },
+      "attempts": 36,
+      "freshness": {
+        "pass": 1
+      },
+      "ingestion_tries": 1,
+      "checks": {
+        "timings": {
+          "other": 0.03009547700003168,
+          "inventory": 6.191892752002786,
+          "valid_raw": 0.8879189510003016,
+          "daily": 0.8656821420004235,
+          "reconcile_pipeline": 7.997898303000056
+        },
+        "loader": {
+          "extract_full_table": 0.6675984550001886,
+          "load_to_postgres": 0.21504994299993996,
+          "extract_incremental": 0.5028985829999328,
+          "prepare_event_batch": 0.02005155000006198,
+          "load_incremental_to_postgres": 0.3958851490001507,
+          "report": {
+            "lookback_seconds": 7200,
+            "events": {
+              "user_event_tracking": {
+                "source_rows": 21,
+                "source_ids": 21,
+                "older_ids_skipped": 0,
+                "unchanged_ids_skipped": 21,
+                "written_ids": 0
+              }
+            }
+          },
+          "peak": 165089280,
+          "peak_MiB": 157.44
+        },
+        "silver_affected": 21,
+        "silver_exec_seconds": 1.7241191864013672
+      },
+      "duration_outside_tasks": 22.22
+    },
+    "full_B": {
+      "total": 218.671,
+      "tasks": {
+        "ingest": 75.563,
+        "freshness": 10.577,
+        "transform_bronze": 8.368,
+        "transform_silver": 32.552,
+        "transform_gold": 31.558,
+        "dbt_tests": 38.863,
+        "collect_dbt_results": 1.723,
+        "reconcile": 13.089
+      },
+      "transform": 72.478,
+      "dbt": {
+        "release": "0bb60d8bee8bbe4b85443539b2719946d01eaba4a5ee01f0800f0634948e27c4",
+        "dbt_status_counts": {
+          "success": 31,
+          "pass": 47
+        },
+        "full_refresh": true
+      },
+      "reconcile": {
+        "schema_counts": {
+          "raw": 6,
+          "public_bronze": 6,
+          "public_silver": 13,
+          "public_gold": 12
+        },
+        "row_counts": {
+          "public_bronze.bronze_brand": 20,
+          "public_bronze.bronze_cpu_model": 91,
+          "public_bronze.bronze_gpu_model": 58,
+          "public_bronze.bronze_laptop_benchmark_result": 10,
+          "public_bronze.bronze_laptop_model": 166,
+          "public_bronze.bronze_user_event_tracking": 800570,
+          "public_gold.gold_battery_vs_interest": 157,
+          "public_gold.gold_behavior_funnel_daily": 700,
+          "public_gold.gold_brand_comparison": 90,
+          "public_gold.gold_brand_interest": 14,
+          "public_gold.gold_cpu_trend": 2005,
+          "public_gold.gold_daily_site_kpis": 700,
+          "public_gold.gold_gpu_trend": 1745,
+          "public_gold.gold_performance_efficiency": 6,
+          "public_gold.gold_performance_ranking": 157,
+          "public_gold.gold_search_analytics": 36349,
+          "public_gold.gold_spec_popularity": 155,
+          "public_gold.gold_user_os": 11,
+          "public_silver.silver_brand": 20,
+          "public_silver.silver_comparison_event_device": 46805,
+          "public_silver.silver_comparison_session_device": 30854,
+          "public_silver.silver_comparison_sort_event": 3574,
+          "public_silver.silver_cpu_model": 91,
+          "public_silver.silver_device_traffic_event": 265526,
+          "public_silver.silver_gpu_model": 58,
+          "public_silver.silver_laptop_benchmark_result": 10,
+          "public_silver.silver_laptop_model": 166,
+          "public_silver.silver_session_activity": 90967,
+          "public_silver.silver_session_day": 92582,
+          "public_silver.silver_session_funnel": 92582,
+          "public_silver.silver_user_event_tracking": 800570,
+          "raw.brand": 20,
+          "raw.cpu_model": 91,
+          "raw.gpu_model": 58,
+          "raw.laptop_benchmark_result": 10,
+          "raw.laptop_model": 166,
+          "raw.user_event_tracking": 800570
+        },
+        "raw_events": 800570,
+        "silver_events": 800570,
+        "gold_daily_events": 800570,
+        "duplicate_raw_ids": 0,
+        "mismatched_events": 0,
+        "daily_metric_mismatches": 0
+      },
+      "attempts": 8,
+      "freshness": {
+        "pass": 1
+      },
+      "ingestion_tries": 1,
+      "checks": {
+        "timings": {
+          "other": 0.018204019998847798,
+          "require_build": 0.009107224000217684,
+          "inventory": 5.932803930001683,
+          "valid_raw": 0.8885176980002143,
+          "identity": 2.195321951000551,
+          "daily": 1.216501519999838,
+          "reconcile_snapshot": 10.25157428700004,
+          "create": 0.1187551960001656,
+          "columns": 0.018312897003852413,
+          "delete": 0.008681451001393725,
+          "delete_rows": 0,
+          "insert": 0.07233879500199691,
+          "insert_rows": 42089,
+          "drop": 0.01626660100191657,
+          "publish_gold": 10.50793525500012,
+          "commit": 0.021440833000269777,
+          "publication_stage": 10.53841021199969,
+          "publish_with_commit": 0.2778018010003507
+        },
+        "loader": {
+          "extract_full_table": 0.11435009199976776,
+          "load_to_postgres": 0.17525517099875287,
+          "extract_incremental": 7.495224268000129,
+          "prepare_event_batch": 2.0193085379996774,
+          "load_incremental_to_postgres": 57.7883837899999,
+          "report": {
+            "lookback_seconds": 7200,
+            "events": {
+              "user_event_tracking": {
+                "source_rows": 800570,
+                "source_ids": 800570,
+                "older_ids_skipped": 0,
+                "unchanged_ids_skipped": 0,
+                "written_ids": 800570
+              }
+            }
+          },
+          "peak": 2107686912,
+          "peak_MiB": 2010.05
+        },
+        "silver_affected": 800570,
+        "silver_exec_seconds": 22.90853214263916
+      },
+      "duration_outside_tasks": 6.378
+    },
+    "replay_B": {
+      "total": 119.877,
+      "tasks": {
+        "ingest": 6.613,
+        "freshness": 8.121,
+        "dbt_tests": 35.319,
+        "collect_dbt_results": 1.466,
+        "reconcile": 12.777,
+        "transform_bronze": 7.652,
+        "transform_silver": 14.871,
+        "transform_gold": 28.654
+      },
+      "transform": 51.177,
+      "dbt": {
+        "release": "0bb60d8bee8bbe4b85443539b2719946d01eaba4a5ee01f0800f0634948e27c4",
+        "dbt_status_counts": {
+          "success": 31,
+          "pass": 47
+        },
+        "full_refresh": false
+      },
+      "reconcile": {
+        "schema_counts": {
+          "raw": 6,
+          "public_bronze": 6,
+          "public_silver": 13,
+          "public_gold": 12
+        },
+        "row_counts": {
+          "public_bronze.bronze_brand": 20,
+          "public_bronze.bronze_cpu_model": 91,
+          "public_bronze.bronze_gpu_model": 58,
+          "public_bronze.bronze_laptop_benchmark_result": 10,
+          "public_bronze.bronze_laptop_model": 166,
+          "public_bronze.bronze_user_event_tracking": 800570,
+          "public_gold.gold_battery_vs_interest": 157,
+          "public_gold.gold_behavior_funnel_daily": 700,
+          "public_gold.gold_brand_comparison": 90,
+          "public_gold.gold_brand_interest": 14,
+          "public_gold.gold_cpu_trend": 2005,
+          "public_gold.gold_daily_site_kpis": 700,
+          "public_gold.gold_gpu_trend": 1745,
+          "public_gold.gold_performance_efficiency": 6,
+          "public_gold.gold_performance_ranking": 157,
+          "public_gold.gold_search_analytics": 36349,
+          "public_gold.gold_spec_popularity": 155,
+          "public_gold.gold_user_os": 11,
+          "public_silver.silver_brand": 20,
+          "public_silver.silver_comparison_event_device": 46805,
+          "public_silver.silver_comparison_session_device": 30854,
+          "public_silver.silver_comparison_sort_event": 3574,
+          "public_silver.silver_cpu_model": 91,
+          "public_silver.silver_device_traffic_event": 265526,
+          "public_silver.silver_gpu_model": 58,
+          "public_silver.silver_laptop_benchmark_result": 10,
+          "public_silver.silver_laptop_model": 166,
+          "public_silver.silver_session_activity": 90967,
+          "public_silver.silver_session_day": 92582,
+          "public_silver.silver_session_funnel": 92582,
+          "public_silver.silver_user_event_tracking": 800570,
+          "raw.brand": 20,
+          "raw.cpu_model": 91,
+          "raw.gpu_model": 58,
+          "raw.laptop_benchmark_result": 10,
+          "raw.laptop_model": 166,
+          "raw.user_event_tracking": 800570
+        },
+        "raw_events": 800570,
+        "silver_events": 800570,
+        "gold_daily_events": 800570,
+        "duplicate_raw_ids": 0,
+        "mismatched_events": 0,
+        "daily_metric_mismatches": 0
+      },
+      "attempts": 8,
+      "freshness": {
+        "pass": 1
+      },
+      "ingestion_tries": 1,
+      "checks": {
+        "timings": {
+          "other": 0.019379819000278076,
+          "require_build": 0.0088315960001637,
+          "inventory": 5.704751994999242,
+          "valid_raw": 0.7563334950000353,
+          "identity": 1.9784074740000506,
+          "daily": 1.4070527530002437,
+          "reconcile_snapshot": 9.863826693999727,
+          "create": 0.006777379000595829,
+          "columns": 0.013275967999106797,
+          "delete": 0.13818537200040737,
+          "delete_rows": 42089,
+          "insert": 0.10260743599883426,
+          "insert_rows": 42089,
+          "drop": 0.02744065500155557,
+          "publish_gold": 10.17290135300027,
+          "commit": 0.03714431200023682,
+          "publication_stage": 10.21901975900073,
+          "publish_with_commit": 0.3462189710007806
+        },
+        "loader": {
+          "extract_full_table": 0.14895420799985004,
+          "load_to_postgres": 0.1508255390008344,
+          "extract_incremental": 0.5465223119999791,
+          "prepare_event_batch": 0.01106376799998543,
+          "load_incremental_to_postgres": 0.36804510099955223,
+          "report": {
+            "lookback_seconds": 7200,
+            "events": {
+              "user_event_tracking": {
+                "source_rows": 21,
+                "source_ids": 21,
+                "older_ids_skipped": 0,
+                "unchanged_ids_skipped": 21,
+                "written_ids": 0
+              }
+            }
+          },
+          "peak": 165019648,
+          "peak_MiB": 157.38
+        },
+        "silver_affected": 0,
+        "silver_exec_seconds": 5.013191223144531
+      },
+      "duration_outside_tasks": 4.404
+    }
+  },
+  "snapshots": {
+    "full_A": {
+      "rows_matches": 37,
+      "different": [],
+      "raw": [
+        "800570",
+        "800570",
+        "0",
+        "1736879550",
+        "1797352303",
+        "21",
+        "1"
+      ],
+      "silver": [
+        "800570",
+        "800570",
+        "90967",
+        "265526",
+        "21",
+        "1",
+        "0"
+      ],
+      "gold": [
+        "700",
+        "800570",
+        "92582",
+        "265526",
+        "2025-01-15",
+        "2026-12-15"
+      ],
+      "readable_gold": 12,
+      "candidates": 0
+    },
+    "replay_A": {
+      "rows_matches": 37,
+      "different": [],
+      "raw": [
+        "800570",
+        "800570",
+        "0",
+        "1736879550",
+        "1797352303",
+        "21",
+        "1"
+      ],
+      "silver": [
+        "800570",
+        "800570",
+        "90967",
+        "265526",
+        "21",
+        "2",
+        "21"
+      ],
+      "gold": [
+        "700",
+        "800570",
+        "92582",
+        "265526",
+        "2025-01-15",
+        "2026-12-15"
+      ],
+      "readable_gold": 12,
+      "candidates": 0
+    },
+    "full_B": {
+      "rows_matches": 37,
+      "different": [],
+      "raw": [
+        "800570",
+        "800570",
+        "0",
+        "1736879550",
+        "1797352303",
+        "21",
+        "1"
+      ],
+      "silver": [
+        "800570",
+        "800570",
+        "90967",
+        "265526",
+        "21",
+        "1",
+        "0"
+      ],
+      "gold": [
+        "700",
+        "800570",
+        "92582",
+        "265526",
+        "2025-01-15",
+        "2026-12-15"
+      ],
+      "readable_gold": 12,
+      "candidates": 0
+    },
+    "replay_B": {
+      "rows_matches": 37,
+      "different": [],
+      "raw": [
+        "800570",
+        "800570",
+        "0",
+        "1736879550",
+        "1797352303",
+        "21",
+        "1"
+      ],
+      "silver": [
+        "800570",
+        "800570",
+        "90967",
+        "265526",
+        "21",
+        "1",
+        "0"
+      ],
+      "gold": [
+        "700",
+        "800570",
+        "92582",
+        "265526",
+        "2025-01-15",
+        "2026-12-15"
+      ],
+      "readable_gold": 12,
+      "candidates": 0
+    },
+    "probe1": {
+      "rows_matches": 37,
+      "different": [],
+      "raw": [
+        "800570",
+        "800570",
+        "0",
+        "1736879550",
+        "1797352303",
+        "21",
+        "1"
+      ],
+      "silver": [
+        "800570",
+        "800570",
+        "90967",
+        "265526",
+        "21",
+        "1",
+        "0"
+      ],
+      "gold": [
+        "700",
+        "800570",
+        "92582",
+        "265526",
+        "2025-01-15",
+        "2026-12-15"
+      ],
+      "readable_gold": 12,
+      "candidates": 0
+    }
+  },
+  "probe": {
+    "observations": [
+      {
+        "phase": "read",
+        "turn": 0,
+        "label": "A",
+        "inventory": 7.125838345999,
+        "raw": 0.8791547629998604,
+        "daily": 0.970761333000155,
+        "seconds": 9.008602680999502
+      },
+      {
+        "phase": "read",
+        "turn": 0,
+        "label": "B",
+        "inventory": 5.124854061004953,
+        "raw": 0.698039011000219,
+        "identity": 1.7726849019991278,
+        "daily": 1.1899345530000573,
+        "seconds": 8.809056992000478
+      },
+      {
+        "phase": "read",
+        "turn": 1,
+        "label": "B",
+        "inventory": 5.304554641999857,
+        "raw": 0.7733018480003011,
+        "identity": 2.066354894000142,
+        "daily": 1.45624487600071,
+        "seconds": 9.640833061000194
+      },
+      {
+        "phase": "read",
+        "turn": 1,
+        "label": "A",
+        "inventory": 5.947475238998777,
+        "raw": 0.8079312149984617,
+        "daily": 0.8805523849996462,
+        "seconds": 7.700158678000662
+      },
+      {
+        "phase": "read",
+        "turn": 2,
+        "label": "A",
+        "inventory": 5.516036087999055,
+        "raw": 0.7069590900009644,
+        "daily": 0.8649591640005383,
+        "seconds": 7.120927224000297
+      },
+      {
+        "phase": "read",
+        "turn": 2,
+        "label": "B",
+        "inventory": 4.7115302170041105,
+        "raw": 0.6740392029996656,
+        "identity": 1.4834896460006348,
+        "daily": 1.120275096000114,
+        "seconds": 8.035263572999611
+      },
+      {
+        "phase": "read",
+        "turn": 3,
+        "label": "B",
+        "inventory": 4.910116881001159,
+        "raw": 0.7562918329995227,
+        "identity": 1.993991038999411,
+        "daily": 1.086118964999514,
+        "seconds": 8.784774732999722
+      },
+      {
+        "phase": "read",
+        "turn": 3,
+        "label": "A",
+        "inventory": 5.752362082998843,
+        "raw": 0.9041263929993875,
+        "daily": 1.2779141280007025,
+        "seconds": 8.010117914000148
+      },
+      {
+        "phase": "read",
+        "turn": 4,
+        "label": "A",
+        "inventory": 5.087958106999395,
+        "raw": 0.8663123249998534,
+        "daily": 0.9127889190003771,
+        "seconds": 6.925197747000311
+      },
+      {
+        "phase": "read",
+        "turn": 4,
+        "label": "B",
+        "inventory": 5.279776038998534,
+        "raw": 0.6944777990001967,
+        "identity": 1.9658573599999727,
+        "daily": 1.4409056799995597,
+        "seconds": 9.452494710999417
+      },
+      {
+        "phase": "read",
+        "turn": 5,
+        "label": "B",
+        "inventory": 7.474983022997549,
+        "raw": 1.1516957750000074,
+        "identity": 2.253516531999594,
+        "daily": 2.436379294999824,
+        "seconds": 13.392286381999838
+      },
+      {
+        "phase": "read",
+        "turn": 5,
+        "label": "A",
+        "inventory": 12.181733008000265,
+        "raw": 0.8670721199996478,
+        "daily": 1.022329450000143,
+        "seconds": 14.257497916999455
+      },
+      {
+        "turn": 0,
+        "phase": "publish",
+        "inventory": 5.039902520999931,
+        "raw": 0.9369255940000585,
+        "identity": 2.30489600600049,
+        "daily": 1.0346589149994543,
+        "reconcile": 9.325299496000298,
+        "delete": 0.03389610299927881,
+        "delete_rows": 42089,
+        "insert": 0.03419711999868014,
+        "insert_rows": 42089,
+        "seconds": 9.455335846000708,
+        "publish_dml_ddl": 0.10430604099929042,
+        "commit": 0.022265115000664082,
+        "with_commit": 0.1265711559999545,
+        "wal_bytes": 6603232
+      },
+      {
+        "turn": 1,
+        "phase": "publish",
+        "inventory": 5.149006331997953,
+        "raw": 0.6850581730004706,
+        "identity": 1.9753852829999232,
+        "daily": 0.9330174440001429,
+        "reconcile": 8.779018483000073,
+        "delete": 0.03771684300045308,
+        "delete_rows": 42089,
+        "insert": 0.035344240999620524,
+        "insert_rows": 42089,
+        "seconds": 8.913541789999726,
+        "publish_dml_ddl": 0.10575044000052003,
+        "commit": 0.02584588799982157,
+        "with_commit": 0.1315963280003416,
+        "wal_bytes": 6603232
+      },
+      {
+        "turn": 2,
+        "phase": "publish",
+        "inventory": 5.010675276003894,
+        "raw": 0.7648546949994852,
+        "identity": 2.3707517560005726,
+        "daily": 1.42449932099953,
+        "reconcile": 9.578623608000271,
+        "delete": 0.028625327000554535,
+        "delete_rows": 42089,
+        "insert": 0.04270713200003229,
+        "insert_rows": 42089,
+        "seconds": 9.694173406999653,
+        "publish_dml_ddl": 0.0994294459997036,
+        "commit": 0.014822500999798649,
+        "with_commit": 0.11425194699950225,
+        "wal_bytes": 6603472
+      },
+      {
+        "turn": 3,
+        "phase": "publish",
+        "inventory": 5.197595517997797,
+        "raw": 0.8091415219996634,
+        "identity": 1.79118579399983,
+        "daily": 1.039871834999758,
+        "reconcile": 8.84605716599981,
+        "delete": 0.04704483499881462,
+        "delete_rows": 42089,
+        "insert": 0.027729899999940244,
+        "insert_rows": 42089,
+        "seconds": 8.974613311000212,
+        "publish_dml_ddl": 0.09738164499958657,
+        "commit": 0.030070213000726653,
+        "with_commit": 0.12745185800031322,
+        "wal_bytes": 9758776
+      },
+      {
+        "turn": 4,
+        "phase": "publish",
+        "inventory": 5.027679615001034,
+        "raw": 0.6748652019996371,
+        "identity": 1.7711609019997923,
+        "daily": 0.9969833289997041,
+        "reconcile": 8.479233088,
+        "delete": 0.034291704999304784,
+        "delete_rows": 42089,
+        "insert": 0.028383069999108557,
+        "insert_rows": 42089,
+        "seconds": 8.601887147000525,
+        "publish_dml_ddl": 0.09005785200042737,
+        "commit": 0.03141466800025228,
+        "with_commit": 0.12147252000067965,
+        "wal_bytes": 6610016
+      },
+      {
+        "turn": 5,
+        "phase": "publish",
+        "inventory": 5.872482176997437,
+        "raw": 1.035153075999915,
+        "identity": 1.98911144900012,
+        "daily": 1.3194603540005119,
+        "reconcile": 10.228181072000552,
+        "delete": 0.03473362000113411,
+        "delete_rows": 42089,
+        "insert": 0.024778816999059927,
+        "insert_rows": 42089,
+        "seconds": 13.331347774999813,
+        "publish_dml_ddl": 3.0958209029995487,
+        "commit": 0.006095034000281885,
+        "with_commit": 3.1019159369998306,
+        "wal_bytes": 6690584
+      }
+    ],
+    "rollback_after_11": {
+      "unchanged": true,
+      "inserted_before_rollback": 41932
+    },
+    "held_reader_consistent": true,
+    "new_reader_changed_all": true,
+    "safe_retry": true,
+    "completed": true,
+    "counts_by_relation_seconds": {
+      "public_bronze.bronze_brand": [
+        0.0012969039999006782,
+        0.001390761000038765,
+        0.0008219129995268304,
+        0.0020393940003486932,
+        0.0014843779999864637
+      ],
+      "public_bronze.bronze_cpu_model": [
+        0.0012761050002154661,
+        0.0011452199996710988,
+        0.001092709999284125,
+        0.0011811960002887645,
+        0.001498210999670846
+      ],
+      "public_bronze.bronze_gpu_model": [
+        0.00043961400024272734,
+        0.0008401409995713038,
+        0.0005306189996190369,
+        0.0007274969993886771,
+        0.0009315170000263606
+      ],
+      "public_bronze.bronze_laptop_benchmark_result": [
+        0.0007748620000711526,
+        0.0007186180000644526,
+        0.0006678780000584084,
+        0.0008511830001225462,
+        0.000806701999863435
+      ],
+      "public_bronze.bronze_laptop_model": [
+        0.0007244250000439934,
+        0.0009592820006218972,
+        0.0013568149997809087,
+        0.0010322160005671321,
+        0.0020134850001340965
+      ],
+      "public_bronze.bronze_user_event_tracking": [
+        0.4418921719998252,
+        0.29395122200003243,
+        0.3525989360005042,
+        0.24805334900065645,
+        0.5694195019996187
+      ],
+      "public_gold.gold_battery_vs_interest": [
+        0.0014739469997948618,
+        0.0019223190001866897,
+        0.008294971999930567,
+        0.0014713569999003084,
+        0.0017361189993607695
+      ],
+      "public_gold.gold_behavior_funnel_daily": [
+        0.0014321460002975073,
+        0.0012691660003838479,
+        0.0016744839995226357,
+        0.0016180099992197938,
+        0.001627945000109321
+      ],
+      "public_gold.gold_brand_comparison": [
+        0.0015803229998709867,
+        0.000567058000342513,
+        0.0008591440000600414,
+        0.0007505519997721422,
+        0.0007954089996928815
+      ],
+      "public_gold.gold_brand_interest": [
+        0.0009194129997922573,
+        0.0004815239999516052,
+        0.0010366820006311173,
+        0.0005811689998154179,
+        0.0006616450000365148
+      ],
+      "public_gold.gold_cpu_trend": [
+        0.002418880999357498,
+        0.001565565999953833,
+        0.001914749000206939,
+        0.0014827519999016658,
+        0.0024420390000159387
+      ],
+      "public_gold.gold_daily_site_kpis": [
+        0.0006146570003693341,
+        0.0006825050004408695,
+        0.0008515170002283412,
+        0.0005212369997025235,
+        0.0013652429997819127
+      ],
+      "public_gold.gold_gpu_trend": [
+        0.0022288459995252197,
+        0.0014480030004051514,
+        0.0016951810002865386,
+        0.0014345009994940483,
+        0.003518356999848038
+      ],
+      "public_gold.gold_performance_efficiency": [
+        0.0005280799996398855,
+        0.0008500429994455772,
+        0.0005936409997957526,
+        0.0004672739996749442,
+        0.000697558999490866
+      ],
+      "public_gold.gold_performance_ranking": [
+        0.001221296999574406,
+        0.0010253609998471802,
+        0.0011473149997982546,
+        0.0012033220000375877,
+        0.001373697000417451
+      ],
+      "public_gold.gold_search_analytics": [
+        0.017060090000086348,
+        0.006707684000502923,
+        0.007664644999749726,
+        0.009031364999827929,
+        0.010690475999581395
+      ],
+      "public_gold.gold_spec_popularity": [
+        0.0013415829998848494,
+        0.0012755900006595766,
+        0.001319995999438106,
+        0.001558263999868359,
+        0.0016119090005304315
+      ],
+      "public_gold.gold_user_os": [
+        0.00045331900037126616,
+        0.0006402760000128183,
+        0.0006322459994407836,
+        0.0006869230001029791,
+        0.0008439020002697362
+      ],
+      "public_silver.silver_brand": [
+        0.0006308379997790325,
+        0.0009773519996087998,
+        0.0009173830003419425,
+        0.0009967799996957183,
+        0.001126908000514959
+      ],
+      "public_silver.silver_comparison_event_device": [
+        0.9810003009997672,
+        0.9867565590002414,
+        0.9880401310001616,
+        1.018977091999659,
+        1.4512183909992018
+      ],
+      "public_silver.silver_comparison_session_device": [
+        0.9921984889997475,
+        0.9622915350000767,
+        0.8382829990005121,
+        1.0963882140003989,
+        1.2932128550000925
+      ],
+      "public_silver.silver_comparison_sort_event": [
+        0.3023203319999084,
+        0.2924369389993444,
+        0.2634539220007355,
+        0.32949666600052296,
+        0.2308215659995767
+      ],
+      "public_silver.silver_cpu_model": [
+        0.001013689000501472,
+        0.0011904390003110166,
+        0.0010941669997919234,
+        0.001331649000348989,
+        0.0017684660006125341
+      ],
+      "public_silver.silver_device_traffic_event": [
+        0.32158738100042683,
+        0.20953852200000256,
+        0.33631066900034057,
+        0.29908636400068644,
+        0.811974889999874
+      ],
+      "public_silver.silver_gpu_model": [
+        0.0006023449996064301,
+        0.0005403340001066681,
+        0.0010488450006960193,
+        0.0011805499998445157,
+        0.0006407290002243826
+      ],
+      "public_silver.silver_laptop_benchmark_result": [
+        0.0015736390005258727,
+        0.0014476070000455366,
+        0.0015188120005404926,
+        0.001445138999770279,
+        0.002026745999501145
+      ],
+      "public_silver.silver_laptop_model": [
+        0.0015495320003537927,
+        0.0022008569994795835,
+        0.0019847920002575847,
+        0.001659677000134252,
+        0.001922518999890599
+      ],
+      "public_silver.silver_session_activity": [
+        0.38983332499992684,
+        0.3193915410001864,
+        0.37461750600050436,
+        0.46259691799969005,
+        0.5320108409996465
+      ],
+      "public_silver.silver_session_day": [
+        0.5521775369998068,
+        0.5394409250002354,
+        0.476276830999268,
+        0.5719447599994965,
+        0.8208998809996046
+      ],
+      "public_silver.silver_session_funnel": [
+        0.6475995900000271,
+        0.5297382000007929,
+        0.5578718070000832,
+        0.48747345999981917,
+        0.7445310299999619
+      ],
+      "public_silver.silver_user_event_tracking": [
+        0.28837397699953726,
+        0.2207405880008082,
+        0.28474804400048015,
+        0.3135020600002463,
+        0.39137667100021645
+      ],
+      "raw.brand": [
+        0.0005339939998521004,
+        0.0004372120001789881,
+        0.0005956909999440541,
+        0.0006311459992502932,
+        0.0008032840005398612
+      ],
+      "raw.cpu_model": [
+        0.0002562300005592988,
+        0.00043161699977645185,
+        0.00028988899975956883,
+        0.0003925639994122321,
+        0.00029024800005572615
+      ],
+      "raw.gpu_model": [
+        0.00017532400033815065,
+        0.0002704759999687667,
+        0.00023066799985826947,
+        0.00022738299958291464,
+        0.00035616599961940665
+      ],
+      "raw.laptop_benchmark_result": [
+        0.00015833900033612736,
+        0.0001964250004675705,
+        0.00025854900013655424,
+        0.0002665700003490201,
+        0.00043516900041140616
+      ],
+      "raw.laptop_model": [
+        0.00021003700021537952,
+        0.00021344600008887937,
+        0.00024027099971135613,
+        0.00025380600072821835,
+        0.0004726150000351481
+      ],
+      "raw.user_event_tracking": [
+        0.3450830789997781,
+        0.3258493040002577,
+        0.3975824620001731,
+        0.41723368000020855,
+        0.5855759529995339
+      ]
+    },
+    "query_plans": {
+      "identity": {
+        "Temp Read Blocks": 17468,
+        "Temp Written Blocks": 17604,
+        "Shared Hit Blocks": 13502,
+        "Shared Read Blocks": 91479,
+        "execution_ms": 2479.074,
+        "spills": [
+          {
+            "Node Type": "Hash",
+            "Hash Batches": 16
+          }
+        ]
+      },
+      "raw": {
+        "Temp Read Blocks": 7007,
+        "Temp Written Blocks": 7027,
+        "Shared Hit Blocks": 521,
+        "Shared Read Blocks": 53438,
+        "execution_ms": 952.151,
+        "spills": [
+          {
+            "Node Type": "Sort",
+            "Sort Space Used": 17792,
+            "Sort Space Type": "Disk"
+          }
+        ]
+      },
+      "daily": {
+        "Temp Read Blocks": 6613,
+        "Temp Written Blocks": 6633,
+        "Shared Hit Blocks": 13366,
+        "Shared Read Blocks": 37849,
+        "execution_ms": 1257.434,
+        "spills": [
+          {
+            "Node Type": "Sort",
+            "Sort Space Used": 18976,
+            "Sort Space Type": "Disk"
+          }
+        ]
+      },
+      "public_silver.silver_comparison_session_device": {
+        "Temp Read Blocks": 4286,
+        "Temp Written Blocks": 4286,
+        "Shared Hit Blocks": 13255,
+        "Shared Read Blocks": 37753,
+        "execution_ms": 1087.546,
+        "spills": []
+      },
+      "public_silver.silver_comparison_event_device": {
+        "Temp Read Blocks": 4286,
+        "Temp Written Blocks": 4286,
+        "Shared Hit Blocks": 13351,
+        "Shared Read Blocks": 37657,
+        "execution_ms": 932.449,
+        "spills": []
+      },
+      "public_silver.silver_session_funnel": {
+        "Temp Read Blocks": 1470,
+        "Temp Written Blocks": 3175,
+        "Shared Hit Blocks": 13447,
+        "Shared Read Blocks": 37561,
+        "execution_ms": 528.968,
+        "spills": []
+      },
+      "public_silver.silver_session_day": {
+        "Temp Read Blocks": 1470,
+        "Temp Written Blocks": 3175,
+        "Shared Hit Blocks": 13479,
+        "Shared Read Blocks": 37529,
+        "execution_ms": 516.155,
+        "spills": []
+      }
+    },
+    "work_mem": "4MB",
+    "block_size": 8192
+  },
+  "summary": {
+    "B": {
+      "inventory": [
+        4.71153,
+        5.279776,
+        7.474983
+      ],
+      "raw": [
+        0.674039,
+        0.756292,
+        1.151696
+      ],
+      "identity": [
+        1.48349,
+        1.993991,
+        2.253517
+      ],
+      "daily": [
+        1.086119,
+        1.440906,
+        2.436379
+      ],
+      "seconds": [
+        8.035264,
+        9.452495,
+        13.392286
+      ]
+    },
+    "A": {
+      "inventory": [
+        5.087958,
+        5.752362,
+        12.181733
+      ],
+      "raw": [
+        0.706959,
+        0.866312,
+        0.904126
+      ],
+      "daily": [
+        0.864959,
+        0.912789,
+        1.277914
+      ],
+      "seconds": [
+        6.925198,
+        7.700159,
+        14.257498
+      ]
+    },
+    "publish": {
+      "inventory": [
+        5.010675,
+        5.149006,
+        5.872482
+      ],
+      "raw": [
+        0.674865,
+        0.764855,
+        1.035153
+      ],
+      "identity": [
+        1.771161,
+        1.975385,
+        2.370752
+      ],
+      "daily": [
+        0.933017,
+        1.039872,
+        1.424499
+      ],
+      "reconcile": [
+        8.479233,
+        8.846057,
+        10.228181
+      ],
+      "delete": [
+        0.028625,
+        0.034734,
+        0.047045
+      ],
+      "delete_rows": [
+        42089,
+        42089,
+        42089
+      ],
+      "insert": [
+        0.024779,
+        0.028383,
+        0.042707
+      ],
+      "insert_rows": [
+        42089,
+        42089,
+        42089
+      ],
+      "seconds": [
+        8.601887,
+        8.974613,
+        13.331348
+      ],
+      "publish_dml_ddl": [
+        0.090058,
+        0.099429,
+        3.095821
+      ],
+      "commit": [
+        0.006095,
+        0.025846,
+        0.031415
+      ],
+      "with_commit": [
+        0.114252,
+        0.127452,
+        3.101916
+      ],
+      "wal_bytes": [
+        6603232,
+        6610016,
+        9758776
+      ]
+    }
+  },
+  "script_sha256": {
+    "live.py": "33c9e63cbc5e7043fcb23c1f514b181dfcc14efdd55fa82bb4592f1a923e0d0d",
+    "snap.sql": "4c9c3a664f63ae53709d702ab3e60b4eb8667131f3389525d3eafb196be5d3d2",
+    "source.py": "c9a7f9814aad78b6630a07d5a9c6e3a759556005b8d9686352b6eff0a6867150",
+    "probe/probe.py": "cf62aa42a9346231ab835cbf5c8271b48ef92e0524c108726ad16994ec9495f0"
+  },
+  "source_sha256": {
+    "dbt\\dbt_project.yml": "77263ac9f0fb665b47061a6304e71caf5c4d2c78c53c3e708c6dc29108a3b0c1",
+    "dbt\\profiles.yml": "46d95a2a66f3a80617428fb1b1e28966d06e6262ba2a1192df52cbc11af4c945",
+    "ingestion\\clickhouse_to_postgres.py": "d96b753eebbf3eccb08301ce3830a15dd0b2ea7293bb7261fe9e6432a7dcecb0",
+    "ingestion\\settings.py": "97a534d23c66dc64df09ff28f0c63f5baaa606da14fe2bf6a1fd4422bc67a372",
+    "ingestion\\__init__.py": "3e38355fa4651ed827ca62048043d5b527a0ccdc92eb4dc8517668a15842c974",
+    "scripts\\provision_access.py": "d219bf449ad27b32ecea2670e4d7c3e10439581f95caffab97f9b1999e1fa880",
+    "scripts\\recover_pipeline.py": "4d6ee610c1a4b1d6ba209eaa0cfd5d9924b635b0b8fff73966cc8347c9e62a5d",
+    "scripts\\run_airflow_stage.py": "644d1ebd7607b129874170f1c9bbe9897628ef902ac851535b3f0916ce8014a5",
+    "scripts\\run_cosmos.py": "9a22622ff820a7408096a79ee46147cc42fd5aaf27fdc738dfa7798e80366813",
+    "streamlit_app\\constants.py": "efc6e3de192be2770173c739804d7863385db535cb1d03ac04daa40452e48773",
+    "dbt\\macros\\business_time.sql": "80fa21208d8bf3c9cd1097d7fb47d7da805bafc9053690a22309a028ad2f4aad",
+    "dbt\\macros\\clean_string.sql": "b2c175591b2b204b216ef84db27c3de990eb62a0186a93c1a04e3dccfa45914e",
+    "dbt\\macros\\event_lookback_seconds.sql": "1618adf2674dc50de4265e5871b513bb58e0ac4ffd278317f5a7a91c8c67f7cc",
+    "dbt\\macros\\safe_divide.sql": "d39aefb4086d47071095852accbdd2a024b5ddfcd486c0bbd18e354e3094855f",
+    "dbt\\models\\exposures.yml": "eea37567a510f2311a77463cab54f40d419ff5b46df0f962f8e273a07c87ce41",
+    "dbt\\models\\model_tests.yml": "b4d77506e1e53331f17bfd479f72efb766b2aa296c42fcd684851f1980f37e81",
+    "dbt\\models\\sources.yml": "77f72e679637ed7a4fb81c1a91c41f61afbdcd95aa17d3ced21d0ed40635ced2",
+    "dbt\\tests\\assert_daily_event_counts.sql": "df49dd1997432a80ecaf13af199ce9107f2169ad79dfa82f261395f61e849f30",
+    "dbt\\tests\\assert_daily_rates.sql": "917cae1d3ae0d4c40b656551e80cc637cc076dfe888649f006e1d7a05b3fa0d5",
+    "dbt\\tests\\assert_gold_definitions.sql": "7e5f2247038b7d60ad8333f6b819757094658edaffb7e3cf98b3d96c0e5eb67e",
+    "dbt\\tests\\assert_gold_totals.sql": "c98723c6598cb2605c43d539d2bdba64a2672973b2526f59ca790e9c346b2c3a",
+    "dbt\\tests\\assert_raw_to_silver.sql": "7216464d7f39e4265f6e695c655a85b9ca72fe9d25072c1b23f3a94fbecd0580",
+    "dbt\\tests\\assert_source_taxonomy.sql": "035b959922ea4d035ade0912be29932abd2cd6fe19c49d5bb2488e91c1838766",
+    "dbt\\models\\bronze\\bronze_brand.sql": "a11321aedda961973d878bfd1ccc211ca80271cf6825093ed93590fc1e4ebcf0",
+    "dbt\\models\\bronze\\bronze_cpu_model.sql": "2721c19a3d3cd776bbd8aa6360e874d48fa2df986404191bfceb785d5061491b",
+    "dbt\\models\\bronze\\bronze_gpu_model.sql": "2a0e523944896451e15bbc55a25d862e59cd6a8c105062f8f16badab71a79295",
+    "dbt\\models\\bronze\\bronze_laptop_benchmark_result.sql": "e4f6ca31615b4426d8ded6273237f175178d69975335a887c4b51ca348c59e9d",
+    "dbt\\models\\bronze\\bronze_laptop_model.sql": "ee820dedcdc96d61bc4b2998dcf3d6e93e23bd63de053239f897ef6d4d3c0a76",
+    "dbt\\models\\bronze\\bronze_user_event_tracking.sql": "8071997beb1a5ab4b7dc9b89d4a832dde2d5c00bc22a6201ae1789a24e528cd8",
+    "dbt\\models\\gold\\gold_battery_vs_interest.sql": "47a6f07149ee9439882b1fee1f3aa3da5a9574a7cfc7be59577df6593d64fb38",
+    "dbt\\models\\gold\\gold_behavior_funnel_daily.sql": "cfdf746d81dad45bf903e380a729a9bae091d7c5f6cdef1c6dd7da0d4d50c7d8",
+    "dbt\\models\\gold\\gold_brand_comparison.sql": "43d7938ea55666efc7fe1988a04c6f216dc0d01fbd9471b06c170950df5c4a0a",
+    "dbt\\models\\gold\\gold_brand_interest.sql": "bcaa30df47cbf96823bd60db15c57f26498c7c0e24e3f04161026696b797948c",
+    "dbt\\models\\gold\\gold_cpu_trend.sql": "ab7a028cab6b6b590960403119e750cff2c95259eb563ad26c7394f3cf0a629d",
+    "dbt\\models\\gold\\gold_daily_site_kpis.sql": "f3e30df7139cb3bd3582d7581b1a57f16ea0452c6c2b7718f9fbfd4c8e5d62b4",
+    "dbt\\models\\gold\\gold_gpu_trend.sql": "b752d471efa85ddea6ab087d5f00339442b44a712c00354e23f9a598caaa1beb",
+    "dbt\\models\\gold\\gold_performance_efficiency.sql": "7f8aa5171e016b74a12a6ef598e14142d7d5ca36ebfc8e4d5deb8cb03bb27913",
+    "dbt\\models\\gold\\gold_performance_ranking.sql": "b283f583b41b0b9a09ffdec67b31a1701dc40b99919cabff41d2ddf7390d6def",
+    "dbt\\models\\gold\\gold_search_analytics.sql": "679327a475e29ebc19e33279a684d08a5a69068fc9fe7a8aa71fcc473173ed17",
+    "dbt\\models\\gold\\gold_spec_popularity.sql": "918ca58e46f31dc8ba965ac859439f1c5532b093cb270969d50473e274d37fc8",
+    "dbt\\models\\gold\\gold_user_os.sql": "30bdd12b6d1583ddab044e92c9a18fd0b890299cda2d4b2f1f160692bb050e2c",
+    "dbt\\models\\silver\\silver_brand.sql": "363d8fe2eb68c5f194e7a977f24670dd95cc43c24884a0ee07ead8eaa1310192",
+    "dbt\\models\\silver\\silver_comparison_event_device.sql": "9edb3af4d995bfd22baa6ac4c843ab9eaff6f484b8bddf70a21d19300cef05eb",
+    "dbt\\models\\silver\\silver_comparison_session_device.sql": "1d0f1fe65521a19858ec33d9e7aa386e99051b3af770d530b64e11360d4aadaa",
+    "dbt\\models\\silver\\silver_comparison_sort_event.sql": "05e02b2668ab4307756d49f99426a6b5becca33ee7823def9a6624d59f9fc099",
+    "dbt\\models\\silver\\silver_cpu_model.sql": "3873b97113de6b241bd142437af4b391227e14a6b1bed4375c2d62601622990b",
+    "dbt\\models\\silver\\silver_device_traffic_event.sql": "02be07aa4ef421d251ccaad7ab41088e5e3a114b94bfa0f0ec0c077ab18e6363",
+    "dbt\\models\\silver\\silver_gpu_model.sql": "c768152f386e6db2116f1982661800000fb47dbf64a601ef578cbe7647cdfb91",
+    "dbt\\models\\silver\\silver_laptop_benchmark_result.sql": "9055827f6697aa993abb2be3b9c8370b3a4f226cede11bc910306bcc95ec9501",
+    "dbt\\models\\silver\\silver_laptop_model.sql": "aa8bcad7f3d1b1dbe7a40203c3eef3b02517d42ce0bc663c7ff22877f671f04d",
+    "dbt\\models\\silver\\silver_session_activity.sql": "24022206cb9ebe09eddfd5c7c55fa6459188542d891a9d52a7d8c590f91b97f7",
+    "dbt\\models\\silver\\silver_session_day.sql": "3a928ed3759e0ebed602705a09ba31189cb1c550bee4934217ac8a9164104d5e",
+    "dbt\\models\\silver\\silver_session_funnel.sql": "e5ac45ec994a5e5b0f127d14b24d2ad6a3475b4998c9235124f3fc85ced53d06",
+    "dbt\\models\\silver\\silver_user_event_tracking.sql": "0e67393d36bb45bbb22f15cc5595b4fb9f28dcdcf6c99aed6b8d38fb93bc7392"
+  }
+}
