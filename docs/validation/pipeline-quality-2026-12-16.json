@@ -1,0 +1,2262 @@
+{
+  "sha": "88400db",
+  "fixture_anchor": "2026-12-16T02:00:00Z",
+  "airflow": {
+    "full_A": {
+      "total": 284.517,
+      "tasks": {
+        "transform.silver_laptop_benchmark_result_run": 6.72,
+        "transform.silver_comparison_session_device_run": 6.761,
+        "transform.silver_session_funnel_run": 7.297,
+        "transform.bronze_cpu_model_run": 6.293,
+        "transform.gold_brand_interest_run": 6.941,
+        "transform.bronze_laptop_model_run": 6.375,
+        "transform.gold_performance_efficiency_run": 6.405,
+        "transform.gold_battery_vs_interest_run": 6.349,
+        "transform.gold_brand_comparison_run": 7.465,
+        "transform.gold_user_os_run": 6.74,
+        "transform.gold_spec_popularity_run": 6.698,
+        "transform.gold_gpu_trend_run": 7.137,
+        "ingest": 4.726,
+        "transform.bronze_laptop_benchmark_result_run": 6.433,
+        "freshness": 6.542,
+        "transform.silver_session_day_run": 6.813,
+        "transform.silver_session_activity_run": 6.691,
+        "transform.bronze_user_event_tracking_run": 6.37,
+        "transform.silver_device_traffic_event_run": 7.804,
+        "transform.silver_user_event_tracking_run": 6.665,
+        "transform.silver_comparison_sort_event_run": 6.806,
+        "transform.bronze_gpu_model_run": 6.774,
+        "transform.bronze_brand_run": 6.271,
+        "transform.silver_gpu_model_run": 6.215,
+        "collect_dbt_results": 1.971,
+        "transform.silver_brand_run": 7.027,
+        "transform.gold_performance_ranking_run": 6.819,
+        "transform.gold_search_analytics_run": 6.661,
+        "transform.silver_cpu_model_run": 6.733,
+        "transform.silver_laptop_model_run": 6.531,
+        "transform.silver_comparison_event_device_run": 6.648,
+        "transform.gold_daily_site_kpis_run": 6.824,
+        "transform.gold_behavior_funnel_daily_run": 36.668,
+        "transform.gold_cpu_trend_run": 7.147,
+        "dbt_tests": 7.878,
+        "reconcile": 2.11
+      },
+      "transform": 239.081,
+      "dbt": {
+        "release": "f2e6497e421e0dc8037d02284d23fa1bb01993babb24e388d9d3216963cbf5c2",
+        "dbt_status_counts": {
+          "success": 31,
+          "pass": 47
+        },
+        "full_refresh": true
+      },
+      "reconcile": {
+        "schema_counts": {
+          "raw": 6,
+          "public_bronze": 6,
+          "public_silver": 13,
+          "public_gold": 12
+        },
+        "row_counts": {
+          "public_bronze.bronze_brand": 2,
+          "public_bronze.bronze_cpu_model": 2,
+          "public_bronze.bronze_gpu_model": 2,
+          "public_bronze.bronze_laptop_benchmark_result": 4,
+          "public_bronze.bronze_laptop_model": 3,
+          "public_bronze.bronze_user_event_tracking": 15,
+          "public_gold.gold_battery_vs_interest": 3,
+          "public_gold.gold_behavior_funnel_daily": 4,
+          "public_gold.gold_brand_comparison": 1,
+          "public_gold.gold_brand_interest": 2,
+          "public_gold.gold_cpu_trend": 3,
+          "public_gold.gold_daily_site_kpis": 4,
+          "public_gold.gold_gpu_trend": 3,
+          "public_gold.gold_performance_efficiency": 2,
+          "public_gold.gold_performance_ranking": 3,
+          "public_gold.gold_search_analytics": 1,
+          "public_gold.gold_spec_popularity": 2,
+          "public_gold.gold_user_os": 1,
+          "public_silver.silver_brand": 2,
+          "public_silver.silver_comparison_event_device": 6,
+          "public_silver.silver_comparison_session_device": 3,
+          "public_silver.silver_comparison_sort_event": 1,
+          "public_silver.silver_cpu_model": 2,
+          "public_silver.silver_device_traffic_event": 11,
+          "public_silver.silver_gpu_model": 2,
+          "public_silver.silver_laptop_benchmark_result": 3,
+          "public_silver.silver_laptop_model": 3,
+          "public_silver.silver_session_activity": 6,
+          "public_silver.silver_session_day": 8,
+          "public_silver.silver_session_funnel": 8,
+          "public_silver.silver_user_event_tracking": 14,
+          "raw.brand": 2,
+          "raw.cpu_model": 2,
+          "raw.gpu_model": 2,
+          "raw.laptop_benchmark_result": 4,
+          "raw.laptop_model": 3,
+          "raw.user_event_tracking": 15
+        },
+        "raw_events": 15,
+        "silver_events": 14,
+        "gold_daily_events": 14,
+        "duplicate_raw_ids": 0,
+        "daily_metric_mismatches": 0
+      },
+      "attempts": 36
+    },
+    "replay_A": {
+      "total": 258.933,
+      "tasks": {
+        "transform.silver_brand_run": 6.999,
+        "reconcile": 2.086,
+        "transform.silver_laptop_benchmark_result_run": 6.538,
+        "transform.silver_laptop_model_run": 6.591,
+        "transform.gold_gpu_trend_run": 6.726,
+        "transform.bronze_gpu_model_run": 7.644,
+        "transform.silver_gpu_model_run": 6.742,
+        "transform.silver_user_event_tracking_run": 7.811,
+        "transform.silver_session_funnel_run": 6.319,
+        "transform.silver_comparison_session_device_run": 6.367,
+        "transform.gold_brand_interest_run": 6.292,
+        "transform.gold_spec_popularity_run": 6.41,
+        "transform.gold_daily_site_kpis_run": 6.97,
+        "transform.gold_performance_efficiency_run": 6.778,
+        "transform.gold_battery_vs_interest_run": 7.11,
+        "transform.gold_performance_ranking_run": 6.753,
+        "transform.bronze_laptop_benchmark_result_run": 6.677,
+        "ingest": 3.589,
+        "freshness": 6.585,
+        "transform.gold_cpu_trend_run": 7.031,
+        "transform.gold_behavior_funnel_daily_run": 7.134,
+        "transform.gold_user_os_run": 7.362,
+        "transform.gold_brand_comparison_run": 8.122,
+        "dbt_tests": 7.558,
+        "transform.bronze_brand_run": 6.991,
+        "transform.bronze_user_event_tracking_run": 8.142,
+        "transform.silver_cpu_model_run": 6.746,
+        "transform.bronze_cpu_model_run": 7.492,
+        "transform.bronze_laptop_model_run": 6.924,
+        "transform.silver_comparison_event_device_run": 6.64,
+        "transform.silver_session_day_run": 6.615,
+        "transform.silver_session_activity_run": 6.403,
+        "transform.silver_device_traffic_event_run": 7.096,
+        "transform.silver_comparison_sort_event_run": 6.92,
+        "transform.gold_search_analytics_run": 7.152,
+        "collect_dbt_results": 2.064
+      },
+      "transform": 215.497,
+      "dbt": {
+        "release": "f2e6497e421e0dc8037d02284d23fa1bb01993babb24e388d9d3216963cbf5c2",
+        "dbt_status_counts": {
+          "success": 31,
+          "pass": 47
+        },
+        "full_refresh": false
+      },
+      "reconcile": {
+        "schema_counts": {
+          "raw": 6,
+          "public_bronze": 6,
+          "public_silver": 13,
+          "public_gold": 12
+        },
+        "row_counts": {
+          "public_bronze.bronze_brand": 2,
+          "public_bronze.bronze_cpu_model": 2,
+          "public_bronze.bronze_gpu_model": 2,
+          "public_bronze.bronze_laptop_benchmark_result": 4,
+          "public_bronze.bronze_laptop_model": 3,
+          "public_bronze.bronze_user_event_tracking": 15,
+          "public_gold.gold_battery_vs_interest": 3,
+          "public_gold.gold_behavior_funnel_daily": 4,
+          "public_gold.gold_brand_comparison": 1,
+          "public_gold.gold_brand_interest": 2,
+          "public_gold.gold_cpu_trend": 3,
+          "public_gold.gold_daily_site_kpis": 4,
+          "public_gold.gold_gpu_trend": 3,
+          "public_gold.gold_performance_efficiency": 2,
+          "public_gold.gold_performance_ranking": 3,
+          "public_gold.gold_search_analytics": 1,
+          "public_gold.gold_spec_popularity": 2,
+          "public_gold.gold_user_os": 1,
+          "public_silver.silver_brand": 2,
+          "public_silver.silver_comparison_event_device": 6,
+          "public_silver.silver_comparison_session_device": 3,
+          "public_silver.silver_comparison_sort_event": 1,
+          "public_silver.silver_cpu_model": 2,
+          "public_silver.silver_device_traffic_event": 11,
+          "public_silver.silver_gpu_model": 2,
+          "public_silver.silver_laptop_benchmark_result": 3,
+          "public_silver.silver_laptop_model": 3,
+          "public_silver.silver_session_activity": 6,
+          "public_silver.silver_session_day": 8,
+          "public_silver.silver_session_funnel": 8,
+          "public_silver.silver_user_event_tracking": 14,
+          "raw.brand": 2,
+          "raw.cpu_model": 2,
+          "raw.gpu_model": 2,
+          "raw.laptop_benchmark_result": 4,
+          "raw.laptop_model": 3,
+          "raw.user_event_tracking": 15
+        },
+        "raw_events": 15,
+        "silver_events": 14,
+        "gold_daily_events": 14,
+        "duplicate_raw_ids": 0,
+        "daily_metric_mismatches": 0
+      },
+      "attempts": 36
+    },
+    "full_B": {
+      "total": 44.858,
+      "tasks": {
+        "freshness": 6.325,
+        "transform_bronze": 6.467,
+        "transform_silver": 6.976,
+        "transform_gold": 8.012,
+        "dbt_tests": 7.698,
+        "collect_dbt_results": 1.445,
+        "reconcile": 1.832,
+        "ingest": 2.902
+      },
+      "transform": 21.455,
+      "dbt": {
+        "release": "761e9cfa59aeb69db55d88a92f21515f2b68b71067864236db1e877afafc7315",
+        "dbt_status_counts": {
+          "success": 31,
+          "pass": 47
+        },
+        "full_refresh": true
+      },
+      "reconcile": {
+        "schema_counts": {
+          "raw": 6,
+          "public_bronze": 6,
+          "public_silver": 13,
+          "public_gold": 12
+        },
+        "row_counts": {
+          "public_bronze.bronze_brand": 2,
+          "public_bronze.bronze_cpu_model": 2,
+          "public_bronze.bronze_gpu_model": 2,
+          "public_bronze.bronze_laptop_benchmark_result": 4,
+          "public_bronze.bronze_laptop_model": 3,
+          "public_bronze.bronze_user_event_tracking": 15,
+          "public_gold.gold_battery_vs_interest": 3,
+          "public_gold.gold_behavior_funnel_daily": 4,
+          "public_gold.gold_brand_comparison": 1,
+          "public_gold.gold_brand_interest": 2,
+          "public_gold.gold_cpu_trend": 3,
+          "public_gold.gold_daily_site_kpis": 4,
+          "public_gold.gold_gpu_trend": 3,
+          "public_gold.gold_performance_efficiency": 2,
+          "public_gold.gold_performance_ranking": 3,
+          "public_gold.gold_search_analytics": 1,
+          "public_gold.gold_spec_popularity": 2,
+          "public_gold.gold_user_os": 1,
+          "public_silver.silver_brand": 2,
+          "public_silver.silver_comparison_event_device": 6,
+          "public_silver.silver_comparison_session_device": 3,
+          "public_silver.silver_comparison_sort_event": 1,
+          "public_silver.silver_cpu_model": 2,
+          "public_silver.silver_device_traffic_event": 11,
+          "public_silver.silver_gpu_model": 2,
+          "public_silver.silver_laptop_benchmark_result": 3,
+          "public_silver.silver_laptop_model": 3,
+          "public_silver.silver_session_activity": 6,
+          "public_silver.silver_session_day": 8,
+          "public_silver.silver_session_funnel": 8,
+          "public_silver.silver_user_event_tracking": 14,
+          "raw.brand": 2,
+          "raw.cpu_model": 2,
+          "raw.gpu_model": 2,
+          "raw.laptop_benchmark_result": 4,
+          "raw.laptop_model": 3,
+          "raw.user_event_tracking": 15
+        },
+        "raw_events": 15,
+        "silver_events": 14,
+        "gold_daily_events": 14,
+        "duplicate_raw_ids": 0,
+        "mismatched_events": 0,
+        "daily_metric_mismatches": 0
+      },
+      "attempts": 8
+    },
+    "replay_B": {
+      "total": 46.152,
+      "tasks": {
+        "ingest": 3.155,
+        "freshness": 6.617,
+        "transform_bronze": 6.817,
+        "transform_silver": 7.047,
+        "transform_gold": 7.87,
+        "collect_dbt_results": 1.492,
+        "dbt_tests": 7.497,
+        "reconcile": 1.612
+      },
+      "transform": 21.734,
+      "dbt": {
+        "release": "761e9cfa59aeb69db55d88a92f21515f2b68b71067864236db1e877afafc7315",
+        "dbt_status_counts": {
+          "success": 31,
+          "pass": 47
+        },
+        "full_refresh": false
+      },
+      "reconcile": {
+        "schema_counts": {
+          "raw": 6,
+          "public_bronze": 6,
+          "public_silver": 13,
+          "public_gold": 12
+        },
+        "row_counts": {
+          "public_bronze.bronze_brand": 2,
+          "public_bronze.bronze_cpu_model": 2,
+          "public_bronze.bronze_gpu_model": 2,
+          "public_bronze.bronze_laptop_benchmark_result": 4,
+          "public_bronze.bronze_laptop_model": 3,
+          "public_bronze.bronze_user_event_tracking": 15,
+          "public_gold.gold_battery_vs_interest": 3,
+          "public_gold.gold_behavior_funnel_daily": 4,
+          "public_gold.gold_brand_comparison": 1,
+          "public_gold.gold_brand_interest": 2,
+          "public_gold.gold_cpu_trend": 3,
+          "public_gold.gold_daily_site_kpis": 4,
+          "public_gold.gold_gpu_trend": 3,
+          "public_gold.gold_performance_efficiency": 2,
+          "public_gold.gold_performance_ranking": 3,
+          "public_gold.gold_search_analytics": 1,
+          "public_gold.gold_spec_popularity": 2,
+          "public_gold.gold_user_os": 1,
+          "public_silver.silver_brand": 2,
+          "public_silver.silver_comparison_event_device": 6,
+          "public_silver.silver_comparison_session_device": 3,
+          "public_silver.silver_comparison_sort_event": 1,
+          "public_silver.silver_cpu_model": 2,
+          "public_silver.silver_device_traffic_event": 11,
+          "public_silver.silver_gpu_model": 2,
+          "public_silver.silver_laptop_benchmark_result": 3,
+          "public_silver.silver_laptop_model": 3,
+          "public_silver.silver_session_activity": 6,
+          "public_silver.silver_session_day": 8,
+          "public_silver.silver_session_funnel": 8,
+          "public_silver.silver_user_event_tracking": 14,
+          "raw.brand": 2,
+          "raw.cpu_model": 2,
+          "raw.gpu_model": 2,
+          "raw.laptop_benchmark_result": 4,
+          "raw.laptop_model": 3,
+          "raw.user_event_tracking": 15
+        },
+        "raw_events": 15,
+        "silver_events": 14,
+        "gold_daily_events": 14,
+        "duplicate_raw_ids": 0,
+        "mismatched_events": 0,
+        "daily_metric_mismatches": 0
+      },
+      "attempts": 8
+    },
+    "final_B": {
+      "total": 169.116,
+      "tasks": {
+        "transform_gold": 7.22,
+        "dbt_tests": 7.574,
+        "collect_dbt_results": 1.393,
+        "ingest": 4.035,
+        "freshness": 6.167,
+        "transform_bronze": 5.877,
+        "transform_silver": 6.977,
+        "reconcile": 1.682
+      },
+      "transform": 20.074,
+      "dbt": {
+        "release": "0bb60d8bee8bbe4b85443539b2719946d01eaba4a5ee01f0800f0634948e27c4",
+        "dbt_status_counts": {
+          "success": 31,
+          "pass": 47
+        },
+        "full_refresh": false
+      },
+      "reconcile": {
+        "schema_counts": {
+          "raw": 6,
+          "public_bronze": 6,
+          "public_silver": 13,
+          "public_gold": 12
+        },
+        "row_counts": {
+          "public_bronze.bronze_brand": 2,
+          "public_bronze.bronze_cpu_model": 2,
+          "public_bronze.bronze_gpu_model": 2,
+          "public_bronze.bronze_laptop_benchmark_result": 4,
+          "public_bronze.bronze_laptop_model": 3,
+          "public_bronze.bronze_user_event_tracking": 15,
+          "public_gold.gold_battery_vs_interest": 3,
+          "public_gold.gold_behavior_funnel_daily": 4,
+          "public_gold.gold_brand_comparison": 1,
+          "public_gold.gold_brand_interest": 2,
+          "public_gold.gold_cpu_trend": 3,
+          "public_gold.gold_daily_site_kpis": 4,
+          "public_gold.gold_gpu_trend": 3,
+          "public_gold.gold_performance_efficiency": 2,
+          "public_gold.gold_performance_ranking": 3,
+          "public_gold.gold_search_analytics": 1,
+          "public_gold.gold_spec_popularity": 2,
+          "public_gold.gold_user_os": 1,
+          "public_silver.silver_brand": 2,
+          "public_silver.silver_comparison_event_device": 6,
+          "public_silver.silver_comparison_session_device": 3,
+          "public_silver.silver_comparison_sort_event": 1,
+          "public_silver.silver_cpu_model": 2,
+          "public_silver.silver_device_traffic_event": 11,
+          "public_silver.silver_gpu_model": 2,
+          "public_silver.silver_laptop_benchmark_result": 3,
+          "public_silver.silver_laptop_model": 3,
+          "public_silver.silver_session_activity": 6,
+          "public_silver.silver_session_day": 8,
+          "public_silver.silver_session_funnel": 8,
+          "public_silver.silver_user_event_tracking": 14,
+          "raw.brand": 2,
+          "raw.cpu_model": 2,
+          "raw.gpu_model": 2,
+          "raw.laptop_benchmark_result": 4,
+          "raw.laptop_model": 3,
+          "raw.user_event_tracking": 15
+        },
+        "raw_events": 15,
+        "silver_events": 14,
+        "gold_daily_events": 14,
+        "duplicate_raw_ids": 0,
+        "mismatched_events": 0,
+        "daily_metric_mismatches": 0
+      },
+      "attempts": 9
+    },
+    "clean_B": {
+      "total": 42.946,
+      "tasks": {
+        "ingest": 2.837,
+        "freshness": 6.46,
+        "reconcile": 1.354,
+        "transform_bronze": 6.111,
+        "transform_silver": 6.329,
+        "transform_gold": 7.001,
+        "dbt_tests": 6.322,
+        "collect_dbt_results": 1.343
+      },
+      "transform": 19.441,
+      "dbt": {
+        "release": "0bb60d8bee8bbe4b85443539b2719946d01eaba4a5ee01f0800f0634948e27c4",
+        "dbt_status_counts": {
+          "success": 31,
+          "pass": 47
+        },
+        "full_refresh": false
+      },
+      "reconcile": {
+        "schema_counts": {
+          "raw": 6,
+          "public_bronze": 6,
+          "public_silver": 13,
+          "public_gold": 12
+        },
+        "row_counts": {
+          "public_bronze.bronze_brand": 2,
+          "public_bronze.bronze_cpu_model": 2,
+          "public_bronze.bronze_gpu_model": 2,
+          "public_bronze.bronze_laptop_benchmark_result": 4,
+          "public_bronze.bronze_laptop_model": 3,
+          "public_bronze.bronze_user_event_tracking": 15,
+          "public_gold.gold_battery_vs_interest": 3,
+          "public_gold.gold_behavior_funnel_daily": 4,
+          "public_gold.gold_brand_comparison": 1,
+          "public_gold.gold_brand_interest": 2,
+          "public_gold.gold_cpu_trend": 3,
+          "public_gold.gold_daily_site_kpis": 4,
+          "public_gold.gold_gpu_trend": 3,
+          "public_gold.gold_performance_efficiency": 2,
+          "public_gold.gold_performance_ranking": 3,
+          "public_gold.gold_search_analytics": 1,
+          "public_gold.gold_spec_popularity": 2,
+          "public_gold.gold_user_os": 1,
+          "public_silver.silver_brand": 2,
+          "public_silver.silver_comparison_event_device": 6,
+          "public_silver.silver_comparison_session_device": 3,
+          "public_silver.silver_comparison_sort_event": 1,
+          "public_silver.silver_cpu_model": 2,
+          "public_silver.silver_device_traffic_event": 11,
+          "public_silver.silver_gpu_model": 2,
+          "public_silver.silver_laptop_benchmark_result": 3,
+          "public_silver.silver_laptop_model": 3,
+          "public_silver.silver_session_activity": 6,
+          "public_silver.silver_session_day": 8,
+          "public_silver.silver_session_funnel": 8,
+          "public_silver.silver_user_event_tracking": 14,
+          "raw.brand": 2,
+          "raw.cpu_model": 2,
+          "raw.gpu_model": 2,
+          "raw.laptop_benchmark_result": 4,
+          "raw.laptop_model": 3,
+          "raw.user_event_tracking": 15
+        },
+        "raw_events": 15,
+        "silver_events": 14,
+        "gold_daily_events": 14,
+        "duplicate_raw_ids": 0,
+        "mismatched_events": 0,
+        "daily_metric_mismatches": 0
+      },
+      "attempts": 8
+    }
+  },
+  "late_data": [
+    {
+      "name": "baseline",
+      "outcome": "supported",
+      "valid_raw": 3,
+      "silver": 3,
+      "gold_events": 3,
+      "daily_metric_mismatches": 0
+    },
+    {
+      "name": "late_inside_2h",
+      "outcome": "supported",
+      "valid_raw": 4,
+      "silver": 4,
+      "gold_events": 4,
+      "daily_metric_mismatches": 0
+    },
+    {
+      "name": "late_exact_2h_boundary",
+      "outcome": "supported",
+      "valid_raw": 5,
+      "silver": 5,
+      "gold_events": 5,
+      "daily_metric_mismatches": 0
+    },
+    {
+      "name": "late_outside_2h_normal_run",
+      "outcome": "limitation_confirmed",
+      "raw_received": false,
+      "silver_received": false
+    },
+    {
+      "name": "bounded_range_start_inclusive_end_exclusive",
+      "outcome": "supported",
+      "selected_ids": [
+        12
+      ]
+    },
+    {
+      "name": "raw_backfill_then_incremental_silver",
+      "outcome": "limitation_detected_by_test",
+      "raw_received": true,
+      "silver_received": false
+    },
+    {
+      "name": "backfill_then_full_rebuild",
+      "outcome": "supported",
+      "valid_raw": 6,
+      "silver": 6,
+      "gold_events": 6,
+      "daily_metric_mismatches": 0
+    },
+    {
+      "name": "old_correction_recovered_by_backfill_and_rebuild",
+      "outcome": "supported",
+      "valid_raw": 6,
+      "silver": 6,
+      "gold_events": 6,
+      "daily_metric_mismatches": 0
+    },
+    {
+      "name": "valid_to_invalid_incremental",
+      "outcome": "limitation_detected_by_test",
+      "stale_silver_row": true
+    },
+    {
+      "name": "valid_to_invalid_full_rebuild",
+      "outcome": "supported",
+      "valid_raw": 5,
+      "silver": 5,
+      "gold_events": 5,
+      "daily_metric_mismatches": 0
+    },
+    {
+      "name": "replay_ids_versions_payload_and_daily_totals",
+      "outcome": "supported",
+      "valid_raw": 5,
+      "silver": 5,
+      "gold_events": 5,
+      "daily_metric_mismatches": 0
+    },
+    {
+      "name": "older_version_cannot_overwrite",
+      "outcome": "supported"
+    },
+    {
+      "name": "same_version_conflict_rolls_back",
+      "outcome": "supported"
+    },
+    {
+      "name": "raw_and_silver_share_3h_lookback",
+      "outcome": "supported",
+      "valid_raw": 6,
+      "silver": 6,
+      "gold_events": 6,
+      "daily_metric_mismatches": 0
+    },
+    {
+      "name": "client_time_1_day_old_server_time_new",
+      "outcome": "supported",
+      "valid_raw": 7,
+      "silver": 7,
+      "gold_events": 7,
+      "daily_metric_mismatches": 0
+    },
+    {
+      "name": "unchanged_replay_no_physical_update",
+      "outcome": "supported"
+    },
+    {
+      "name": "duplicate_in_window_repaired",
+      "outcome": "supported"
+    },
+    {
+      "name": "schema_drift_requires_full_refresh",
+      "outcome": "supported",
+      "valid_raw": 7,
+      "silver": 7,
+      "gold_events": 7,
+      "daily_metric_mismatches": 0
+    }
+  ],
+  "faults": {
+    "clean": {
+      "A": "accepted",
+      "B": "accepted"
+    },
+    "id": {
+      "A": "accepted",
+      "B": "Raw/Silver event identity or Gold daily events, sessions, pageviews do not reconcile"
+    },
+    "name": {
+      "A": "accepted",
+      "B": "Raw/Silver event identity or Gold daily events, sessions, pageviews do not reconcile"
+    },
+    "time": {
+      "A": "accepted",
+      "B": "Raw/Silver event identity or Gold daily events, sessions, pageviews do not reconcile"
+    },
+    "session": {
+      "A": "accepted",
+      "B": "Raw/Silver event identity or Gold daily events, sessions, pageviews do not reconcile"
+    },
+    "day": {
+      "A": "Raw/Silver ID counts or daily timezone/session totals do not reconcile",
+      "B": "Raw/Silver event identity or Gold daily events, sessions, pageviews do not reconcile"
+    },
+    "gold_pageviews": {
+      "A": "accepted",
+      "B": "Raw/Silver event identity or Gold daily events, sessions, pageviews do not reconcile"
+    },
+    "missing": {
+      "A": "Raw/Silver ID counts or daily timezone/session totals do not reconcile",
+      "B": "Raw/Silver event identity or Gold daily events, sessions, pageviews do not reconcile"
+    },
+    "duplicate": {
+      "A": "Raw/Silver ID counts or daily timezone/session totals do not reconcile",
+      "B": "Raw/Silver event identity or Gold daily events, sessions, pageviews do not reconcile"
+    }
+  },
+  "silver": {
+    "replay": {
+      "A": [
+        [
+          156.594,
+          4801,
+          1291976,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          174.429,
+          4801,
+          1291192,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          65.411,
+          4801,
+          1291152,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          84.087,
+          4801,
+          1292224,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          119.907,
+          4801,
+          1291208,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          114.823,
+          4801,
+          1291496,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          95.22,
+          4801,
+          1291080,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          61.358,
+          4801,
+          1291184,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          75.041,
+          4801,
+          1291224,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          71.359,
+          4801,
+          1291368,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ]
+      ],
+      "B": [
+        [
+          68.427,
+          0,
+          19904,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          92.864,
+          0,
+          19864,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          86.816,
+          0,
+          20000,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          89.056,
+          0,
+          20624,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          74.063,
+          0,
+          20136,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          84.556,
+          0,
+          20000,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          88.796,
+          0,
+          20360,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          92.582,
+          0,
+          20944,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          69.699,
+          0,
+          20856,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ],
+        [
+          111.695,
+          0,
+          20128,
+          "5ed11d30dcae8ca902f3d60b257f8bf7",
+          "2026-12-16 02:00:00+00:00"
+        ]
+      ]
+    },
+    "mixed": {
+      "A": [
+        [
+          112.631,
+          4851,
+          1288928,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          90.892,
+          4851,
+          1289400,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          116.381,
+          4851,
+          1289768,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          105.829,
+          4851,
+          1288608,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          67.408,
+          4851,
+          1288800,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          129.945,
+          4851,
+          1289664,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          97.99,
+          4851,
+          1288992,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          59.616,
+          4851,
+          1289048,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          80.32,
+          4851,
+          1288704,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          108.416,
+          4851,
+          1289120,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ]
+      ],
+      "B": [
+        [
+          73.898,
+          550,
+          150168,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          90.778,
+          550,
+          150232,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          96.808,
+          550,
+          153880,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          104.813,
+          550,
+          150064,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          82.653,
+          550,
+          150224,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          87.459,
+          550,
+          150192,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          61.667,
+          550,
+          149912,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          77.902,
+          550,
+          150904,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          106.635,
+          550,
+          150192,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ],
+        [
+          94.486,
+          550,
+          151000,
+          "7a41b7cf68ab5dcb2a4afa29a0da68d1",
+          "2026-12-16 02:00:50+00:00"
+        ]
+      ]
+    }
+  },
+  "dashboard_ms": {
+    "A": {
+      "rows": 42089,
+      "search": 36349,
+      "cold": [
+        129.7,
+        139.51,
+        145.31,
+        127.22,
+        137.82,
+        180.28,
+        134.0,
+        140.5,
+        143.83,
+        126.06
+      ],
+      "warm": [
+        2.87,
+        3.45,
+        3.2,
+        4.05,
+        2.98,
+        3.01,
+        3.17,
+        4.68,
+        3.14,
+        3.33
+      ],
+      "app": [
+        757.76,
+        976.98,
+        845.85,
+        838.33,
+        837.43
+      ],
+      "rerun": [
+        421.4,
+        488.31,
+        384.06,
+        449.18,
+        410.71
+      ]
+    },
+    "B": {
+      "rows": 5765,
+      "search": 25,
+      "cold": [
+        65.18,
+        60.8,
+        65.12,
+        61.35,
+        108.33,
+        69.83,
+        64.86,
+        60.49,
+        66.98,
+        56.82
+      ],
+      "warm": [
+        1.89,
+        52.35,
+        1.79,
+        1.99,
+        3.17,
+        1.89,
+        2.26,
+        1.98,
+        1.76,
+        1.8
+      ],
+      "app": [
+        617.42,
+        813.24,
+        742.94,
+        655.72,
+        624.75
+      ],
+      "rerun": [
+        364.92,
+        356.45,
+        392.46,
+        330.93,
+        327.9
+      ]
+    }
+  },
+  "dbt_seconds": {
+    "A": [
+      {
+        "ingest0": 0.23136920000001737,
+        "source freshness": 2.946896299999935,
+        "build --full-refresh": 5.229088700000148,
+        "ingest1": 0.21876189999989037,
+        "build": 4.466898399999991
+      },
+      {
+        "ingest0": 0.185887300000104,
+        "source freshness": 2.562987599999815,
+        "build --full-refresh": 4.671054200000071,
+        "ingest1": 0.29790390000016487,
+        "build": 5.0505535000002055
+      },
+      {
+        "ingest0": 0.2629103999997824,
+        "source freshness": 3.0400009999998474,
+        "build --full-refresh": 5.236282200000005,
+        "ingest1": 0.32931680000001506,
+        "build": 4.728415900000073
+      }
+    ],
+    "B": [
+      {
+        "ingest0": 0.19163299999991068,
+        "source freshness": 2.5668829999999616,
+        "build --full-refresh": 4.536155899999812,
+        "ingest1": 0.20683349999990241,
+        "build": 4.287863800000196
+      },
+      {
+        "ingest0": 0.20484480000004623,
+        "source freshness": 2.7214849000001777,
+        "build --full-refresh": 4.5328970999999,
+        "ingest1": 0.24547709999978906,
+        "build": 4.66726030000018
+      },
+      {
+        "ingest0": 0.18496479999976145,
+        "source freshness": 2.734025599999768,
+        "build --full-refresh": 4.690323700000135,
+        "ingest1": 0.23317109999970853,
+        "build": 4.9103422000002865
+      }
+    ]
+  },
+  "schema_hashes": {
+    "public_bronze.bronze_brand": [
+      2,
+      "bb9b0e4c4c4be1c5dac0922c2c8ec3d32df6e556fcac600c28321ad758511807"
+    ],
+    "public_bronze.bronze_cpu_model": [
+      2,
+      "939bcc62595e9e64ccd31c4780d195b0d34c7057116d7cd537cb1a975c26d315"
+    ],
+    "public_bronze.bronze_gpu_model": [
+      2,
+      "438f17a5d0a3083624313cd93a3006e64ecbb05437bf253d3d590c4112140237"
+    ],
+    "public_bronze.bronze_laptop_benchmark_result": [
+      4,
+      "982c5138ae410fbf234f92d5e1dc395d739999fe04a69bbe46e79998fda84b67"
+    ],
+    "public_bronze.bronze_laptop_model": [
+      3,
+      "e95934cc4eaff2c6f378adbd2e99f71678577da50848f83283c3a45f57edbc4b"
+    ],
+    "public_bronze.bronze_user_event_tracking": [
+      15,
+      "139491037c1591034ab5c36d06086f19dfde33c24f51937582467c32ac9bf8f7"
+    ],
+    "public_gold.gold_battery_vs_interest": [
+      3,
+      "5bd75d102e6619fb310253911144fdea4a32aadaf835ee01e246eea11656cdcc"
+    ],
+    "public_gold.gold_behavior_funnel_daily": [
+      4,
+      "89a94b024d1b1616ee452e86b51f4d25967f6c003664c96de6705de51a0ad132"
+    ],
+    "public_gold.gold_brand_comparison": [
+      1,
+      "7f029776389853783ea1a3e5b967bddf3cf301dc428034ef470475b1a07672bf"
+    ],
+    "public_gold.gold_brand_interest": [
+      2,
+      "a2c2ea59796e92272b158b611ac50414f4b44198a7195847b38403f1a2a0ad7c"
+    ],
+    "public_gold.gold_cpu_trend": [
+      3,
+      "641ce54cb3fc2967bc02962e47fe51be433f72798cf3904293acce1bb3d2c317"
+    ],
+    "public_gold.gold_daily_site_kpis": [
+      4,
+      "0f6c198578e2a05afe27735b2494059f9d610bf3ba73e30ca8ad24a4abfaf76c"
+    ],
+    "public_gold.gold_gpu_trend": [
+      3,
+      "9a7695557075b60533d63e0de2660f8025ae27999155081d16215536cf136abd"
+    ],
+    "public_gold.gold_performance_efficiency": [
+      2,
+      "1a238ea2047c281a03fa3762b23074315273faa4c0b75d6e9de6377a42b7d90f"
+    ],
+    "public_gold.gold_performance_ranking": [
+      3,
+      "0563cdf3331648fcf32b2466fb41fc5289284d37ce9145e465c87dc876638a04"
+    ],
+    "public_gold.gold_search_analytics": [
+      1,
+      "2cb8dc9cc1712e4a1e95ca518de5538a13e9f50247b5aac36fd605d983d434c4"
+    ],
+    "public_gold.gold_spec_popularity": [
+      2,
+      "c910ee23fea01f6578524e61f6de642242775f8ac9cf09f612b5e34855f3d4db"
+    ],
+    "public_gold.gold_user_os": [
+      1,
+      "c423574aefd67b0e7673c59b475dce71b3a6529bea4ea2c06ecd3e0825c97513"
+    ],
+    "public_silver.silver_brand": [
+      2,
+      "97ac20913492f7c889447d5d211f89b9014bb99456def68a1f7f5840d9017461"
+    ],
+    "public_silver.silver_comparison_event_device": [
+      6,
+      "0000d817b71c0ceda8c27c35365060cd8911f945030d8a088fefaf85e47110a2"
+    ],
+    "public_silver.silver_comparison_session_device": [
+      3,
+      "c8498b8fb9043683706217981fb4645435792c8723557f23a46ad5dac9f77860"
+    ],
+    "public_silver.silver_comparison_sort_event": [
+      1,
+      "5675d847300ab103a458db51abb8d03cc221a6a9a6419f8d3ee0e537416e433a"
+    ],
+    "public_silver.silver_cpu_model": [
+      2,
+      "5bc167723a052c19da560a3e539d871fc2929b405cb7600098b97d7fd420d9f4"
+    ],
+    "public_silver.silver_device_traffic_event": [
+      11,
+      "35c7d44221c3ed93951e17b87d0432b2ee97bc3f7dc8e8a51f6267cac76655b5"
+    ],
+    "public_silver.silver_gpu_model": [
+      2,
+      "cbf170f45db3cc8b7f24799881572c380a1529a546f64689c8fb77aca451ef80"
+    ],
+    "public_silver.silver_laptop_benchmark_result": [
+      3,
+      "005b716af33a088259f39da500d456fbccf91c9139d2d10eb1dc9c5af5c05264"
+    ],
+    "public_silver.silver_laptop_model": [
+      3,
+      "8d8e0a32a3d59afad2c4b8547973471dd0e0851ab7b557cf6b484b47dda89af5"
+    ],
+    "public_silver.silver_session_activity": [
+      6,
+      "9a107047cbe1cce3834366c5756d72c7c1ed887ba9defa85d1a24a7485d1b92c"
+    ],
+    "public_silver.silver_session_day": [
+      8,
+      "8da2e9634991af43f083cbf6e8af933f5d477b009f97b1f636daf57934d96e22"
+    ],
+    "public_silver.silver_session_funnel": [
+      8,
+      "bb50a32cf1da31271036015bebbb2e25c2bebc95ebd0c2a832c26a7383d4e6f5"
+    ],
+    "public_silver.silver_user_event_tracking": [
+      14,
+      "1f7210a2c2da480cad53af34948f5409c4e0e1013084de7bf3ca5aa1b8d2b79f"
+    ],
+    "raw.brand": [
+      2,
+      "bb9b0e4c4c4be1c5dac0922c2c8ec3d32df6e556fcac600c28321ad758511807"
+    ],
+    "raw.cpu_model": [
+      2,
+      "939bcc62595e9e64ccd31c4780d195b0d34c7057116d7cd537cb1a975c26d315"
+    ],
+    "raw.gpu_model": [
+      2,
+      "438f17a5d0a3083624313cd93a3006e64ecbb05437bf253d3d590c4112140237"
+    ],
+    "raw.laptop_benchmark_result": [
+      4,
+      "982c5138ae410fbf234f92d5e1dc395d739999fe04a69bbe46e79998fda84b67"
+    ],
+    "raw.laptop_model": [
+      3,
+      "e95934cc4eaff2c6f378adbd2e99f71678577da50848f83283c3a45f57edbc4b"
+    ],
+    "raw.user_event_tracking": [
+      15,
+      "139491037c1591034ab5c36d06086f19dfde33c24f51937582467c32ac9bf8f7"
+    ]
+  },
+  "raw": {
+    "concurrent": {
+      "16_0": {
+        "A": [
+          39.03,
+          50.23
+        ],
+        "B": [
+          33.05,
+          43.94
+        ]
+      },
+      "1000_0": {
+        "A": [
+          61.18,
+          72.66
+        ],
+        "B": [
+          55.12,
+          87.37
+        ]
+      },
+      "5000_0": {
+        "A": [
+          172.48,
+          263.35
+        ],
+        "B": [
+          157.16,
+          212.43
+        ]
+      },
+      "5000_500": {
+        "A": [
+          174.17,
+          278.95
+        ],
+        "B": [
+          163.07,
+          276.82
+        ]
+      },
+      "5000_5000": {
+        "A": [
+          196.79,
+          347.0
+        ],
+        "B": [
+          197.29,
+          296.19
+        ]
+      }
+    },
+    "quiet": {
+      "1000_0": {
+        "A": [
+          105.11,
+          325.22
+        ],
+        "B": [
+          91.9,
+          205.02
+        ]
+      },
+      "5000_500": {
+        "A": [
+          269.81,
+          537.2
+        ],
+        "B": [
+          265.06,
+          371.99
+        ]
+      },
+      "5000_5000": {
+        "A": [
+          292.34,
+          401.39
+        ],
+        "B": [
+          278.07,
+          389.06
+        ]
+      }
+    }
+  },
+  "loader_samples": {
+    "concurrent": {
+      "16_0": {
+        "A": [
+          49.822,
+          43.285,
+          38.515,
+          36.283,
+          37.363,
+          36.134,
+          37.697,
+          36.33,
+          37.322,
+          38.506,
+          39.159,
+          45.097,
+          43.02,
+          43.13,
+          36.371,
+          35.551,
+          35.065,
+          44.882,
+          39.266,
+          37.177,
+          37.081,
+          42.05,
+          38.631,
+          35.609,
+          45.899,
+          40.659,
+          38.657,
+          39.532,
+          40.15,
+          38.466,
+          42.077,
+          41.104,
+          38.597,
+          50.23,
+          52.799,
+          48.457,
+          44.66,
+          45.19,
+          38.584,
+          60.924,
+          39.93,
+          38.576,
+          36.7,
+          50.719,
+          47.745,
+          40.843,
+          43.039,
+          46.208,
+          31.26,
+          33.729,
+          44.951,
+          38.896,
+          35.163,
+          41.007,
+          36.697,
+          34.508,
+          40.079,
+          36.441,
+          37.316,
+          35.667
+        ],
+        "B": [
+          43.921,
+          34.827,
+          32.833,
+          28.758,
+          32.395,
+          32.023,
+          34.985,
+          33.129,
+          30.53,
+          30.824,
+          29.794,
+          33.822,
+          35.765,
+          40.027,
+          30.352,
+          36.239,
+          29.674,
+          36.979,
+          31.408,
+          37.713,
+          33.569,
+          30.441,
+          34.483,
+          34.914,
+          32.329,
+          35.377,
+          31.971,
+          31.251,
+          43.938,
+          36.26,
+          38.121,
+          42.961,
+          34.957,
+          41.236,
+          64.429,
+          34.948,
+          46.896,
+          42.541,
+          38.143,
+          43.106,
+          29.467,
+          32.856,
+          32.783,
+          40.594,
+          37.638,
+          48.902,
+          31.798,
+          30.704,
+          28.635,
+          31.428,
+          32.369,
+          31.134,
+          32.835,
+          33.659,
+          31.704,
+          30.345,
+          30.572,
+          32.981,
+          31.335,
+          30.174
+        ]
+      },
+      "1000_0": {
+        "A": [
+          72.66,
+          61.236,
+          57.462,
+          57.528,
+          58.905,
+          64.242,
+          58.798,
+          62.185,
+          57.907,
+          61.145,
+          57.87,
+          57.746,
+          60.682,
+          58.055,
+          62.378,
+          61.221,
+          63.306,
+          60.009,
+          58.116,
+          59.526,
+          66.037,
+          71.927,
+          63.921,
+          63.374,
+          60.694,
+          58.73,
+          67.182,
+          65.934,
+          72.121,
+          87.015,
+          66.355,
+          63.103,
+          65.637,
+          64.311,
+          63.906,
+          64.288,
+          120.967,
+          59.962,
+          62.449,
+          60.836,
+          59.998,
+          60.728,
+          57.84,
+          59.153,
+          59.728,
+          56.548,
+          58.206,
+          61.363,
+          74.469,
+          71.812,
+          71.599,
+          58.814,
+          60.262,
+          61.606,
+          65.68,
+          58.736,
+          60.104,
+          59.616,
+          65.581,
+          57.89
+        ],
+        "B": [
+          62.804,
+          56.779,
+          53.103,
+          55.685,
+          55.054,
+          53.946,
+          56.15,
+          52.921,
+          57.712,
+          58.239,
+          54.579,
+          51.515,
+          90.332,
+          53.913,
+          54.282,
+          65.452,
+          53.22,
+          52.832,
+          55.787,
+          51.702,
+          62.97,
+          65.053,
+          59.251,
+          54.627,
+          58.955,
+          57.252,
+          66.003,
+          59.778,
+          72.298,
+          87.367,
+          63.714,
+          52.978,
+          106.983,
+          61.955,
+          54.931,
+          59.259,
+          54.26,
+          53.994,
+          57.8,
+          57.213,
+          48.815,
+          51.719,
+          54.13,
+          57.556,
+          54.149,
+          54.53,
+          55.4,
+          53.039,
+          55.192,
+          58.317,
+          51.016,
+          51.639,
+          99.618,
+          64.687,
+          53.43,
+          53.037,
+          51.277,
+          51.81,
+          54.6,
+          53.038
+        ]
+      },
+      "5000_0": {
+        "A": [
+          167.684,
+          166.866,
+          148.063,
+          277.077,
+          231.425,
+          173.509,
+          170.58,
+          182.655,
+          158.9,
+          192.753,
+          180.694,
+          188.744,
+          182.119,
+          159.454,
+          159.804,
+          149.991,
+          166.025,
+          157.127,
+          171.443,
+          239.405,
+          158.256,
+          152.953,
+          166.843,
+          154.936,
+          193.652,
+          164.454,
+          176.417,
+          277.861,
+          158.355,
+          169.479,
+          186.153,
+          158.17,
+          223.142,
+          161.012,
+          159.129,
+          162.136,
+          170.051,
+          153.237,
+          178.539,
+          200.402,
+          254.81,
+          151.456,
+          151.911,
+          145.979,
+          190.224,
+          165.396,
+          173.673,
+          168.871,
+          175.599,
+          183.955,
+          209.733,
+          244.054,
+          178.181,
+          204.474,
+          275.264,
+          237.967,
+          198.438,
+          263.354,
+          147.037,
+          201.178
+        ],
+        "B": [
+          155.176,
+          140.546,
+          143.168,
+          158.496,
+          159.836,
+          158.678,
+          165.811,
+          163.126,
+          142.446,
+          146.831,
+          163.471,
+          164.502,
+          162.667,
+          141.243,
+          142.369,
+          139.899,
+          153.08,
+          166.322,
+          176.683,
+          183.801,
+          149.121,
+          149.486,
+          148.886,
+          146.649,
+          166.767,
+          165.043,
+          156.187,
+          158.771,
+          162.858,
+          155.962,
+          197.362,
+          262.955,
+          242.336,
+          164.263,
+          158.126,
+          154.425,
+          152.4,
+          142.086,
+          182.671,
+          148.796,
+          145.638,
+          143.96,
+          246.943,
+          142.227,
+          145.056,
+          147.629,
+          146.921,
+          186.215,
+          150.438,
+          164.225,
+          180.04,
+          199.244,
+          179.194,
+          182.192,
+          202.594,
+          212.43,
+          155.908,
+          144.659,
+          133.806,
+          138.243
+        ]
+      },
+      "5000_500": {
+        "A": [
+          183.98,
+          192.475,
+          166.139,
+          172.95,
+          176.005,
+          231.64,
+          222.021,
+          166.18,
+          209.389,
+          162.055,
+          180.091,
+          161.786,
+          167.47,
+          171.267,
+          179.162,
+          151.993,
+          173.3,
+          161.16,
+          262.727,
+          178.22,
+          174.216,
+          162.319,
+          278.951,
+          149.419,
+          159.63,
+          197.097,
+          168.004,
+          175.397,
+          164.319,
+          160.161,
+          165.426,
+          169.937,
+          165.874,
+          169.677,
+          167.781,
+          170.056,
+          154.102,
+          264.383,
+          163.911,
+          262.793,
+          152.777,
+          165.279,
+          163.416,
+          169.176,
+          159.217,
+          184.463,
+          174.133,
+          267.999,
+          196.379,
+          189.023,
+          206.436,
+          284.66,
+          267.697,
+          259.765,
+          260.46,
+          254.762,
+          276.939,
+          285.194,
+          292.521,
+          269.076
+        ],
+        "B": [
+          157.137,
+          175.399,
+          209.511,
+          186.788,
+          227.002,
+          162.265,
+          153.54,
+          155.56,
+          262.748,
+          141.085,
+          143.612,
+          148.954,
+          215.904,
+          172.058,
+          253.062,
+          162.668,
+          150.256,
+          146.542,
+          154.086,
+          182.568,
+          173.158,
+          164.127,
+          145.092,
+          159.139,
+          209.986,
+          155.279,
+          158.627,
+          163.464,
+          160.094,
+          167.216,
+          148.778,
+          164.467,
+          207.637,
+          146.981,
+          153.569,
+          154.854,
+          153.603,
+          158.94,
+          153.36,
+          146.301,
+          158.026,
+          153.279,
+          149.726,
+          160.111,
+          207.827,
+          171.266,
+          169.221,
+          171.868,
+          156.87,
+          160.415,
+          214.224,
+          234.398,
+          434.25,
+          273.81,
+          253.584,
+          279.608,
+          390.208,
+          276.818,
+          263.34,
+          275.495
+        ]
+      },
+      "5000_5000": {
+        "A": [
+          172.454,
+          207.996,
+          223.841,
+          187.308,
+          173.245,
+          198.409,
+          262.637,
+          194.925,
+          173.615,
+          195.814,
+          225.465,
+          212.755,
+          210.156,
+          182.804,
+          197.763,
+          188.88,
+          273.819,
+          223.555,
+          175.017,
+          190.652,
+          177.594,
+          175.006,
+          187.71,
+          162.058,
+          169.429,
+          180.574,
+          173.884,
+          170.413,
+          161.114,
+          173.819,
+          170.201,
+          177.505,
+          181.17,
+          167.386,
+          167.148,
+          173.735,
+          177.852,
+          185.697,
+          186.801,
+          174.694,
+          373.256,
+          256.157,
+          243.705,
+          253.943,
+          273.176,
+          259.94,
+          277.325,
+          272.322,
+          269.233,
+          289.046,
+          244.555,
+          275.55,
+          268.73,
+          258.905,
+          547.833,
+          346.997,
+          308.311,
+          290.776,
+          280.314,
+          503.287
+        ],
+        "B": [
+          203.359,
+          221.123,
+          259.49,
+          198.803,
+          188.834,
+          184.711,
+          224.372,
+          176.43,
+          184.06,
+          165.867,
+          177.582,
+          256.024,
+          195.775,
+          258.876,
+          280.112,
+          183.641,
+          163.22,
+          203.734,
+          168.972,
+          167.895,
+          168.298,
+          176.558,
+          163.585,
+          160.288,
+          160.326,
+          168.17,
+          162.973,
+          158.846,
+          163.522,
+          162.779,
+          167.681,
+          172.48,
+          175.414,
+          213.928,
+          163.408,
+          172.26,
+          169.212,
+          167.516,
+          165.409,
+          169.247,
+          279.268,
+          296.19,
+          247.421,
+          258.941,
+          285.263,
+          280.591,
+          280.342,
+          250.261,
+          278.421,
+          279.503,
+          285.839,
+          288.34,
+          297.205,
+          395.713,
+          370.36,
+          286.016,
+          242.942,
+          287.218,
+          289.32,
+          291.653
+        ]
+      }
+    },
+    "quiet": {
+      "1000_0": {
+        "A": [
+          96.786,
+          77.026,
+          67.593,
+          75.799,
+          87.472,
+          68.615,
+          98.952,
+          107.741,
+          82.861,
+          83.597,
+          145.173,
+          73.761,
+          74.86,
+          81.849,
+          72.839,
+          77.997,
+          84.471,
+          103.229,
+          98.236,
+          80.289,
+          109.884,
+          119.959,
+          122.581,
+          151.106,
+          268.355,
+          513.791,
+          595.304,
+          134.506,
+          131.994,
+          124.538,
+          120.241,
+          95.682,
+          88.422,
+          107.319,
+          325.221,
+          107.79,
+          106.986,
+          114.607,
+          126.239,
+          190.176
+        ],
+        "B": [
+          71.249,
+          70.816,
+          73.028,
+          60.552,
+          67.885,
+          68.692,
+          72.32,
+          99.652,
+          69.613,
+          67.042,
+          63.584,
+          77.845,
+          87.989,
+          85.121,
+          83.168,
+          81.759,
+          132.408,
+          82.506,
+          78.103,
+          88.002,
+          91.915,
+          90.846,
+          130.994,
+          170.887,
+          114.228,
+          288.092,
+          150.256,
+          252.053,
+          122.681,
+          106.646,
+          91.88,
+          91.957,
+          97.522,
+          114.469,
+          107.132,
+          99.892,
+          205.017,
+          92.657,
+          96.203,
+          172.813
+        ]
+      },
+      "5000_500": {
+        "A": [
+          268.432,
+          279.085,
+          252.47,
+          261.624,
+          248.827,
+          279.959,
+          271.182,
+          264.442,
+          229.679,
+          239.083,
+          176.996,
+          187.761,
+          293.89,
+          330.051,
+          359.999,
+          537.201,
+          876.102,
+          315.669,
+          279.485,
+          405.958,
+          252.537,
+          240.409,
+          261.181,
+          232.957,
+          355.88,
+          324.734,
+          260.183,
+          315.609,
+          305.689,
+          303.903,
+          541.82,
+          398.528,
+          357.924,
+          328.936,
+          262.749,
+          173.389,
+          171.853,
+          174.162,
+          182.465,
+          255.256
+        ],
+        "B": [
+          237.043,
+          229.247,
+          237.595,
+          251.924,
+          306.094,
+          249.032,
+          207.737,
+          265.498,
+          204.92,
+          263.472,
+          214.764,
+          171.281,
+          162.21,
+          410.805,
+          350.808,
+          266.388,
+          270.743,
+          271.972,
+          321.369,
+          409.567,
+          221.044,
+          226.858,
+          265.198,
+          219.634,
+          371.99,
+          266.187,
+          365.914,
+          335.69,
+          308.128,
+          307.34,
+          341.546,
+          325.468,
+          303.001,
+          288.274,
+          181.963,
+          171.987,
+          162.91,
+          154.423,
+          260.313,
+          264.932
+        ]
+      },
+      "5000_5000": {
+        "A": [
+          286.22,
+          282.894,
+          260.163,
+          285.573,
+          260.978,
+          344.276,
+          315.758,
+          484.915,
+          401.387,
+          296.996,
+          264.896,
+          304.987,
+          300.098,
+          292.295,
+          330.261,
+          337.115,
+          314.451,
+          312.764,
+          319.488,
+          386.551,
+          292.377,
+          223.941,
+          256.542,
+          276.715,
+          265.985,
+          261.224,
+          287.264,
+          244.283,
+          315.743,
+          220.55,
+          209.121,
+          258.425,
+          282.708,
+          251.266,
+          316.027,
+          452.382,
+          281.57,
+          339.406,
+          316.49,
+          321.203
+        ],
+        "B": [
+          361.826,
+          289.671,
+          347.046,
+          257.151,
+          323.575,
+          687.982,
+          254.385,
+          340.799,
+          339.41,
+          329.359,
+          248.52,
+          227.373,
+          257.106,
+          259.338,
+          289.877,
+          280.887,
+          396.521,
+          301.004,
+          275.942,
+          280.206,
+          243.587,
+          255.163,
+          264.258,
+          232.927,
+          254.205,
+          321.009,
+          261.789,
+          269.997,
+          238.824,
+          201.274,
+          204.047,
+          219.769,
+          228.997,
+          365.206,
+          273.789,
+          330.088,
+          339.975,
+          389.056,
+          315.772,
+          330.118
+        ]
+      }
+    }
+  },
+  "checksums": {
+    "A": "c48228bc982436dd2e0e024f13dd2c3453b10d58e6f0ecfd17a4d01ea05f17d2",
+    "Bfull": "c48228bc982436dd2e0e024f13dd2c3453b10d58e6f0ecfd17a4d01ea05f17d2",
+    "B": "c48228bc982436dd2e0e024f13dd2c3453b10d58e6f0ecfd17a4d01ea05f17d2",
+    "final": "c48228bc982436dd2e0e024f13dd2c3453b10d58e6f0ecfd17a4d01ea05f17d2",
+    "clean": "c48228bc982436dd2e0e024f13dd2c3453b10d58e6f0ecfd17a4d01ea05f17d2"
+  },
+  "files": {
+    ".github/workflows/validate.yml": "b8605d1a40539c580b03a787f413955bee374ba2a5b340c30447abf6897721a5",
+    "dbt/dbt_project.yml": "77263ac9f0fb665b47061a6304e71caf5c4d2c78c53c3e708c6dc29108a3b0c1",
+    "dbt/models/silver/silver_user_event_tracking.sql": "0e67393d36bb45bbb22f15cc5595b4fb9f28dcdcf6c99aed6b8d38fb93bc7392",
+    "infra/laplaptech/dags/laplaptech_pipeline.py": "a26dafbea88a446053be69f9e1e68d40452950c9bb55900b70b23b6137c933c0",
+    "infra/laplaptech/runtime.Dockerfile": "3f02b83c035fe0deb619645c0bc77fc9c66ddc85f1ec4feea9f2807e2714113b",
+    "ingestion/clickhouse_to_postgres.py": "d96b753eebbf3eccb08301ce3830a15dd0b2ea7293bb7261fe9e6432a7dcecb0",
+    "scripts/assess_late_data.py": "aeff763b37eb77198ceb66412b52461c35e3508118b1dc54dd6bdae100f38224",
+    "scripts/run_airflow_stage.py": "644d1ebd7607b129874170f1c9bbe9897628ef902ac851535b3f0916ce8014a5",
+    "scripts/run_cosmos.py": "9a22622ff820a7408096a79ee46147cc42fd5aaf27fdc738dfa7798e80366813",
+    "scripts/verify_local_stack.py": "3f1e560c35b086605fd38cf63f43dba16a027cbbe9bef1604a6f53f2709ac43c",
+    "streamlit_app/app.py": "c2e768714c33c7b5bfc2529f5458a5b85c8f857996a0b8f76356e5145b86b8a9",
+    "streamlit_app/data.py": "e919ceda921c0d053b00f398b2e4a9ed0e2f5fda0956032824f3dda9c25b8ace",
+    "tests/test_publication.py": "672ecb032662654411499f2f11b52620308c52ce47be60cd7080fc09354bd71f"
+  },
+  "notes": {
+    "silver": "Mỗi lượt gồm ms, số ID ghi, WAL byte, hash, watermark.",
+    "raw": "Mỗi cặp gồm trung vị ms và p95 ms. loader_samples tính theo ms.",
+    "airflow": "Thời gian giây. final_B có retry. clean_B là lượt kiểm chứng lại trên runtime chuẩn.",
+    "dashboard": "12 bộ dữ liệu hiển thị sau chuẩn hóa giống nhau. Không lưu nội dung hoặc hash của dữ liệu thật."
+  }
+}

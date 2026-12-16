@@ -38,7 +38,7 @@ Mở poster vector để phóng to các luồng có đánh số. Bản hệ th�
 
 Airflow tạo các runtime container theo thứ tự `ingest → freshness → Cosmos model tasks → dbt_tests → collect_dbt_results → reconcile`. Cosmos đọc graph từ manifest của release; PostgreSQL thực thi SQL. Metadata Airflow tách khỏi warehouse Raw/Bronze/Silver/Gold. Dashboard đọc Gold và cache 300 giây.
 
-Ingestion snapshot atomic theo từng bảng cho 5 bảng và dedup/upsert event theo ID/version. Raw và Silver dùng chung cấu hình lookback, mặc định 2 giờ. Freshness warn 24 giờ/error 48 giờ. Một task lỗi sẽ chặn downstream; Gold chưa có transaction publish chung cho toàn bộ model.
+Ingestion snapshot atomic theo từng bảng cho 5 bảng và dedup/upsert event theo ID/version. Raw và Silver dùng chung cấu hình lookback, mặc định 2 giờ. Freshness warn 24 giờ/error 48 giờ. Release có `lap_layer_runs` chạy ba tầng dbt rồi đối soát và công bố cả 12 bảng Gold trong một transaction. Release cũ vẫn dùng 31 task model. Xem [benchmark và giới hạn](docs/validation/pipeline-quality-2026-12-16.md).
 
 [Sơ đồ kiến trúc, ingestion, watermark, dbt và cách xử lý lỗi](docs/architecture/data_flow.md) giải thích từng bước bằng Mermaid. Nguồn logo của ảnh tổng quan ở [tool-logos.json](assets/tool-logos.json).
 
