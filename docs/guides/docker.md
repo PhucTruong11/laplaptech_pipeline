@@ -135,7 +135,7 @@ Source DAG duy nhất là [`infra/laplaptech/dags/laplaptech_pipeline.py`](../..
 
 Scheduled run mặc định `full_refresh=false`, lịch **07:00 và 19:00**, timezone `Asia/Ho_Chi_Minh`, `catchup=False`. `max_active_runs=1`, `max_active_tasks=1` giới hạn writer của DAG; pool chung `platform_memory` có bốn slot, mỗi task chiếm slot theo RAM. Không chạy ingestion thủ công song song trên cùng warehouse.
 
-[Bảng task, timeout và retry](airflow.md#4-đọc-dag-theo-ý-nghĩa-vận-hành) dùng cho manifest chạy theo tầng. Khi điều tra lỗi, kiểm tra cả 31 model, 47 test và kết quả đối soát của đúng run.
+[Bảng task, timeout và retry](airflow.md#4-đọc-dag-theo-ý-nghĩa-vận-hành) dùng cho manifest mặc định chạy theo model. Khi điều tra lỗi, kiểm tra cả 31 model, 47 test và kết quả đối soát của đúng run.
 
 Task container dùng UID 10001, config read-only, artifact volume riêng; dataset không qua XCom. Asset raw cập nhật khi ingest thành công; validated Gold chỉ phát sau reconcile. Assets lưu metadata dữ liệu sẵn sàng, không chứa dataset và không thay lịch cron.
 

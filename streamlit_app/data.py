@@ -1,5 +1,4 @@
 """Gold-only data access and UI-independent metric helpers."""
-from datetime import date, timedelta
 import os
 import re
 

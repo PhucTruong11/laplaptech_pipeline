@@ -67,27 +67,27 @@ Mỗi run ID phải khác nhau. Khi lịch được bật lại hoặc scheduler
 
 ## 4. Đọc DAG theo ý nghĩa vận hành
 
-Luồng dưới đây áp dụng khi manifest có `lap_layer_runs`. Nếu Graph hiển thị 36 hoặc 4 task, đối chiếu [mode và release](../plans/cosmos.md) trước khi chọn task để chạy lại.
+Luồng mặc định có 36 task. Nếu Graph hiển thị 8 hoặc 4 task, đối chiếu [mode và release](../plans/cosmos.md) trước khi chọn task để chạy lại.
 
 ```text
-ingest → freshness → transform_bronze → transform_silver → transform_gold → dbt_tests → collect_dbt_results → reconcile
+ingest → freshness → transform (31 task theo model) → dbt_tests → collect_dbt_results → reconcile
 ```
 
 | Task | Công việc | Timeout / retry |
 |---|---|---|
 | `ingest` | 5 snapshot riêng và một giao dịch COPY cho toàn bộ các block event | 45 phút, retry 1 lần sau 2 phút |
 | `freshness` | `dbt source freshness` | 5 phút; không retry; warn 24 giờ/error 48 giờ |
-| `transform_bronze`, `transform_silver`, `transform_gold` | Một lệnh dbt mỗi tầng, lần lượt 6/13/12 model | Mỗi tầng 30 phút, retry 1 lần sau 2 phút |
+| `transform.<model>_run` | Một lệnh dbt theo FQN cho mỗi model | Mỗi model 30 phút, retry 1 lần sau 2 phút |
 | `dbt_tests` và `collect_dbt_results` | Chạy 47 data test rồi kiểm artifact của từng model/test | Mỗi task 30 phút; không retry tự động |
 | `reconcile` | Kiểm ID, phiên, thời gian, pageview, tổng ngày rồi công bố 12 bảng trong một transaction | 10 phút; không retry |
 
 Lịch là **07:00 và 19:00**, timezone `Asia/Ho_Chi_Minh`, với hai cron `0 7 * * *` và `0 19 * * *`. `catchup=False` không tạo mọi lượt bị lỡ và không thay bounded backfill. Khi Docker tắt, scheduler dừng; GitHub CI không chạy ETL thay nó. Bật Docker không tự unpause DAG; lịch chỉ chạy khi DAG đã unpaused.
 
-`max_active_runs=1`, `max_active_tasks=1` giới hạn writer của DAG; pool RAM dùng chung `platform_memory=4` nhận task theo trọng số RAM; toàn run có timeout 2 giờ. Các cơ chế này không chặn người tự chạy CLI ngoài Airflow trên cùng warehouse.
+DAG giữ `max_active_runs=1`. Bản mặc định mới cho phép hai model độc lập chạy đồng thời. Manifest cũ giữ một task. Pool RAM dùng chung `platform_memory=4` nhận task theo trọng số RAM; toàn run có timeout 2 giờ. Các cơ chế này không chặn người tự chạy CLI ngoài Airflow trên cùng warehouse.
 
 Factory `pipeline_stage` dùng `BudgetDockerOperator`, image của release Cosmos, UID 10001. RAM/CPU/slot theo stage lấy từ policy dùng chung: ingest 2048 MiB/2 CPU/4 slot, freshness và reconcile 512 MiB/1 CPU/1 slot, build 1024 MiB/1 CPU/2 slot. Xem [quản lý tài nguyên](resources.md) để thêm project hoặc thay ngân sách. Config volume chỉ đọc; artifact volume cho phép ghi. `mount_tmp_dir=False` tránh cố mount đường dẫn tạm của scheduler vào sibling container. Dataset không truyền qua XCom.
 
-`full_refresh=true` truyền `--full-refresh` cho các tầng dbt. Silver incremental được dựng lại từ Raw hiện có. Ingestion vẫn dùng snapshot và lookback.
+`full_refresh=true` truyền `--full-refresh` cho các model dbt. Silver incremental được dựng lại từ Raw hiện có. Ingestion vẫn dùng snapshot và lookback.
 
 Nếu ingest hoặc freshness thất bại, các tầng transform không chạy. Lỗi build/test chặn công bố Gold. Với runtime mới, các bảng ứng viên nằm ở `public_candidate_<hash>` tới khi công bố thành công. Retry không đảo ngược dữ liệu Raw hay Silver đã commit. Xem [cách chọn phạm vi Clear và xử lý run bị thay thế](../plans/cosmos.md#2-đọc-graph-và-retry).
 
@@ -107,7 +107,7 @@ Mỗi run có thư mục `/artifacts/<sha256(run_id)[:20]>/` trên volume artifa
 | Task | Đường dẫn trong thư mục run |
 |---|---|
 | `ingest`, `freshness`, `reconcile` | `<stage>/attempt-<try>-<uuid>/report.json`. Freshness còn có `target/sources.json`. |
-| Tầng dbt | `cosmos/<layer>/attempt-<try>-<uuid>/report.json` cùng `target/run_results.json`. Với manifest cũ, `<layer>` được thay bằng ID model |
+| Model dbt | `cosmos/<model-id>/attempt-<try>-<uuid>/report.json` cùng `target/run_results.json`. Với bản 8 task, dùng tên tầng thay cho ID model |
 | `dbt_tests` | `cosmos/tests/attempt-<try>-<uuid>/report.json` và `target/run_results.json` trong attempt đó |
 | `collect_dbt_results` | `cosmos-summary.json` sau khi xác nhận model/test của đúng release và run |
 | `build` ở chế độ legacy | `build/attempt-<try>-<uuid>/report.json` cùng `target/manifest.json` và `target/run_results.json` |
@@ -121,7 +121,7 @@ docker compose --env-file .env -f compose.yaml -f compose.laplaptech.yaml logs -
 docker compose --env-file .env -f compose.yaml -f compose.laplaptech.yaml exec -T airflow-scheduler airflow pools list
 ```
 
-**Checkpoint:** 8 task thành công với manifest có `lap_layer_runs` hoặc 36 task với release cũ, artifact cùng run ghi đủ 31 model/47 data test và reconcile khớp. Xem [testing guide](testing.md) để nghiệm thu bằng verifier.
+**Checkpoint:** 36 task thành công với manifest mặc định hoặc 8 task với `lap_layer_runs: true`, artifact cùng run ghi đủ 31 model/47 data test và reconcile khớp. Xem [testing guide](testing.md) để nghiệm thu bằng verifier.
 
 ## 6. Sửa DAG hoặc runtime an toàn
 
@@ -168,7 +168,7 @@ Xem [sơ đồ DAG và hai Asset](../architecture/data_flow.md#14-dag-lịch-dep
 |---|---|---|
 | DAG ingestion riêng | Chưa cần; task ingest đã có trong pipeline | Nguồn có lịch/consumer độc lập và đã giải quyết writer coordination |
 | Thêm task build raw | Raw được Python nạp, không phải một tầng dbt cần build lại | Chỉ thêm khi có xử lý raw riêng với hợp đồng/kiểm chứng rõ |
-| Chia build Bronze/Silver/Gold | Đã gom theo tầng để giảm số lần khởi động | Chạy test nhiều tầng sau Gold, đối chiếu từng ID trong manifest |
+| Chia build Bronze/Silver/Gold | Mặc định theo model để quan sát và retry riêng | Chạy test nhiều tầng sau Gold, đối chiếu từng ID trong manifest |
 | Một task cho từng model | Chỉ với manifest cũ, [Cosmos](../plans/cosmos.md) đọc graph từ manifest | Giữ tests đa cha ở cuối graph, resource pool và artifact theo lần thử |
 | DAG backfill/recovery manual | Hướng nâng cấp hữu ích sau fixture của [roadmap](../plans/roadmap.md) | Validate start/end và dùng chung writer lock với DAG thường/CLI; max_active_runs của hai DAG riêng không tự chặn nhau |
 | Thêm Assets | Giữ hai Assets hiện có | Thêm khi có consumer độc lập cần biết dataset nào đã sẵn sàng; không tạo Asset cho mọi bảng chỉ để tăng số lượng |

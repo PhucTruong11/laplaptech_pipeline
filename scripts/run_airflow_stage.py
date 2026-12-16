@@ -247,6 +247,12 @@ def publish_gold(connection, run_id: str) -> dict:
     return result
 
 
+def prepare_transform_schemas(connection, run_id: str) -> None:
+    # Concurrent CREATE SCHEMA IF NOT EXISTS can still race on pg_namespace.
+    for schema in ('public_bronze', 'public_silver', 'public_' + candidate_schema(run_id)):
+        connection.execute(text(f'CREATE SCHEMA IF NOT EXISTS {schema}'))
+
+
 def publication_stage(env: dict, run_id: str, *, publish: bool) -> dict:
     engine = create_engine(warehouse_url(env), isolation_level='REPEATABLE READ')
     try:
@@ -264,6 +270,7 @@ def publication_stage(env: dict, run_id: str, *, publish: bool) -> dict:
                 INSERT INTO lap_control.publication VALUES (true, :active, false)
                 ON CONFLICT (singleton) DO UPDATE SET active = excluded.active, published = false
             """), {'active': candidate_schema(run_id)})
+            prepare_transform_schemas(connection, run_id)
             return {}
     finally:
         engine.dispose()
@@ -312,12 +319,20 @@ def run_stage(stage: str, *, full_refresh: bool = False, backfill: tuple[str, st
             # Manual dbt-only runs build from existing Raw after writers are drained.
             if stage == 'ingest' or (stage == 'build' and not (output.parent.parent / 'ingest').exists()):
                 publication_stage(env, run_id, publish=False)
-            if stage == 'build':
+            if stage in ('build', 'freshness'):
+                # Parse with the same candidate schema as every model in this run.
                 env = {**env, 'LAP_GOLD_SCHEMA': candidate_schema(run_id)}
             code = subprocess.run(
                 stage_command(stage, output, full_refresh=full_refresh, backfill=backfill),
                 cwd='/app', env=env, check=False,
             ).returncode
+            if stage == 'freshness' and code == 0 and env.get('LAPLAPTECH_MANIFEST_SHA256'):
+                cache = output / 'target/partial_parse.msgpack'
+                try:
+                    report.update(release=env['LAPLAPTECH_MANIFEST_SHA256'],
+                                  parse_sha256=hashlib.sha256(cache.read_bytes()).hexdigest())
+                except OSError:
+                    pass  # Partial parsing is optional.
         if backfill is not None and code == 0:
             report['backfill'] = json.loads((output / 'backfill.json').read_text(encoding='utf-8'))
         report.update(status='success' if code == 0 else 'failed', exit_code=code)

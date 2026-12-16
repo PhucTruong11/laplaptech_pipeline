@@ -12,7 +12,7 @@
 | [`airflow-platform/Initialize-LocalEnv.ps1`](airflow-platform/Initialize-LocalEnv.ps1) | Sinh `.env` Airflow một lần; từ chối ghi đè keys hiện có |
 | [`laplaptech/runtime.Dockerfile`](laplaptech/runtime.Dockerfile) | Runtime Python 3.13/UID 10001 với ingestion, dbt, entrypoints và manifest tạo bởi `dbt parse` |
 | [`laplaptech/dashboard.Dockerfile`](laplaptech/dashboard.Dockerfile) | Mở rộng runtime với Streamlit app và HTTP server port 8501 |
-| [`laplaptech/dags/laplaptech_pipeline.py`](laplaptech/dags/laplaptech_pipeline.py) | Manifest mới chạy 8 task theo tầng. Xem [mode và manifest](../docs/plans/cosmos.md) để phân biệt release 36 task và luồng legacy 4 task |
+| [`laplaptech/dags/laplaptech_pipeline.py`](laplaptech/dags/laplaptech_pipeline.py) | Manifest mặc định chạy 36 task theo model. Xem [mode và manifest](../docs/plans/cosmos.md) để phân biệt với bản gom tầng 8 task và luồng legacy 4 task |
 | [`airflow-platform/diagnostics/platform_smoke_test.py`](airflow-platform/diagnostics/platform_smoke_test.py) | Diagnostic tùy chọn khi nâng cấp Airflow; không deploy trong thư mục DAG mặc định |
 | [`../scripts/Start-LocalStack.ps1`](../scripts/Start-LocalStack.ps1) | Build/config/bootstrap, tạo volumes/pool và bảo vệ lịch trong lúc cập nhật |
 | [`../scripts/verify_local_stack.py`](../scripts/verify_local_stack.py) | Kiểm tra services, DAG/data/artifacts, dependency lock và dashboard |

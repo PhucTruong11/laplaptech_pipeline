@@ -1,6 +1,6 @@
 """Small deterministic source contract with midnight, duplicate and fanout cases."""
 from contextlib import contextmanager
-from datetime import datetime, time, timedelta
+from datetime import datetime, time
 import json
 import re
 from types import SimpleNamespace

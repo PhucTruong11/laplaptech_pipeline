@@ -44,7 +44,7 @@ def pipeline_stage(stage: str, minutes: int, *, retries: int = 1, task_id=None,
     )
 
 
-def cosmos_build(freshness, reconcile, image: str, manifest: Path, release: str) -> None:
+def cosmos_build(freshness, reconcile, image: str, manifest: Path, release: str, *, grouped: bool) -> None:
     from cosmos import DbtTaskGroup, ExecutionConfig, ProjectConfig, RenderConfig
     from cosmos.constants import DbtResourceType, ExecutionMode, LoadMode, TestBehavior
 
@@ -56,9 +56,7 @@ def cosmos_build(freshness, reconcile, image: str, manifest: Path, release: str)
             **kwargs,
         )
 
-    # Old immutable releases still expect one container per model.
-    nodes = json.loads(manifest.read_bytes())['nodes'].values()
-    if any(node.get('meta', {}).get('lap_layer_runs') for node in nodes):
+    if grouped:
         previous = freshness
         for layer in ('bronze', 'silver', 'gold'):
             command = ("{{ ['layer', '--layer', " + repr(layer) +
@@ -97,16 +95,26 @@ def make_dag(dag_id: str, *, use_cosmos: bool, trial: bool = False):
         '0 7 * * *', '0 19 * * *', timezone='Asia/Ho_Chi_Minh', run_immediately=False,
     )
     image = 'laplaptech-runtime:local-v1'
+    concurrency = 1
     if use_cosmos:
         manifest = RELEASE_DIR / 'manifest.json'
-        release = sha256(manifest.read_bytes()).hexdigest()
+        contents = manifest.read_bytes()
+        release = sha256(contents).hexdigest()
+        nodes = json.loads(contents)['nodes'].values()
+        metadata = [n['meta'] for n in nodes if n['resource_type'] == 'model']
+        grouped = any(m.get('lap_layer_runs') for m in metadata)
+        if grouped and not all(m.get('lap_layer_runs') for m in metadata):
+            raise ValueError('Mixed Cosmos task layouts in release')
+        # Old images and grouped releases keep their original serial scheduling.
+        if not grouped and metadata and all(m.get('lap_model_concurrency') == 2 for m in metadata):
+            concurrency = 2
         image = f'laplaptech-runtime:cosmos-{release[:32]}'
     with DAG(
         dag_id=dag_id,
         description='Public ClickHouse -> local PostgreSQL -> tested and reconciled Gold',
         start_date=pendulum.datetime(2026, 1, 1, tz='Asia/Ho_Chi_Minh'),
         schedule=schedule, catchup=False, is_paused_upon_creation=True,
-        max_active_runs=1, max_active_tasks=1,
+        max_active_runs=1, max_active_tasks=concurrency,
         dagrun_timeout=timedelta(hours=2), render_template_as_native_obj=True,
         params={'full_refresh': Param(False, type='boolean', description='Rebuild incremental dbt models')},
         tags=['laplaptech', 'local'] + (['cosmos'] if use_cosmos else []),
@@ -114,11 +122,14 @@ def make_dag(dag_id: str, *, use_cosmos: bool, trial: bool = False):
     ) as pipeline:
         # The manual trial must not announce that production assets were published.
         ingest = pipeline_stage('ingest', 45, image=image, outlets=[] if trial else [RAW])
-        freshness = pipeline_stage('freshness', 5, image=image, retries=0, inlets=[] if trial else [RAW])
+        freshness = pipeline_stage(
+            'freshness', 5, image=image, retries=0, inlets=[] if trial else [RAW],
+            environment={'LAPLAPTECH_MANIFEST_SHA256': release} if use_cosmos else {},
+        )
         reconcile = pipeline_stage('reconcile', 10, image=image, retries=0, outlets=[] if trial else [GOLD])
         ingest >> freshness
         if use_cosmos:
-            cosmos_build(freshness, reconcile, image, manifest, release)
+            cosmos_build(freshness, reconcile, image, manifest, release, grouped=grouped)
         else:
             freshness >> pipeline_stage('build', 30, inlets=[RAW]) >> reconcile
     return pipeline

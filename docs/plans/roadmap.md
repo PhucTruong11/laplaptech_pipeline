@@ -1,6 +1,6 @@
 # Roadmap cải tiến LapLapTech
 
-[Luồng hiện tại](../architecture/data_flow.md) đã có lookback chung, CLI recovery, streaming event, kiểm tra trước khi công bố 12 bảng Gold và DAG theo tầng. Các mục dưới đây phân biệt phần đã kiểm chứng trên môi trường thử với phần cần triển khai hoặc đo thêm.
+[Luồng hiện tại](../architecture/data_flow.md) đã có lookback chung, CLI recovery, streaming event, kiểm tra trước khi công bố 12 bảng Gold và DAG theo model. Các mục dưới đây phân biệt phần đã kiểm chứng trên môi trường thử với phần cần triển khai hoặc đo thêm.
 
 Ưu tiên khả năng phục hồi và độ đúng dữ liệu. Các đường dẫn ghi **dự kiến tạo** mô tả đề xuất. Dùng [hướng dẫn Cosmos](cosmos.md) để nhận diện release thực tế.
 
@@ -14,7 +14,7 @@
 | 4 | [Data contracts và quarantine](#4-data-contracts-và-quarantine-có-lý-do) | Biết dữ liệu nào bị từ chối và vì sao | Schema evolution, validation, audit | Sau khi recovery ổn định |
 | 5 | [Đo và tối ưu extraction/query](#5-đo-và-tối-ưu-extraction-cùng-truy-vấn) | Giảm RAM và khối lượng quét khi replay | Streaming, index, kế hoạch truy vấn | Đã stream event, còn quét lịch sử |
 | 6 | [Lịch sử catalog/SCD Type 2](#6-lịch-sử-catalog-và-scd-type-2) | Phân tích theo catalog tại thời điểm phù hợp | Temporal modeling, surrogate keys, as-of joins | Khi có nhu cầu lịch sử |
-| 7 | [Cosmos và consumer theo Asset](#7-cosmos-và-consumer-theo-asset) | Gom model theo tầng và quản lý retry | dbt graph, Airflow Assets | Đã có 8 task, consumer tùy nhu cầu |
+| 7 | [Cosmos và consumer theo Asset](#7-cosmos-và-consumer-theo-asset) | Quản lý retry từng model | dbt graph, Airflow Assets | Mặc định 36 task, consumer tùy nhu cầu |
 
 Trước khi thay đổi hạ tầng dùng chung, đọc hợp đồng platform hiện hành, đợi các writer liên quan kết thúc và giữ nguyên cấu hình cùng trạng thái lịch của các dự án khác. Chỉ thử lỗi trên PostgreSQL test hoặc môi trường cô lập.
 
@@ -260,7 +260,7 @@ flowchart TB
 
 ## 7. Cosmos và consumer theo Asset
 
-[Manifest mới](cosmos.md) chạy 3 tầng, test toàn graph và kiểm kết quả trước reconcile. Manifest cũ giữ task riêng cho từng model. Producer chính theo cron và chỉ phát validated Gold Asset khi reconcile thành công. Việc thêm consumer theo Asset vẫn là đề xuất.
+[Manifest mặc định](cosmos.md) giữ 31 task model, kiểm các dependency và test toàn graph trước reconcile. Producer chính theo cron và chỉ phát validated Gold Asset khi reconcile thành công. Việc thêm consumer theo Asset vẫn là đề xuất.
 
 Khi có report/export thực sự cần chạy theo dữ liệu mới, thêm consumer thủ công trên DB test trước. Sau đó nối consumer với Gold Asset, đặt ID riêng, thử tình huống producer lỗi hoặc retry và kiểm tra quyền đọc của consumer. Chỉ chuyển sang lịch theo Asset sau khi xác nhận consumer không chạy trùng hoặc đọc nhầm phiên bản.
 

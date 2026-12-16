@@ -106,7 +106,7 @@ Runtime đọc config từ một volume và ghi artifacts vào volume riêng. St
 
 ### 1.4. DAG: lịch, dependency, retry và Assets
 
-Sơ đồ dưới đây dùng manifest có `lap_layer_runs`. Với manifest cũ hoặc chế độ `legacy`, tra [bảng nhận diện release](../plans/cosmos.md) trước khi retry.
+Sơ đồ dưới đây dùng manifest mặc định 36 task. Với bản gom tầng hoặc chế độ `legacy`, tra [bảng nhận diện release](../plans/cosmos.md) trước khi retry.
 
 ```mermaid
 ---
@@ -115,8 +115,7 @@ config:
 ---
 flowchart TB
     S["07:00 / 19:00 giờ Việt Nam<br/>hoặc Trigger thủ công"] --> I["ingest"]
-    I --> F["freshness"] --> B["transform_bronze"]
-    B --> S1["transform_silver"] --> G1["transform_gold<br/>12 bảng ứng viên"]
+    I --> F["freshness"] --> G1["transform · 31 task theo dependency<br/>6 Bronze, 13 Silver, 12 Gold ứng viên"]
     G1 --> T["dbt_tests"] --> C["collect_dbt_results"] --> R["reconcile<br/>đối soát và công bố"]
     I -. "thành công" .-> RAW["Asset: LaplapTech raw"]
     R -. "thành công" .-> GOLD["Asset: validated Gold"]
@@ -126,11 +125,11 @@ flowchart TB
 |---|---|---|---|---|
 | `ingest` | Python: 5 snapshot + event incremental | 45 phút | 1 lần, cách 2 phút | 2048 MiB / 2 CPU |
 | `freshness` | `dbt source freshness` | 5 phút | 0 | 512 MiB / 1 CPU |
-| `transform_bronze`, `transform_silver`, `transform_gold` | Một `dbt run` mỗi tầng, lần lượt 6, 13 và 12 model | 30 phút/tầng | 1 lần, cách 2 phút | 1024 MiB / 1 CPU |
+| `transform.<model>_run` | Một `dbt run` cho mỗi model | 30 phút/model | 1 lần, cách 2 phút | 1024 MiB / 1 CPU |
 | `dbt_tests`, `collect_dbt_results` | Chạy 47 test rồi xác nhận kết quả của release | 30 phút/task | 0 | 1024 MiB / 1 CPU |
 | `reconcile` | Kiểm dữ liệu và công bố 12 bảng Gold | 10 phút | 0 | 512 MiB / 1 CPU |
 
-Giá trị trên là snapshot cấu hình ngày đối chiếu; `resources.json` của platform mới quyết định limits thực tế. DAG dùng `Asia/Ho_Chi_Minh`, `catchup=False`, tối đa một active run và một active task; timeout cả run là hai giờ. Laptop nghỉ không làm scheduler tự tạo đầy đủ mọi lượt đã bỏ qua. DAG mới tạo ở trạng thái paused.
+Giá trị trên là snapshot cấu hình ngày đối chiếu; `resources.json` của platform mới quyết định limits thực tế. DAG dùng `Asia/Ho_Chi_Minh`, `catchup=False`, tối đa một active run và hai task độc lập; timeout cả run là hai giờ. Laptop nghỉ không làm scheduler tự tạo đầy đủ mọi lượt đã bỏ qua. DAG mới tạo ở trạng thái paused.
 
 `full_refresh=true` truyền `--full-refresh` tới các tầng dbt. Ingestion vẫn dùng lookback. DAG chưa nhận `start/end` cho backfill lịch sử. Retry một tầng không hoàn tác các model đã commit trước đó.
 
@@ -413,7 +412,7 @@ Grain cần được giữ khi join/tổng hợp. Cùng một session qua nửa 
 
 `dbt source freshness` kiểm **raw đã nạp**, không query trực tiếp ClickHouse: MAX timestamp event quá 24 giờ thì warn, quá 48 giờ thì error và chặn build. Hiện chỉ source event có cấu hình freshness này; nó không đo đầy đủ năm snapshot hay độ trễ từng event.
 
-Với manifest mới, mỗi tầng chạy một lệnh `dbt run`, giữ dependency trong tầng. Manifest cũ dùng Cosmos theo từng model. Một task `dbt test` chạy sau toàn graph để kiểm các test nhiều đầu vào. Nếu test lỗi, collector và reconcile bị chặn; những bảng đã commit vẫn có thể tồn tại. Recovery và fixture dùng `dbt build` toàn graph.
+Cosmos tạo một task cho từng model. Khi chủ động bật `lap_layer_runs`, mỗi tầng chạy một lệnh `dbt run`. Một task `dbt test` chạy sau toàn graph để kiểm các test nhiều đầu vào. Nếu test lỗi, collector và reconcile bị chặn; những bảng đã commit vẫn có thể tồn tại. Recovery và fixture dùng `dbt build` toàn graph.
 
 | Lớp kiểm tra | Bằng chứng/điều kiện hiện tại | Không tự chứng minh |
 |---|---|---|

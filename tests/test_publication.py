@@ -7,7 +7,8 @@ from unittest.mock import patch
 
 from sqlalchemy import create_engine, text
 
-from scripts.run_airflow_stage import candidate_schema, publish_gold, reconcile_snapshot, require_build
+from scripts.run_airflow_stage import (candidate_schema, prepare_transform_schemas, publish_gold,
+                                       reconcile_snapshot, require_build)
 from scripts.run_cosmos import collect, model_groups
 from scripts.run_dev_pipeline import validated_dev_url
 from streamlit_app.constants import GOLD_NAMES
@@ -25,13 +26,14 @@ class ReleaseTests(unittest.TestCase):
     def test_collector_requires_fresh_downstream_and_complete_layers(self):
         keys = ('bronze', 'silver', 'gold', 'tests')
         models = {k: {'fqn': ['project', k, k], 'meta': {'lap_layer_runs': True}} for k in keys[:3]}
-        reports = {k: {'task_id': k, 'started_at': str(index), 'full_refresh': False,
+        reports = {k: {'task_id': k, 'started_at': f'2026-12-16T00:00:0{index}+00:00',
+                         'finished_at': f'2026-12-16T00:00:0{index}.500+00:00', 'full_refresh': False,
                        'results': {k: 'pass' if k == 'tests' else 'success'}}
                    for index, k in enumerate(keys)}
         with patch('scripts.run_cosmos.latest_attempt', side_effect=lambda _, k, *args: reports[k]):
             args = (Path('.'), 'release', 'run', models, {'tests'}, 'collector')
             self.assertEqual(collect(*args)['model_count'], 3)
-            reports['silver']['started_at'] = '9'
+            reports['silver']['finished_at'] = '2026-12-16T00:00:09+00:00'
             with self.assertRaisesRegex(ValueError, 'Stale'):
                 collect(*args)
             reports['silver']['results'] = {}
@@ -63,6 +65,19 @@ class PublicationTests(unittest.TestCase):
         self.sql(f'CREATE SCHEMA {self.schema}')
         for table in GOLD_NAMES:
             self.sql(f'CREATE TABLE {self.schema}.{table} AS TABLE public_gold.{table}')
+
+    def test_schema_preparation_is_idempotent_before_fanout(self):
+        run_id = 'clean_install'
+        candidate = 'public_' + candidate_schema(run_id)
+        # Rename inside this test transaction. Teardown rolls back all DDL.
+        self.sql('ALTER SCHEMA public_bronze RENAME TO fixture_bronze')
+        self.sql('ALTER SCHEMA public_silver RENAME TO fixture_silver')
+        for _ in range(2):
+            prepare_transform_schemas(self.conn, run_id)
+            for schema in ('public_bronze', 'public_silver', candidate):
+                self.assertEqual(self.sql(f"SELECT to_regnamespace('{schema}')::text").scalar(), schema)
+        self.assertEqual(self.sql("SELECT count(*) FROM information_schema.tables "
+                                  "WHERE table_schema='public_gold'").scalar_one(), len(GOLD_NAMES))
 
     def test_combined_counts_match_independent_queries(self):
         report = reconcile_snapshot(self.conn, self.schema)
