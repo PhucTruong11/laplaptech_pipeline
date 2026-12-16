@@ -122,13 +122,21 @@ def reconcile_snapshot(connection, gold: str) -> dict:
     if schema_counts != expected:
         raise RuntimeError(f'Unexpected model inventory: {schema_counts}')
     quote = connection.dialect.identifier_preparer.quote_identifier
+    # Các view có thể mở rộng JSON và GROUP BY. Chỉ điều chỉnh transaction này.
+    connection.execute(text("SET LOCAL jit = off"))
+    connection.execute(text("SET LOCAL max_parallel_workers_per_gather = 0"))
+    connection.execute(text("SET LOCAL work_mem = '32MB'"))
+    counted_below = {('raw', 'user_event_tracking'), ('public_silver', 'silver_user_event_tracking'),
+                     (gold, 'gold_daily_site_kpis')}
     row_counts = {
         f'{"public_gold" if schema == gold else schema}.{name}': connection.execute(text(
             f'SELECT COUNT(*) FROM {quote(schema)}.{quote(name)}'
-        )).scalar_one() for schema, name in relations
+        )).scalar_one() for schema, name in relations if (schema, name) not in counted_below
     }
-    duplicates, expected_silver = connection.execute(text("""
-        SELECT count(*) - count(DISTINCT id),
+    # Giới hạn riêng cho ba truy vấn tuần tự, không thay cấu hình server.
+    connection.execute(text("SET LOCAL work_mem = '64MB'"))
+    raw_events, duplicates, expected_silver = connection.execute(text("""
+        SELECT count(*), count(*) - count(DISTINCT id),
                count(*) FILTER (WHERE event_name IS NOT NULL AND session_id IS NOT NULL)
         FROM raw.user_event_tracking
     """)).one()
@@ -146,23 +154,29 @@ def reconcile_snapshot(connection, gold: str) -> dict:
            OR (r.session_id, r.event_name, r.server_timestamp)
               IS DISTINCT FROM (s.session_id, s.event_name, s.server_timestamp)
     """)).scalar_one()
-    daily = connection.execute(text(f"""
-        SELECT count(*) FROM (
+    daily, silver_events, gold_events, gold_days = connection.execute(text(f"""
+        WITH per_day AS (
             SELECT (server_timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS day,
                    count(*) AS events, count(DISTINCT session_id) AS sessions,
                    count(*) FILTER (WHERE event_name = 'pageview') AS pageviews
             FROM public_silver.silver_user_event_tracking GROUP BY 1
-        ) s FULL JOIN {quote(gold)}.gold_daily_site_kpis g ON g.event_date=s.day
-        WHERE s.day IS NULL OR g.event_date IS NULL
-           OR s.events IS DISTINCT FROM g.total_events
-           OR s.sessions IS DISTINCT FROM g.total_sessions
-           OR s.pageviews IS DISTINCT FROM g.total_pageviews
-    """)).scalar_one()
-    gold_events = connection.execute(text(f"""
-        SELECT COALESCE(sum(total_events),0) FROM {quote(gold)}.gold_daily_site_kpis
-    """)).scalar_one()
-    raw_events = row_counts['raw.user_event_tracking']
-    silver_events = row_counts['public_silver.silver_user_event_tracking']
+        ), kpi AS (
+            SELECT event_date, total_events, total_sessions, total_pageviews
+            FROM {quote(gold)}.gold_daily_site_kpis
+        )
+        SELECT count(*) FILTER (
+                   WHERE s.day IS NULL OR g.event_date IS NULL
+                      OR s.events IS DISTINCT FROM g.total_events
+                      OR s.sessions IS DISTINCT FROM g.total_sessions
+                      OR s.pageviews IS DISTINCT FROM g.total_pageviews),
+               (SELECT coalesce(sum(events), 0)::bigint FROM per_day),
+               (SELECT coalesce(sum(total_events), 0)::bigint FROM kpi),
+               (SELECT count(*) FROM kpi)
+        FROM per_day s FULL JOIN kpi g ON g.event_date = s.day
+    """)).one()
+    row_counts['raw.user_event_tracking'] = raw_events
+    row_counts['public_silver.silver_user_event_tracking'] = silver_events
+    row_counts['public_gold.gold_daily_site_kpis'] = gold_days
     if duplicates or expected_silver != silver_events or mismatched_events or daily:
         raise RuntimeError('Raw/Silver event identity or Gold daily events, sessions, pageviews do not reconcile')
     if raw_events != row_counts['public_bronze.bronze_user_event_tracking'] or gold_events != silver_events:

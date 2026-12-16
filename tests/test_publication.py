@@ -64,6 +64,26 @@ class PublicationTests(unittest.TestCase):
         for table in GOLD_NAMES:
             self.sql(f'CREATE TABLE {self.schema}.{table} AS TABLE public_gold.{table}')
 
+    def test_combined_counts_match_independent_queries(self):
+        report = reconcile_snapshot(self.conn, self.schema)
+        self.assertEqual(len(report['row_counts']), 37)
+        for key, count in report['row_counts'].items():
+            schema, table = key.split('.')
+            if schema == 'public_gold':
+                schema = self.schema
+            self.assertEqual(count, self.sql(f'SELECT count(*) FROM "{schema}"."{table}"').scalar_one(), key)
+        kpi = f'{self.schema}.gold_daily_site_kpis'
+        for mutation in (f'DELETE FROM {kpi}',
+                         f'INSERT INTO {kpi} SELECT * FROM {kpi} LIMIT 1',
+                         'DELETE FROM public_silver.silver_user_event_tracking WHERE id=1',
+                         'INSERT INTO raw.user_event_tracking SELECT * FROM raw.user_event_tracking LIMIT 1'):
+            with self.subTest(mutation=mutation):
+                savepoint = self.conn.begin_nested()
+                self.sql(mutation)
+                with self.assertRaisesRegex(RuntimeError, 'do not reconcile'):
+                    reconcile_snapshot(self.conn, self.schema)
+                savepoint.rollback()
+
     def test_same_counts_wrong_events_and_pageviews(self):
         reconcile_snapshot(self.conn, self.schema)
         for change in ('id=999999', "event_name='bad'", "session_id='bad'",
