@@ -104,13 +104,15 @@ def main():
         target.mkdir(parents=True,exist_ok=True)
         (target/'console.log').write_text(safe_log,encoding='utf-8')
         counts=Counter(); failures=[]
-        if result.result is not None and not freshness:
+        if getattr(result.result, 'results', None) is not None and not freshness:
             for item in result.result.results:
                 status=getattr(item.status,'value',str(item.status)); counts[status]+=1
                 if status in ('fail','error','runtime error'): failures.append(item.node.name)
         report['builds'].append({'name':name,'seconds':round(perf_counter()-start,4),'success':result.success,
             'statuses':dict(counts),'failures':failures,'exception_type':type(result.exception).__name__ if result.exception else None})
-        if expect_failure:
+        if name == 'schema_drift':
+            assert not result.success and 'Silver column drift' in safe_log, 'Expected drift guard'
+        elif expect_failure:
             assert not result.success and 'assert_raw_to_silver' in failures, f'{name}: expected cross-layer test failure'
         else:
             assert result.success, f'{name}: unexpected dbt failure; inspect sanitized logs'
@@ -223,6 +225,21 @@ def main():
             assert has('raw',14) and has('public_silver',14)
             assert scalar('SELECT extract(epoch FROM event_timestamp) FROM public_silver.silver_user_event_tracking WHERE id=14')==anchor-86400
             case('client_time_1_day_old_server_time_new','supported',**reconciled())
+            silver = 'public_silver.silver_user_event_tracking'
+            version = scalar(f'SELECT xmin::text FROM {silver} WHERE id=14')
+            dbt('unchanged_version')
+            assert scalar(f'SELECT xmin::text FROM {silver} WHERE id=14') == version
+            case('unchanged_replay_no_physical_update', 'supported')
+            with engine.begin() as conn:
+                conn.execute(text(f'INSERT INTO {silver} SELECT * FROM {silver} WHERE id=14'))
+            dbt('repair_duplicate')
+            assert scalar(f'SELECT count(*) FROM {silver} WHERE id=14') == 1
+            case('duplicate_in_window_repaired', 'supported')
+            with engine.begin() as conn:
+                conn.execute(text(f'ALTER TABLE {silver} ADD COLUMN obsolete text'))
+            dbt('schema_drift', expect_failure=True)
+            dbt('schema_recovery', full=True)
+            case('schema_drift_requires_full_refresh', 'supported', **reconciled())
             report['final_counts']=reconciled()
             report['status']='completed_with_known_limitations'
     except Exception as exc:
