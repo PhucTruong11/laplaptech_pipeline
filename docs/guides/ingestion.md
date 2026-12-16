@@ -14,7 +14,6 @@ Chạy từ **root repo** trong PowerShell, với Docker stack đã hoạt độ
 
 ```powershell
 $python = '.\.venv\Scripts\python.exe'
-$dbt = '.\.venv\Scripts\dbt.exe'
 & $python -m ingestion.clickhouse_to_postgres --help
 ```
 
@@ -46,7 +45,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Ingestion failed; inspect the first error befo
 - Event chọn timestamp lớn nhất theo ID; version cũ không thay version mới. Cùng ID/timestamp mới nhất nhưng payload khác sẽ fail để điều tra nguồn.
 - Staging UUID và advisory lock bảo vệ writer tuân theo cùng quy tắc. Pool Airflow không chặn CLI thủ công ngoài DAG.
 
-Sau ingestion, dùng [dbt guide](dbt.md) để chạy freshness/build và đối soát trước khi unpause DAG.
+Sau ingestion thủ công, dùng [các stage Docker cùng run ID](dbt.md#3-chạy-từng-stage-bằng-docker) để kiểm freshness, dựng ứng viên từ Raw và đối soát trước khi bật lại lịch. Chỉ chạy dbt trực tiếp trên DB fixture.
 
 ## 4. Backfill event theo khoảng thời gian
 
@@ -63,7 +62,7 @@ Sau ingestion, dùng [dbt guide](dbt.md) để chạy freshness/build và đối
 4. Đọc `recovery.json` và report từng stage tại đường dẫn `/artifacts/...` in ra, trong volume `laplaptech-lab-artifacts`. So sánh counts/watermark trước–sau, kết quả dbt test và đối soát Gold. Sau dedup, kiểm tra `source_ids = older_ids_skipped + unchanged_ids_skipped + written_ids`. `written_ids` gồm ID mới, phiên bản mới hơn và ID cần sửa trùng. Nếu replay toàn bộ ID khớp duy nhất thì số này bằng 0. Kiểm tra ID/version cần khôi phục nếu nguồn còn có dữ liệu, rồi kiểm dashboard đọc Gold.
 5. Sau khi đã kiểm chứng, chạy `docker start airflow-platform-airflow-scheduler-1` và khôi phục đúng trạng thái pause trước đó. Nếu lỗi, đọc report của stage đầu tiên thất bại và giữ LapLapTech paused trong lúc xử lý. Có thể chạy lại cùng khoảng sau khi sửa lỗi.
 
-Recovery có khóa phiên để chặn hai lượt recovery đồng thời. Giữ cửa sổ bảo trì cho cả các writer CLI khác. Mỗi stage/model vẫn có transaction riêng, nên lỗi giữa chừng có thể để lại một phần dữ liệu đã commit. Freshness vẫn chạy theo quy tắc hiện có; nếu nguồn/Raw đã quá cũ, lệnh dừng trước build và giữ report ingest.
+Khóa phiên chặn hai lượt recovery đồng thời. Vẫn cần ngăn các writer CLI khác trong cửa sổ bảo trì. Nếu freshness lỗi, runtime dừng trước build và giữ report ingest. Raw và Silver đã commit có thể khác Gold đang phục vụ. Với runtime mới, chỉ khi đối soát và công bố thành công thì cả 12 bảng Gold mới chuyển cùng lúc.
 
 ## 5. Kiểm thử và xử lý lỗi
 

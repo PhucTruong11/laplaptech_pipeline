@@ -12,7 +12,7 @@
 | [`airflow-platform/Initialize-LocalEnv.ps1`](airflow-platform/Initialize-LocalEnv.ps1) | Sinh `.env` Airflow một lần; từ chối ghi đè keys hiện có |
 | [`laplaptech/runtime.Dockerfile`](laplaptech/runtime.Dockerfile) | Runtime Python 3.13/UID 10001 với ingestion, dbt, entrypoints và manifest tạo bởi `dbt parse` |
 | [`laplaptech/dashboard.Dockerfile`](laplaptech/dashboard.Dockerfile) | Mở rộng runtime với Streamlit app và HTTP server port 8501 |
-| [`laplaptech/dags/laplaptech_pipeline.py`](laplaptech/dags/laplaptech_pipeline.py) | Ingest → freshness → 3 tầng dbt (31 model) → tests → collector → reconcile và publish |
+| [`laplaptech/dags/laplaptech_pipeline.py`](laplaptech/dags/laplaptech_pipeline.py) | Manifest mới chạy 8 task theo tầng. Xem [mode và manifest](../docs/plans/cosmos.md) để phân biệt release 36 task và luồng legacy 4 task |
 | [`airflow-platform/diagnostics/platform_smoke_test.py`](airflow-platform/diagnostics/platform_smoke_test.py) | Diagnostic tùy chọn khi nâng cấp Airflow; không deploy trong thư mục DAG mặc định |
 | [`../scripts/Start-LocalStack.ps1`](../scripts/Start-LocalStack.ps1) | Build/config/bootstrap, tạo volumes/pool và bảo vệ lịch trong lúc cập nhật |
 | [`../scripts/verify_local_stack.py`](../scripts/verify_local_stack.py) | Kiểm tra services, DAG/data/artifacts, dependency lock và dashboard |
@@ -25,7 +25,7 @@ Cả hai Compose file phải được dùng cùng nhau. Base riêng không chứ
 |---|---|
 | `airflow-platform:3.3.2-docker4.6.1-py3.13-cosmos1.15.1` | API, scheduler, DAG processor và init dùng chung image có Cosmos |
 | `laplaptech-runtime:local-v1` / `laplaptech-runtime:cosmos-<SHA>` | Image runtime local và tag của release Cosmos. Scheduler dùng tag release để tạo task container. |
-| `laplaptech-dashboard:local-v1` | Dashboard bật khi cần qua Compose profile, đọc đủ 12 Gold relations |
+| `laplaptech-dashboard:local-v1` | Bật qua Compose profile. Đọc 12 bảng Gold trong một snapshot, giới hạn danh sách tìm kiếm ở 25 từ khóa |
 | `postgres:16` / `metadata` | Database `airflow_meta` giữ state/config Airflow |
 | `postgres:16` / `warehouse-laplaptech` | Database `laplaptech_pipeline_dev` giữ raw/Bronze/Silver/Gold |
 

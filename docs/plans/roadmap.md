@@ -1,8 +1,8 @@
 # Roadmap cải tiến LapLapTech
 
-**Trạng thái:** mục 2 đã có lookback dùng chung và recovery CLI; mục 7 đã có graph Cosmos chạy theo model. Correction trong lượt incremental, consumer theo Asset và các mục còn lại ở trạng thái kế hoạch. [Data flow](../architecture/data_flow.md) mô tả kiến trúc đang dùng.
+[Luồng hiện tại](../architecture/data_flow.md) đã có lookback chung, CLI recovery, streaming event, kiểm tra trước khi công bố 12 bảng Gold và DAG theo tầng. Các mục dưới đây phân biệt phần đã kiểm chứng trên môi trường thử với phần cần triển khai hoặc đo thêm.
 
-Mục tiêu học tập là làm hệ thống đúng, khôi phục được và dễ vận hành. Không cần hoàn thành cả bảy mục trong một tuần. Các đường dẫn ghi **dự kiến tạo** là thiết kế, không phải file/chức năng đã tồn tại. Giữ một roadmap này và [Cosmos plan](cosmos.md), không tạo thêm nhiều bản plan trùng nội dung.
+Ưu tiên khả năng phục hồi và độ đúng dữ liệu. Các đường dẫn ghi **dự kiến tạo** mô tả đề xuất. Dùng [hướng dẫn Cosmos](cosmos.md) để nhận diện release thực tế.
 
 ## Chọn thứ tự và phạm vi
 
@@ -10,28 +10,13 @@ Mục tiêu học tập là làm hệ thống đúng, khôi phục được và 
 |---|---|---|---|---|
 | 1 | [Backup/restore có kiểm chứng](#1-backup-và-restore-có-kiểm-chứng) | Có thể phục hồi data, quyền và điều phối khi sự cố | RPO/RTO, logical backup, restore drill | Làm trước |
 | 2 | [Lookback thống nhất và recovery backfill](#2-lookback-thống-nhất-và-recovery-backfill) | Event đến muộn/sửa dữ liệu cũ đi đúng từ nguồn đến Gold | Incremental correctness, idempotency, writer coordination | Đã có lookback chung và recovery CLI; còn correction incremental |
-| 3 | [Publish Gold nhất quán](#3-publish-gold-nhất-quán-và-cache-theo-phiên-bản) | Dashboard chỉ đọc một bản đã kiểm chứng | Transactions, versioned data, cache invalidation | Làm sau mục 2 |
+| 3 | [Công bố Gold và cache](#3-publish-gold-nhất-quán-và-cache-theo-phiên-bản) | Duy trì một snapshot cho dashboard | Giao dịch, cache, phục hồi | Đã kiểm chứng giao dịch, còn cache theo phiên bản |
 | 4 | [Data contracts và quarantine](#4-data-contracts-và-quarantine-có-lý-do) | Biết dữ liệu nào bị từ chối và vì sao | Schema evolution, validation, audit | Sau khi recovery ổn định |
-| 5 | [Đo và tối ưu extraction/query](#5-đo-và-tối-ưu-extraction-cùng-truy-vấn) | Hạn chế OOM và biết nút thắt thực tế | Streaming, indexing, query plans, measurement | Đo sớm; sửa theo bằng chứng |
+| 5 | [Đo và tối ưu extraction/query](#5-đo-và-tối-ưu-extraction-cùng-truy-vấn) | Giảm RAM và khối lượng quét khi replay | Streaming, index, kế hoạch truy vấn | Đã stream event, còn quét lịch sử |
 | 6 | [Lịch sử catalog/SCD Type 2](#6-lịch-sử-catalog-và-scd-type-2) | Phân tích theo catalog tại thời điểm phù hợp | Temporal modeling, surrogate keys, as-of joins | Khi có nhu cầu lịch sử |
-| 7 | [Cosmos và consumer theo Asset](#7-cosmos-và-consumer-theo-asset) | Quan sát/retry từng model, tách producer/consumer có kiểm soát | dbt graph orchestration, event-driven scheduling | Graph đã có; consumer tùy nhu cầu |
+| 7 | [Cosmos và consumer theo Asset](#7-cosmos-và-consumer-theo-asset) | Gom model theo tầng và quản lý retry | dbt graph, Airflow Assets | Đã có 8 task, consumer tùy nhu cầu |
 
-```mermaid
----
-config:
-  look: classic
----
-flowchart TB
-    BASE["Baseline hiện tại"] --> P1["1. Restore drill"]
-    P1 --> P2["2. Lookback và backfill"]
-    P2 --> P3["3. Gold publication"]
-    P3 --> P4["4. Contracts và quarantine"]
-    BASE -. "đo baseline sớm" .-> P5["5. Tối ưu theo số đo"]
-    P4 -. "khi cần lịch sử" .-> P6["6. SCD Type 2"]
-    P3 -. "khi cần điều phối chi tiết" .-> P7["7. Cosmos và Asset consumers"]
-```
-
-Sơ đồ là thứ tự khuyến nghị, không phải dependency phần mềm bắt buộc. Trước thay shared Docker/Airflow/warehouse/budget phải đọc contract platform hiện hành, drain mọi project liên quan và giữ registrations/keys/pause states. Mọi fixture/failure injection dùng PostgreSQL test hoặc môi trường cô lập; không reset database vận hành.
+Trước khi thay đổi hạ tầng dùng chung, đọc hợp đồng platform hiện hành, đợi các writer liên quan kết thúc và giữ nguyên cấu hình cùng trạng thái lịch của các dự án khác. Chỉ thử lỗi trên PostgreSQL test hoặc môi trường cô lập.
 
 ## 1. Backup và restore có kiểm chứng
 
@@ -154,45 +139,17 @@ Trước khi thêm backfill DAG độc lập cần thiết kế phối hợp wri
 
 ## 3. Publish Gold nhất quán và cache theo phiên bản
 
-### Vấn đề và kết quả cần đạt
+### Đã kiểm chứng
 
-Gold đang được thay từng model, dashboard đọc từng bảng với cache 300 giây. Build/test/reconcile lỗi giữa chừng có thể để consumer thấy nhiều phiên bản. Gold Asset không phải cổng publish. Cần giữ bản đã kiểm chứng trước đó cho đến khi ứng viên mới đủ điều kiện.
+[Runtime](../../scripts/run_airflow_stage.py) dựng ứng viên theo run, kiểm kết quả dbt và đối soát trước khi công bố. Dữ liệu 12 bảng phục vụ cùng cờ `published` thay đổi trong một giao dịch. [Dashboard](../../streamlit_app/data.py) đọc một snapshot chỉ đọc và cache chung 300 giây. Asset thông báo kết quả task. PostgreSQL bảo đảm tính nhất quán khi công bố.
 
-```mermaid
----
-config:
-  look: classic
----
-flowchart TB
-    OLD[("Gold version trước<br/>đã được publish")] --> UI["Dashboard reader"]
-    RAW["Raw / Silver trong cửa sổ build ổn định"] --> CAND[("Gold candidate riêng")]
-    CAND --> TEST["dbt tests + reconcile candidate"]
-    TEST -->|"fail"| KEEP["Không đổi active version"]
-    TEST -->|"pass"| PUB["Transaction cập nhật active version"]
-    PUB --> READ["Dashboard chốt version một lần/rerun"]
-    READ --> CACHE["Mọi query/cache dùng cùng version"]
-    CACHE --> UI
-```
+[Thử lỗi ở bảng thứ 12](../validation/streaming-replay-2026-12-16.md) xác nhận rollback 41.932 dòng chèn ở 11 bảng trước đó, retry an toàn và reader đang mở vẫn thấy bản cũ. Gold vẫn thay 42.089 dòng khi replay. Chi phí ghi gồm commit có trung vị 0,083 giây trên DB thử.
 
-### Sửa ở đâu?
+### Phần còn mở
 
-- [dbt config](../../dbt/dbt_project.yml) và macros: route **Gold candidate** vào schema/version riêng; giữ dependency raw/Silver đúng phạm vi.
-- [Stage entrypoint](../../scripts/run_airflow_stage.py): reconcile candidate rõ target, publish sau validation; không đổi pointer trong bước build.
-- Dự kiến tạo `scripts/publish_gold.py`: validate token/version, publish transaction, report và rollback pointer.
-- [Dashboard data](../../streamlit_app/data.py), [app](../../streamlit_app/app.py), [health](../../streamlit_app/health.py): chốt version, query/cache theo version, hiển thị thời điểm publish.
-- [Provisioning](../../scripts/provision_access.py), [verifier](../../scripts/verify_local_stack.py), tests/dbt exposure: điều chỉnh quyền, inventory và cách xác nhận release.
-
-### Làm như thế nào?
-
-1. POC trên hai bảng có tổng liên quan, trong DB test. Candidate tách khỏi bảng đang phục vụ; cấu hình schema phải có allowlist, không bỏ guard target/role.
-2. Thiết kế version bất biến sau validation và một active-version pointer. Tên như `public_gold_release_<token>` chỉ là phương án dự kiến; chốt naming sau POC. Reconciler hiện hardcode `public_gold` phải đọc candidate rõ ràng, không vô tình kiểm bản live.
-3. Build candidate dưới writer coordination để raw/Silver không bị writer khác thay đổi giữa các model và lúc đối soát. Publication nhất quán không tự làm dữ liệu nguồn nhất quán nếu writer vẫn chạy chồng.
-4. Sau tất cả tests/reconcile đạt, cấp reader đúng quyền cần thiết và chuyển pointer trong transaction ngắn. Phân biệt auxiliary control objects với 12 business models khi kiểm inventory. Gold Asset chỉ phát sau publish thành công.
-5. Dashboard đọc pointer **một lần cho mỗi lượt render**, rồi query mọi bảng bằng version đó. Cache key gồm version và model; version cũ còn giữ để render đang dở không bị mất bảng. Chỉ đổi view/swap schema trong một transaction chưa đủ bảo đảm nhiều query/cache độc lập cùng một bản.
-6. Thử crash trước/sau publish; thao tác lặp lại cùng version phải có kết quả xác định. Rollback về pointer cũ được kiểm quyền và ghi report.
-7. Sau POC mới mở rộng đủ 12 bảng, update verifier/health/exposure nếu cần. Dọn phiên bản cũ có retention và thời gian chờ readers, không DROP ngay sau switch.
-
-**Nghiệm thu:** gây lỗi có chủ đích giữa build, trong validation và quanh publish; dashboard vẫn đọc trọn bản cũ hoặc trọn bản mới. Reader không được DDL/ghi/raw. **Quay lại:** giữ version cũ và chuyển pointer có kiểm soát; rollback code/app và metadata version theo cùng kế hoạch.
+- Nếu cần hiển thị phiên bản mới ngay sau commit, đo độ trễ cache trước khi bổ sung mã phiên bản. Kiểm tra cả reader mở trước commit, phiên mới và nút refresh.
+- Diễn tập khôi phục **sau** commit bằng backup và kiểm tra lại quyền reader, watermark cùng KPI. Cờ published không lưu lịch sử để quay về phiên bản trước.
+- Trước khi áp dụng chính sách dọn ứng viên lỗi, lập danh sách theo run, loại trừ run active và trường hợp còn retry. Giữ bằng chứng phục vụ điều tra.
 
 [Tài liệu transaction isolation](https://www.postgresql.org/docs/16/transaction-iso.html) giúp phân biệt transaction publication với consistency của nhiều request.
 
@@ -244,46 +201,17 @@ flowchart TB
 
 ## 5. Đo và tối ưu extraction cùng truy vấn
 
-### Vấn đề và kết quả cần đạt
+### Đã đo trên 800.570 event
 
-Extraction hiện đọc toàn result rồi tạo DataFrame; chia insert thành batch 1000 dòng không biến việc extract thành streaming. Source lớn có thể vượt trần ingest 2048 MiB. Các join/MAX/group-by cũng tiêu thụ tài nguyên ở PostgreSQL, không nằm hết trong trần RAM runtime.
+[Benchmark ClickHouse](../validation/streaming-replay-2026-12-16.md) ghi nhận đỉnh RAM nạp full giảm từ 1.991,9 xuống 302,6 MiB khi đọc 98 block và COPY trong một giao dịch. Năm bảng danh mục vẫn nạp nguyên bảng. Đối soát lịch sử trả đủ 37 số đếm, trung vị giảm từ 9,604 xuống 6,016 giây.
 
-Mục tiêu đầu tiên là biết peak RAM/thời gian/I/O và truy vấn nào chậm; chỉ tối ưu sau baseline. Không mặc định thêm index/partition hoặc tăng RAM sẽ giải quyết đúng nút thắt.
+### Phần còn mở
 
-```mermaid
----
-config:
-  look: classic
----
-flowchart TB
-    M["Đo source size / RAM / time / SQL plans"] --> CHOOSE["Chọn nút thắt có bằng chứng"]
-    CHOOSE --> SRC["Extract bounded stream / keyset"]
-    SRC --> STG[("Staging của cả logical batch")]
-    STG --> VALID["Dedup / validate toàn batch"]
-    VALID --> COMMIT["Commit target theo semantics đã chốt"]
-    CHOOSE --> SQL["Đo index / query rewrite / materialization"]
-    COMMIT --> COMP["So kết quả và số đo trước-sau"]
-    SQL --> COMP
-```
+1. Đo replay hỗn hợp với ID mới, cũ, không đổi, sửa và trùng ở biên lookback. Trong lượt đo 21 event không đổi, PostgreSQL vẫn quét Raw và loại 800.549 dòng Silver khi lọc. So số block đọc, block tạm, thời gian và số dòng ghi thật.
+2. Đánh giá riêng chi phí index khi full build và khi replay. Bốn index tăng 66,7 MiB, full build Silver event tăng từ 18,81 lên 22,51 giây. Tránh tăng ngân sách chung để che chi phí này.
+3. Thử JSON rộng và catalog lớn hơn trên DB cô lập. Giới hạn số dòng mỗi block không giới hạn số byte. Chỉ mở rộng streaming sang danh mục khi có bằng chứng và vẫn giữ giao dịch riêng từng bảng.
 
-### Sửa ở đâu?
-
-- [Ingestion](../../ingestion/clickhouse_to_postgres.py): extraction và batch loading, chỉ sửa chiến lược sau khi chọn được thứ tự/version ổn định.
-- [Stage report](../../scripts/run_airflow_stage.py): metrics duration, rows/bytes, watermark và số đo RAM phù hợp; report cgroup hiện chỉ ghi limit, chưa phải peak usage đầy đủ.
-- [dbt models](../../dbt/dbt_project.yml): chọn truy vấn chậm từ run results, đọc SQL compiled và kế hoạch PostgreSQL.
-- Dự kiến tạo `scripts/benchmark_pipeline.py`: cùng fixture/dataset mục tiêu, lưu số đo có phương pháp thay vì test thời gian quá nhạy trong CI.
-- [Resource guide](../guides/resources.md), [testing](../guides/testing.md): ghi cách đo và workload mục tiêu; policy shared chỉ đổi sau review platform.
-
-### Làm như thế nào?
-
-1. Đo riêng full load, incremental, replay, full dbt build và query dashboard. Ghi số row/cột, image/code version, giới hạn task/warehouse, threads và trạng thái cold/warm cache.
-2. Chọn streaming API hoặc keyset pagination phù hợp source. Nếu phân trang phải có thứ tự deterministic và xử lý ID/version trùng qua ranh giới page; OFFSET trên nguồn đang thay đổi không tự bảo đảm đủ dữ liệu. Chốt consistency/cutoff của source và báo giới hạn nếu nguồn không cung cấp snapshot.
-3. Snapshot dimension vẫn giữ target cũ cho tới khi hoàn tất batch mới. Load từng chunk vào staging rồi validate/swap trong transaction phù hợp; không TRUNCATE target rồi commit từng chunk khiến người đọc thấy snapshot dở.
-4. Event chunks phải giữ quy tắc newest version và conflict cùng ID/timestamp trên **toàn logical batch**. Không để chunk sau fail nhưng chunk trước đã publish khác semantics mà không ghi nhận.
-5. Đo `EXPLAIN`/`EXPLAIN ANALYZE` trên test/staging cho watermark lookup, ID join và Gold nặng. `ANALYZE` thực thi query: không chạy câu ghi thử trên live. Đánh giá index ID/timestamp và tradeoff ghi; nếu thêm unique constraint phải kiểm/khắc phục duplicate trước.
-6. So sánh data checksums/ID-version, counts/metrics, peak RAM và duration trên cùng workload. Khôi phục staging dở khi lỗi; retry không làm duplicate hoặc mất phiên bản.
-
-**Nghiệm thu:** volume mục tiêu chạy trong budget có headroom, có số đo trước/sau và dữ liệu tương đương; fault giữa chunks không phá atomicity đã cam kết. **Quay lại:** giữ đường extraction cũ hoặc feature flag đã kiểm, dọn đúng staging thất bại sau điều tra; không tăng budget shared âm thầm.
+**Nghiệm thu** · Đảo thứ tự A/B, ghi rõ tải máy và lượt làm nóng. So ID, version, checksum, KPI theo ngày và watermark trước/sau lỗi cuối stream. Dừng nếu giảm thời gian nhưng thay đổi kết quả hoặc làm yếu đối soát.
 
 ## 6. Lịch sử catalog và SCD Type 2
 
@@ -332,7 +260,7 @@ flowchart TB
 
 ## 7. Cosmos và consumer theo Asset
 
-Cosmos đã có graph theo model, tests sau graph và collector trước reconcile. Hướng dẫn phát hành/retry ở [vận hành Cosmos](cosmos.md). Lịch chính vẫn theo cron; validated Gold Asset xác nhận reconcile của lượt đó. Publication Gold theo một phiên bản nhất quán vẫn ở mục 3.
+[Manifest mới](cosmos.md) chạy 3 tầng, test toàn graph và kiểm kết quả trước reconcile. Manifest cũ giữ task riêng cho từng model. Producer chính theo cron và chỉ phát validated Gold Asset khi reconcile thành công. Việc thêm consumer theo Asset vẫn là đề xuất.
 
 Khi có report/export thực sự cần chạy theo dữ liệu mới, thêm consumer thủ công trên DB test trước. Sau đó nối consumer với Gold Asset, đặt ID riêng, thử tình huống producer lỗi hoặc retry và kiểm tra quyền đọc của consumer. Chỉ chuyển sang lịch theo Asset sau khi xác nhận consumer không chạy trùng hoặc đọc nhầm phiên bản.
 
@@ -346,4 +274,4 @@ Khi có report/export thực sự cần chạy theo dữ liệu mới, thêm con
 
 Bảo trì đi cùng các mục: pin image digest khi phát hành; giữ backup mới và bản trước đã restore được; lập retention dry-run cho logs/artifacts/candidates theo run/version và chỉ xóa sau khi xác định không còn dùng. Không tự xóa database volume, key/config hay backup cuối cùng. Clean-machine smoke cần kiểm riêng trước khi tuyên bố người khác clone là chạy được trên mọi môi trường.
 
-**Lượt tiếp theo đề xuất:** diễn tập backup/restore, xử lý correction trong lượt incremental và thử publish Gold nhất quán với hai bảng. SCD và consumer theo Asset để sau khi có nhu cầu sử dụng.
+**Ưu tiên tiếp theo** · Diễn tập backup/restore, xử lý event chuyển từ hợp lệ sang không hợp lệ trong lượt incremental và đo replay hỗn hợp. SCD và consumer theo Asset chờ nhu cầu sử dụng.

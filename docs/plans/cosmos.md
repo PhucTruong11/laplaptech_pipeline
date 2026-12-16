@@ -7,7 +7,15 @@ ingest → freshness → transform_bronze → transform_silver → transform_gol
        → collect_dbt_results → reconcile → validated Gold Asset
 ```
 
-DAG chính giữ ID `laplaptech_pipeline`, một active run, một active task và lịch 07:00 / 19:00 giờ Việt Nam. Các model và báo cáo dùng ngân sách stage `build`. Các data test chạy sau toàn bộ graph, nên model đã materialize có thể tồn tại dù test về sau thất bại. Collector và reconcile đều phải đạt trước khi phát Gold Asset. Runtime mới chỉ ghi vào Gold phục vụ dashboard trong giao dịch cuối của reconcile.
+DAG chính giữ ID `laplaptech_pipeline`, một active run, một active task và lịch 07:00 / 19:00 giờ Việt Nam. Các tầng, tests và collector dùng ngân sách `build`. Đọc `mode` và manifest của **release đang chạy** rồi đối chiếu Graph.
+
+| Cấu hình | Dấu hiệu trên Graph | Số task |
+|---|---|---:|
+| `cosmos` với `lap_layer_runs` | `transform_bronze` → `transform_silver` → `transform_gold` | 8 |
+| `cosmos` với manifest cũ | Nhóm `transform` gồm 31 task model | 36 |
+| `legacy` hoặc thiếu file mode | `ingest` → `freshness` → `build` → `reconcile` | 4 |
+
+Trong mode `trial`, DAG chính chạy legacy. DAG thử nghiệm chọn nhánh theo manifest, dùng chung warehouse và không phát Asset. Việc công bố Gold trong một giao dịch phụ thuộc vào **image runtime**. Không suy ra hành vi này chỉ từ số task hoặc code vừa pull.
 
 ## 1. Chuẩn bị và phát hành runtime
 
@@ -23,14 +31,22 @@ if ($LASTEXITCODE -ne 0) { throw 'Runtime build failed.' }
 
 Dockerfile chạy `dbt parse` trong chính image, với profile giả cho parse. Script lấy manifest ra từ image, tính SHA256, gắn tag `laplaptech-runtime:cosmos-<32 ký tự SHA>` rồi mới thay file manifest. Runtime mỗi task xác minh SHA trước khi đọc danh sách model/test. Giữ image release cũ trong khi còn run hoặc retry phụ thuộc vào nó.
 
-Manifest nằm ở `infra/laplaptech/dags/.cosmos/manifest.json` trong DAG bind mount hiện có. Thư mục `.cosmos` nằm ngoài Git và Docker build context. Sau khi phát hành thủ công, kiểm tra import errors và xác nhận task trong Graph trỏ tới tag release mới trước khi bật lại lịch.
+Manifest nằm ở `infra/laplaptech/dags/.cosmos/manifest.json` trong DAG bind mount. Thư mục này được loại khỏi Git và Docker build context. Sau phát hành, kiểm tra import errors, tag image và số task trong Graph. Khi nâng từ bảng Silver cũ, kiểm index trên `id` và `server_timestamp` trước khi bật lại lịch. Nếu thiếu, lên kế hoạch migration hoặc full refresh có kiểm soát. Xem [chi phí dựng lại](../validation/streaming-replay-2026-12-16.md).
 
 ## 2. Đọc graph và retry
 
-- Các task mới chọn đường dẫn model từng tầng và so kết quả theo ID với manifest. Với manifest cũ, task như `transform.bronze_brand_run` gọi `dbt run` với selector FQN của đúng một model. Runtime kiểm `run_results.json` có đúng ID trong manifest và trạng thái `success`.
-- `dbt_tests` gọi `dbt test` sau tất cả model. Collector kiểm toàn bộ test ID của release, từ chối artifact khác release/run hoặc attempt mới nhất thất bại.
-- `reconcile` kiểm inventory và số liệu Raw → Gold; chỉ task cuối này phát Gold Asset cho DAG chính.
-- Lỗi tạm thời ở tầng có một lượt retry tự động. Nếu tự Clear sau khi sửa lỗi, chọn cả tầng lỗi và mọi tầng sau nó, gồm tests, collector và reconcile. Khi có thay đổi SQL hoặc manifest, phát hành release mới rồi chạy run mới. Giữ SQL và trạng thái upstream đúng phiên bản khi retry.
+1. Các tầng lần lượt chạy 6, 13 và 12 model. dbt sắp dependency trong từng tầng. Với manifest cũ, mỗi task chọn đúng một model theo FQN.
+2. `dbt_tests` chạy sau Gold. Collector kiểm ID, trạng thái, release, run, attempt mới nhất và chế độ refresh. Nếu một tầng chạy lại sau downstream, kết quả downstream cũ không còn hợp lệ.
+3. Runtime mới dựng Gold trong `public_candidate_<hash>`. Sau khi khóa và xác nhận run còn hiệu lực, `reconcile` kiểm lại dữ liệu và công bố 12 bảng trong một giao dịch. DAG chính chỉ phát Gold Asset khi task thành công.
+
+| Khi gặp lỗi | Phạm vi xử lý |
+|---|---|
+| Lỗi tạm thời ở một tầng | Có một lần retry tự động. Khi Clear thủ công, chọn cả tầng lỗi và mọi bước sau nó, kể cả tests, collector và reconcile |
+| Lệch schema hoặc sai KPI | Điều tra ứng viên và bằng chứng trước khi dọn. Nếu sửa SQL hoặc manifest, phát hành lại và chạy run mới |
+| Mất kết nối quanh commit | Kiểm tra run active và trạng thái published. Retry reconcile của run đã công bố, còn active và đủ bằng chứng chỉ đối soát lại |
+| Run bị thay thế bởi ingestion mới | Không ép công bố ứng viên cũ. Kiểm tra run mới và các writer trước khi quyết định chạy lại |
+
+Rollback giao dịch chỉ bảo vệ lần công bố chưa commit. Sau commit, đổi image không khôi phục dữ liệu hoặc watermark. Giữ backup, xác minh khoảng cần phục hồi và làm theo [quy trình recovery](../guides/ingestion.md#4-backfill-event-theo-khoảng-thời-gian).
 
 Mỗi tầng dùng thư mục `/artifacts/<run-hash>/cosmos/<layer>/attempt-...`. Release cũ dùng ID model thay cho tên tầng. Global test dùng `cosmos/tests/`. Summary là `/artifacts/<run-hash>/cosmos-summary.json`, có số model/test và thông tin task attempts. Verifier còn đối chiếu attempt trong Airflow và cgroup với resource policy:
 
@@ -52,6 +68,6 @@ New-Item -ItemType Directory -Path (Split-Path -Parent $cosmosMode) -Force | Out
 [IO.File]::Move("$cosmosMode.next", $cosmosMode, $true)
 ```
 
-`trial` giữ DAG chính ở luồng cũ và đăng ký `laplaptech_cosmos_trial` ở chế độ manual. Trial ghi cùng warehouse, nên chỉ trigger khi DAG chính đã paused và không còn writer cạnh tranh. Trial không phát Raw/Gold Assets. Sau khi trial dừng và đối soát đạt, pause trial rồi đổi mode thành `cosmos` để DAG chính nhận graph mới. Khi cần quay lại, dùng mode `legacy` theo cùng trình tự pause/drain và xác nhận Graph. Quay lại DAG cũ không đảo ngược bảng đã materialize. Nếu lần chạy lỗi sau khi ghi Gold, dùng lượt kiểm chứng hoặc recovery để đồng bộ dữ liệu.
+Khi thử `laplaptech_cosmos_trial`, pause DAG chính và đợi hết writer vì trial ghi cùng warehouse. Sau khi đối soát đạt, pause trial rồi đổi mode thành `cosmos` để DAG chính nhận graph mới. Nếu quay lại `legacy`, cũng phải pause, drain và xác nhận lại Graph. Đổi mode chỉ thay cách điều phối.
 
 [Airflow guide](../guides/airflow.md) có lệnh thao tác thường ngày. [Tài liệu Cosmos về manifest](https://astronomer.github.io/astronomer-cosmos/guides/translate_dbt_to_airflow/parsing-methods.html) giải thích cách Cosmos chuyển dependency dbt thành graph.
