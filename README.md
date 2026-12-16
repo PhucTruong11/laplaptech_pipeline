@@ -28,17 +28,34 @@ python ../DE_Foundation/tools/adopt.py . --mode link --check
 | Dashboard | Streamlit Docker, 5 tab sử dụng đủ 12 Gold model |
 | CI | PostgreSQL fixture, full build/replay và Python/AppTest; không cần nguồn thật |
 
-[Báo cáo hệ thống](docs/validation/system_check_2026-10-20.json) và [regression](docs/validation/regression_check_2026-10-20.json) ghi bằng chứng theo ngày/phạm vi, không xác nhận trạng thái realtime. Danh sách report ở [testing guide](docs/guides/testing.md#8-báo-cáo-kiểm-chứng-theo-ngày).
+Xem [kết quả đo trên ClickHouse](docs/validation/streaming-replay-2026-12-16.md) và [danh sách báo cáo theo ngày](docs/guides/testing.md#8-báo-cáo-kiểm-chứng-theo-ngày). Để kiểm tra bản đang chạy trên máy, dùng [verifier](#6-kiểm-tra-hệ-thống).
 
 ## 2. Data flow
 
 ![Kiến trúc LapLapTech với Airflow, runtime Docker, warehouse PostgreSQL và UI](assets/data-flow.svg)
 
-Mở poster vector để phóng to các luồng có đánh số. Bản hệ thống trình bày pipeline, quality gates, resource policy và recovery. Bản UI ánh xạ Airflow và năm tab Streamlit về dữ liệu phía sau. [System architecture](assets/data-flow.svg) · [UI architecture](assets/ui-architecture.svg).
+Poster mô tả các thành phần của hệ thống. Để xác định số task đang chạy, đối chiếu [mode và manifest của release](docs/plans/cosmos.md). Với `lap_layer_runs`, DAG có 8 task.
 
-Airflow tạo các runtime container theo thứ tự `ingest → freshness → Cosmos model tasks → dbt_tests → collect_dbt_results → reconcile`. Cosmos đọc graph từ manifest của release; PostgreSQL thực thi SQL. Metadata Airflow tách khỏi warehouse Raw/Bronze/Silver/Gold. Dashboard đọc Gold và cache 300 giây.
+```text
+ingest → freshness → transform_bronze → transform_silver → transform_gold
+       → dbt_tests → collect_dbt_results → reconcile
+```
 
-Ingestion snapshot atomic theo từng bảng cho 5 bảng và dedup/upsert event theo ID/version. Raw và Silver dùng chung cấu hình lookback, mặc định 2 giờ. Freshness warn 24 giờ/error 48 giờ. Release có `lap_layer_runs` chạy ba tầng dbt rồi đối soát và công bố cả 12 bảng Gold trong một transaction. Release cũ vẫn dùng 31 task model. Xem [benchmark và giới hạn](docs/validation/pipeline-quality-2026-12-16.md).
+- **Raw** nạp lại 5 bảng danh mục, mỗi bảng một giao dịch. Event được đọc theo block và COPY vào PostgreSQL. Loader chọn phiên bản mới nhất của từng ID trên toàn bộ lượt nạp.
+- **Silver** dùng cùng lookback mặc định 2 giờ với Raw nhưng tính watermark riêng. Replay bỏ qua event giống hệt trên 18 cột. Freshness kiểm Raw, cảnh báo sau 24 giờ và báo lỗi sau 48 giờ.
+- **Gold** được dựng trong schema ứng viên của từng run. Sau khi kiểm đủ 31 model, 47 test và đối soát dữ liệu, runtime cập nhật 12 bảng phục vụ trong một giao dịch. Dashboard đọc một snapshot và cache 5 phút.
+
+### Kết quả đo ngày 16/12/2026
+
+| Phạm vi | Trước | Sau |
+|---|---:|---:|
+| [Gom task theo tầng](docs/validation/clickhouse-live-2026-12-16.md) · DAG full / replay | 411,56 / 401,41 giây | 218,67 / 119,88 giây |
+| [Tối ưu streaming và replay](docs/validation/streaming-replay-2026-12-16.md) · DAG full / replay | 233,102 / 121,660 giây | 159,325 / 95,416 giây |
+| Đỉnh RAM ingestion full, đợt 2 | 1.991,9 MiB | 302,6 MiB |
+| Đối soát lịch sử, trung vị 5 lượt, đợt 2 | 9,604 giây | 6,016 giây |
+| Dựng lại model Silver event, đợt 2 | 18,81 giây | 22,51 giây |
+
+Hai đợt đo riêng trên 800.570 event ClickHouse, mỗi trường hợp DAG chạy một lần. Bản giữa được đo lại. Full A đợt 2 trùng một phần thời gian với một bài test khác. Bốn index chiếm thêm 66,7 MiB. Cả 37 bảng và view khớp checksum, KPI khớp cả 700 ngày.
 
 [Sơ đồ kiến trúc, ingestion, watermark, dbt và cách xử lý lỗi](docs/architecture/data_flow.md) giải thích từng bước bằng Mermaid. Nguồn logo của ảnh tổng quan ở [tool-logos.json](assets/tool-logos.json).
 
@@ -91,7 +108,7 @@ README là điểm bắt đầu. Mỗi guide là tài liệu tra cứu cho **m�
 | Hiểu Compose, Dockerfiles, mounts và volumes | [Cấu trúc hạ tầng](infra/README.md) |
 | Hiểu Airflow/PostgreSQL dùng chung, thêm project, bảo trì và dung lượng ổ | [Kiến trúc platform dùng chung](docs/architecture/shared_platform.md) |
 
-Các việc có thể nâng cấp được xếp ở [roadmap](docs/plans/roadmap.md). [Hướng dẫn Cosmos](docs/plans/cosmos.md) ghi cách phát hành manifest, retry theo model và quay lại luồng cũ.
+[Roadmap](docs/plans/roadmap.md) phân biệt phần đã kiểm chứng và việc còn mở. [Hướng dẫn Cosmos](docs/plans/cosmos.md) mô tả phát hành manifest, phạm vi retry và cách quay lại luồng cũ.
 
 ## 5. Model và giới hạn
 
@@ -104,7 +121,7 @@ Các việc có thể nâng cấp được xếp ở [roadmap](docs/plans/roadma
 
 **Today** dùng ngày server nguồn nhận event theo giờ Việt Nam. Một lượt chạy hôm nay vẫn có thể bổ sung event cho các ngày trước. Cộng daily sessions qua nhiều ngày là **session-days**. Funnel đo reach trong cùng session-day, chưa chứng minh thứ tự chuyển đổi. Search volume không tự chứng minh zero-result/product gap.
 
-Raw không lưu mọi version. Event nằm ngoài lookback có thể phục hồi bằng [lệnh recovery theo khoảng](docs/guides/ingestion.md#4-backfill-event-theo-khoảng-thời-gian) nếu nguồn vẫn còn dữ liệu. Extraction vẫn giữ DataFrame trong RAM. Xem giới hạn về correction incremental, quarantine và Gold publication trong [data flow](docs/architecture/data_flow.md).
+Raw giữ phiên bản mới nhất theo ID. Nếu event nằm ngoài lookback, cần [backfill theo khoảng](docs/guides/ingestion.md#4-backfill-event-theo-khoảng-thời-gian) khi nguồn còn dữ liệu. Chỉ nạp lại Raw có thể để Silver cũ. Khi event đã hợp lệ bị sửa thành thiếu tên hoặc phiên, cần dựng lại Silver từ Raw rồi đối soát trước khi công bố. Xem [giới hạn và phục hồi](docs/architecture/data_flow.md).
 
 ## 6. Kiểm tra hệ thống
 

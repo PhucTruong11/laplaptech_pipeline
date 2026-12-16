@@ -2,7 +2,7 @@
 
 Tài liệu này mô tả kiến trúc hiện hành, đối chiếu với lượt vận hành ngày **27/11/2026**. Các sơ đồ thể hiện luồng điều phối, dữ liệu và ranh giới transaction. [Hướng dẫn kiểm tra trạng thái đang chạy](../guides/testing.md#2-kiểm-tra-stack-đã-chạy).
 
-Đọc mục 1 để hiểu Docker/Airflow, mục 2 để hiểu ingestion, mục 3 để hiểu dbt/dashboard, mục 4 để hiểu lỗi và recovery. Các thiết kế **chưa triển khai** nằm ở [roadmap](../plans/roadmap.md), không được xem là chức năng hiện tại. Lệnh thao tác nằm ở [Docker](../guides/docker.md), [Airflow](../guides/airflow.md), [ingestion](../guides/ingestion.md) và [dbt](../guides/dbt.md).
+Đọc mục 1 để hiểu Docker/Airflow, mục 2 để hiểu ingestion, mục 3 để hiểu dbt/dashboard, mục 4 để xử lý lỗi và recovery. [Roadmap](../plans/roadmap.md) ghi phần đã làm và việc còn mở. Lệnh thao tác nằm ở [Docker](../guides/docker.md), [Airflow](../guides/airflow.md), [ingestion](../guides/ingestion.md) và [dbt](../guides/dbt.md).
 
 Tra cứu nhanh: [Toàn hệ thống](#1-toàn-hệ-thống-ai-làm-việc-gì) · [Ingestion](#2-ingestion-dữ-liệu-vào-raw-như-thế-nào) · [dbt/dashboard](#3-dbt-từ-raw-tới-dashboard) · [Lỗi và recovery](#4-khi-lỗi-thì-dữ-liệu-ở-trạng-thái-nào) · [Guide thao tác](#5-đi-đâu-tiếp).
 
@@ -106,6 +106,8 @@ Runtime đọc config từ một volume và ghi artifacts vào volume riêng. St
 
 ### 1.4. DAG: lịch, dependency, retry và Assets
 
+Sơ đồ dưới đây dùng manifest có `lap_layer_runs`. Với manifest cũ hoặc chế độ `legacy`, tra [bảng nhận diện release](../plans/cosmos.md) trước khi retry.
+
 ```mermaid
 ---
 config:
@@ -113,7 +115,9 @@ config:
 ---
 flowchart TB
     S["07:00 / 19:00 giờ Việt Nam<br/>hoặc Trigger thủ công"] --> I["ingest"]
-    I --> F["freshness"] --> B["dbt: Bronze → Silver → Gold ứng viên"] --> T["dbt_tests"] --> C["collect_dbt_results"] --> R["reconcile"]
+    I --> F["freshness"] --> B["transform_bronze"]
+    B --> S1["transform_silver"] --> G1["transform_gold<br/>12 bảng ứng viên"]
+    G1 --> T["dbt_tests"] --> C["collect_dbt_results"] --> R["reconcile<br/>đối soát và công bố"]
     I -. "thành công" .-> RAW["Asset: LaplapTech raw"]
     R -. "thành công" .-> GOLD["Asset: validated Gold"]
 ```
@@ -122,12 +126,13 @@ flowchart TB
 |---|---|---|---|---|
 | `ingest` | Python: 5 snapshot + event incremental | 45 phút | 1 lần, cách 2 phút | 2048 MiB / 2 CPU |
 | `freshness` | `dbt source freshness` | 5 phút | 0 | 512 MiB / 1 CPU |
-| `transform` | Một `dbt run` cho mỗi model, hỗ trợ `--full-refresh` | 30 phút/model | 1 lần, cách 2 phút | 1024 MiB / 1 CPU |
-| `reconcile` | SQL đọc/đối soát inventory và totals | 10 phút | 0 | 512 MiB / 1 CPU |
+| `transform_bronze`, `transform_silver`, `transform_gold` | Một `dbt run` mỗi tầng, lần lượt 6, 13 và 12 model | 30 phút/tầng | 1 lần, cách 2 phút | 1024 MiB / 1 CPU |
+| `dbt_tests`, `collect_dbt_results` | Chạy 47 test rồi xác nhận kết quả của release | 30 phút/task | 0 | 1024 MiB / 1 CPU |
+| `reconcile` | Kiểm dữ liệu và công bố 12 bảng Gold | 10 phút | 0 | 512 MiB / 1 CPU |
 
 Giá trị trên là snapshot cấu hình ngày đối chiếu; `resources.json` của platform mới quyết định limits thực tế. DAG dùng `Asia/Ho_Chi_Minh`, `catchup=False`, tối đa một active run và một active task; timeout cả run là hai giờ. Laptop nghỉ không làm scheduler tự tạo đầy đủ mọi lượt đã bỏ qua. DAG mới tạo ở trạng thái paused.
 
-Param `full_refresh=true` thêm cờ vào các model task; ingest vẫn chạy theo chế độ thông thường. DAG chưa có param `start/end` cho historical backfill. Retry một task không rollback các stage/model đã commit trước đó.
+`full_refresh=true` truyền `--full-refresh` tới các tầng dbt. Ingestion vẫn dùng lookback. DAG chưa nhận `start/end` cho backfill lịch sử. Retry một tầng không hoàn tác các model đã commit trước đó.
 
 Hai Assets là metadata về kết quả task. Raw Asset phát khi cả task ingest thành công; Gold Asset phát sau reconcile thành công. Các khai báo này không chứa dataset, không thay transaction database và không tự khóa dashboard. Lịch DAG hiện vẫn theo cron; chưa có consumer DAG được kích hoạt theo Asset. `platform_smoke_test` là diagnostic tùy chọn ngoài thư mục DAG mặc định, không nằm trong luồng dữ liệu nghiệp vụ.
 
@@ -176,7 +181,7 @@ Bootstrap [Start-LocalStack.ps1](../../scripts/Start-LocalStack.ps1) phân biệ
 | Login/phạm vi | Quyền và trách nhiệm |
 |---|---|
 | ClickHouse source login | Python dùng credential trong config để đọc nguồn public có xác thực |
-| `laplaptech_pipeline` | Non-superuser; sở hữu objects trong bốn schema của database dự án để ingest/dbt |
+| `laplaptech_pipeline` | Role ứng dụng quản lý Raw, Bronze, Silver, Gold, bảng điều phối trong `lap_control` và schema ứng viên theo run |
 | `laplaptech_dashboard` | Non-superuser; CONNECT database, USAGE schema Gold và SELECT Gold; không đọc raw/Bronze/Silver, không ghi/DDL |
 | `laplaptech` | Admin provisioning/bảo trì; không dùng làm runtime/dashboard login |
 | Airflow UI login | Đăng nhập điều phối; không phải login PostgreSQL warehouse |
@@ -303,12 +308,12 @@ flowchart TB
     CH -->|"MAX raw trừ lookback env"| RAW[("raw event")]
     RAW --> BR["Bronze view"]
     BR -->|"MAX Silver trừ cùng số giây lookback"| SIL[("Silver incremental")]
-    SIL --> GOLD["Gold tables"]
+    SIL --> CAND["Gold ứng viên"] --> CHECK["Test và đối soát"] --> GOLD["Gold phục vụ"]
     BF["CLI backfill nguồn theo khoảng"] -. "bỏ qua cửa sổ raw" .-> RAW
     FULL["dbt full-refresh từ raw"] -. "bỏ qua cửa sổ Silver" .-> SIL
 ```
 
-Raw tạo index trên epoch nhận và ID khi nạp batch có dữ liệu. Silver khai báo index trên `server_timestamp` và `id` trong cấu hình dbt. Với bảng Silver cũ, kiểm index trước rollout và dùng một lượt full refresh có kiểm soát hoặc migration riêng. Cận epoch thô lùi thêm một giây để dùng index Raw, sau đó vẫn áp dụng cận timestamp chính xác. So sánh 18 cột trong cửa sổ để bỏ qua dòng giống hệt.
+Raw kiểm tra index trên epoch nhận và ID khi batch có dữ liệu. Silver tạo index `server_timestamp` và `id` khi dựng bảng. Với bảng cũ, kiểm index trước rollout và chuẩn bị full refresh có kiểm soát hoặc migration riêng nếu thiếu. Cận epoch thô lùi một giây cho phép dùng index Raw, sau đó vẫn áp cận timestamp chính xác. Trong [lượt đo](../validation/streaming-replay-2026-12-16.md), PostgreSQL dùng index tìm MAX ở Silver nhưng vẫn quét Raw. `EXCEPT` so đủ 18 cột kể cả NULL. Chỉ bản khớp duy nhất được bỏ qua để ID trùng trong cửa sổ vẫn được sửa.
 
 Raw và Silver dùng chung `INGESTION_LOOKBACK_SECONDS`, mặc định 7200, với MAX riêng ở từng tầng. Event được backfill vào Raw nhưng nằm ngoài cửa sổ Silver có thể chưa tới Gold qua build incremental. [Lệnh recovery](../guides/ingestion.md#4-backfill-event-theo-khoảng-thời-gian) nạp khoảng cần phục hồi rồi full build từ Raw và đối soát toàn graph.
 
@@ -328,12 +333,14 @@ flowchart TB
     subgraph PG["PostgreSQL: laplaptech_pipeline_dev"]
         R[("raw: 6 tables")] --> B["public_bronze: 6 views"]
         B --> S["public_silver: 13 models<br/>12 views + 1 incremental table"]
-        S --> G[("public_gold: 12 tables")]
+        S --> CAND[("Gold ứng viên<br/>12 bảng theo run")]
+        CAND --> CHECK["Kiểm kết quả dbt và đối soát"]
+        CHECK -->|"Một giao dịch"| G[("public_gold: 12 bảng phục vụ")]
     end
     G --> DASH["Streamlit"]
 ```
 
-Mũi tên tầng là tổng quan; lineage chính xác theo `ref()`/`source()`, mỗi Gold dùng những nhánh Silver khác nhau. [dbt_project.yml](../../dbt/dbt_project.yml) cấu hình Bronze/Silver mặc định view và Gold table; Silver event tự override thành incremental. Profile có schema gốc `public`, nên schema tùy chỉnh thành `public_bronze`, `public_silver`, `public_gold`.
+Mỗi model phụ thuộc vào các `ref()` và `source()` riêng. [Cấu hình dbt](../../dbt/dbt_project.yml) dùng view cho Bronze và Silver, ngoại trừ Silver event incremental. Với schema gốc `public`, runtime đặt `LAP_GOLD_SCHEMA` thành `candidate_` kèm 20 ký tự đầu SHA-256 của run ID. dbt trực tiếp dùng mặc định `gold` nên ghi thẳng `public_gold` nếu không đặt biến này.
 
 View lưu định nghĩa query, không lưu một snapshot dữ liệu riêng. Silver view có thể phản ánh raw mới ngay sau ingestion, dù Gold table còn là kết quả lượt build trước. Gold table được xây lại giúp dashboard đọc kết quả đã tính sẵn, đổi lại cần thời gian build và dung lượng lưu trữ.
 
@@ -433,8 +440,8 @@ config:
   look: classic
 ---
 flowchart TB
-    G[("12 Gold tables")] --> Q["Gold reader<br/>query từng bảng"]
-    Q --> C["Cache riêng mỗi bảng<br/>TTL 300 giây"]
+    G[("12 bảng public_gold")] --> Q["Một giao dịch chỉ đọc<br/>REPEATABLE READ"]
+    Q --> C["Cache chung cho dashboard<br/>TTL 300 giây"]
     C --> O["Overview: daily KPI và date filter"]
     C --> M["Brands and hardware"]
     C --> B["Behavior"]
@@ -442,11 +449,11 @@ flowchart TB
     C --> L["Catalog"]
 ```
 
-[data.py](../../streamlit_app/data.py) chỉ nhận tên model trong allowlist, dùng SQLAlchemy pool nhỏ và SELECT Gold. [app.py](../../streamlit_app/app.py) đọc đủ 12 bảng, hiển thị năm tab. Date filter ở Overview không tự biến các Gold all-time thành metric của cùng khoảng ngày; các tab khác có ngữ cảnh riêng. App có thời điểm event mới nhất, nhắc lịch batch/cache và nút refresh cache.
+[Ứng dụng](../../streamlit_app/app.py) gọi [load_gold()](../../streamlit_app/data.py) một lần cho năm tab. Truy vấn tìm kiếm chỉ lấy 25 từ khóa đầu, xếp theo lượt tìm giảm dần rồi từ khóa tăng dần khi bằng nhau. Gọi `load_gold(name)` với tên hợp lệ vẫn trả đủ bảng để xuất dữ liệu. Bộ lọc ngày của Overview không thay đổi các chỉ số toàn kỳ.
 
 **Today** tính theo ngày server nguồn nhận sự kiện ở múi giờ Việt Nam. Nếu ngày đó chưa có sự kiện trong Gold, KPI đếm hiển thị `0` và tỷ lệ thiếu mẫu số hiển thị `N/A`. Bản ghi có thể xuất hiện trong kết quả ClickHouse sau ngày ghi nhận của nó. Khi pipeline nạp một bản ghi như vậy, KPI của ngày cũ được cập nhật. Lịch 07:00 và 19:00 là lịch LapLapTech đọc nguồn. **Refresh data** xóa cache để đọc lại Gold. Pipeline vẫn cập nhật warehouse theo lịch Airflow trong lúc dashboard tắt.
 
-**Runtime có bước công bố Gold.** dbt tạo 12 bảng trong schema riêng theo run. Sau test và đối soát, một giao dịch thay dữ liệu trong các bảng phục vụ, giữ quyền và tên cũ. Dashboard đọc một snapshot và cache cùng lúc tối đa 5 phút. Lệnh dbt trực tiếp với cấu hình mặc định vẫn ghi thẳng `public_gold`, chỉ dùng cho môi trường cô lập. Xem [kết quả kiểm chứng](../validation/pipeline-quality-2026-12-16.md).
+**Ranh giới giao dịch.** [Runtime](../../scripts/run_airflow_stage.py) khóa dòng `lap_control.publication`, xác nhận run còn hiệu lực và kiểm tra ứng viên. Với bảng phục vụ đã tồn tại, runtime giữ tên, quyền và thay nội dung bằng `DELETE`/`INSERT`. Dọn schema ứng viên và đặt `published=true` trong cùng giao dịch. Lỗi trước commit giữ Gold cũ. Retry `reconcile` của run đã công bố và còn hiệu lực chỉ đối soát lại. [Thử lỗi ở bảng thứ 12](../validation/streaming-replay-2026-12-16.md) kiểm tra cả phiên đọc trước và sau commit.
 
 ### 3.7. CI, fixture và artifacts: kiểm chứng khác vận hành
 
@@ -456,19 +463,19 @@ config:
   look: classic
 ---
 flowchart TB
-    PUSH["Push / pull request"] --> CI["GitHub Actions"]
+    PUSH["PR hoặc push lên develop/main"] --> CI["GitHub Actions"]
     CI --> ENV["Cài dependency lock + pip check"]
     ENV --> TEST["Python tests + dbt parse"]
     TEST --> FIX["Fixture trong PostgreSQL test riêng"]
     FIX --> FULL["Ingest + freshness + full build"]
     FULL --> REPLAY["Replay ingest + incremental build"]
-    REPLAY --> CHECK["Đối soát + dashboard AppTest"]
+    REPLAY --> PUB["Kiểm đối soát, rollback và retry Gold"] --> CHECK["Dashboard AppTest"]
     CHECK --> ART["Upload reports và dbt artifacts"]
 ```
 
 [validate.yml](../../.github/workflows/validate.yml) không cần source credential: fixture thay client nguồn, còn loader/PostgreSQL/dbt SQL là thật. DB test là `laplaptech_pipeline_test`; [runner](../../scripts/run_dev_pipeline.py) chặn fixture/reset vào database vận hành. CI không xác nhận Docker Desktop, socket, shared mounts và dataset thật đang hoạt động; cần [system verifier](../../scripts/verify_local_stack.py) cho phạm vi đó. `dbt parse` chỉ kiểm cấu trúc/compile metadata, chưa thực thi SQL trên dữ liệu.
 
-Runtime giữ artifact theo run và từng attempt. Model Cosmos lưu dưới `/artifacts/<run-hash>/cosmos/<model-id>/`. Collector tổng hợp ra `cosmos-summary.json` sau khi đủ model/test của release. Ingestion, freshness, reconcile và luồng monolith vẫn dùng đường dẫn theo stage. [Hướng dẫn Cosmos](../plans/cosmos.md) có quy trình đọc lỗi và retry.
+Các artifact nằm dưới `/artifacts/<run-hash>/`. Tầng dbt dùng `cosmos/<layer>/`, manifest cũ dùng `cosmos/<model-id>/`, test dùng `cosmos/tests/`. Collector chỉ ghi `cosmos-summary.json` khi có đủ bằng chứng hợp lệ. Các stage khác lưu theo tên stage và lần thử. Xem [hướng dẫn retry](../plans/cosmos.md#2-đọc-graph-và-retry).
 
 ## 4. Khi lỗi thì dữ liệu ở trạng thái nào?
 
@@ -484,9 +491,9 @@ flowchart TB
     I -->|"có"| F{"Freshness pass hoặc warn?"}
     F -->|"error"| F0["Dừng build<br/>điều tra MAX raw và nguồn"]
     F -->|"có"| B{"dbt build và tests đạt?"}
-    B -->|"không"| B0["Xem lỗi đầu và run results<br/>Gold có thể trộn phiên bản"]
-    B -->|"có"| R{"Reconcile đạt?"}
-    R -->|"không"| R0["Không phát Gold Asset<br/>điều tra chênh lệch"]
+    B -->|"không"| B0["Giữ Gold đã công bố<br/>Kiểm lỗi đầu và run_results.json"]
+    B -->|"có"| R{"Đối soát và công bố thành công?"}
+    R -->|"không"| R0["Kiểm trạng thái publication<br/>và bằng chứng của run"]
     R -->|"có"| OK["Run success<br/>phát validated Gold Asset"]
 ```
 
@@ -494,7 +501,8 @@ flowchart TB
 |---|---|---|
 | Snapshot transaction | TRUNCATE/INSERT một bảng rollback cùng nhau | Các bảng snapshot khác đã commit |
 | Event transaction | Staging + so version + DELETE/INSERT rollback cùng nhau | Thay đổi nguồn, snapshot khác, dbt downstream |
-| dbt model | Materialization theo model/adapter | Toàn bộ graph và mọi cache dashboard |
+| dbt model | Mỗi model có phạm vi ghi riêng | Các model khác có thể đã commit |
+| Công bố Gold | 12 bảng và cờ publish cùng commit hoặc rollback | Raw, Silver và cache đang dùng có vòng đời riêng |
 | DAG `max_active_runs=1` | Không chồng hai run của chính DAG | CLI writer, DAG khác hoặc consumer đọc giữa build |
 | Advisory lock ingestion | Writer tuân thủ cùng lock trên bảng | Toàn bộ chu kỳ raw → Gold và writer không lấy lock |
 
@@ -509,11 +517,12 @@ flowchart TB
 | Catalog cũng refresh trong recovery | Cần kiểm toàn graph; chỉ build nhánh event không cập nhật mọi Gold phụ thuộc catalog |
 | Source đổi cột/type hoặc JSON lỗi | Đánh giá contract/migration; hiện chưa có quarantine tự động |
 | Cùng ID/timestamp nhưng payload khác | Xác minh version nguồn; không tự chọn ngẫu nhiên |
-| Build/test lỗi giữa chừng | Đọc lỗi đầu; retry không đảo ngược các Gold đã commit |
-| OOM/exit 137 hoặc timeout | Đối chiếu logs, cgroup và kích thước nguồn; chunk insert không giải quyết toàn bộ extraction RAM |
+| Build/test lỗi | Giữ Gold đã công bố. Sửa lỗi đầu tiên rồi chạy lại tầng lỗi và downstream nếu run vẫn hợp lệ |
+| Lỗi trong hoặc sau publish | Kiểm tra run đang active, cờ published và artifact trước khi retry. Không xóa ứng viên còn cần để điều tra |
+| OOM/exit 137 hoặc timeout | Đo cgroup, độ rộng JSON mỗi block và kích thước 5 bảng danh mục đọc toàn bộ |
 | Ổ đĩa tăng dần | Đo logs/artifacts/images/volumes; retention chưa tự động, không prune volumes tùy tiện |
 
-Trước recovery phải kiểm writer của cả DAG lẫn CLI, pause/drain đúng phạm vi, giữ baseline và backup. Lệnh recovery chạy thủ công trong cửa sổ scheduler tắt và lưu report theo run. Gold publication, data contracts, extraction streaming, lịch sử catalog và consumer theo Asset có checkpoint riêng trong [roadmap](../plans/roadmap.md).
+Trước recovery, kiểm writer của DAG và CLI, pause/drain đúng phạm vi và giữ backup. [Quy trình phục hồi](../guides/ingestion.md#4-backfill-event-theo-khoảng-thời-gian) dùng cửa sổ bảo trì và lưu report theo run. [Roadmap](../plans/roadmap.md) theo dõi correction, hợp đồng dữ liệu, lịch sử catalog và consumer theo Asset.
 
 ## 5. Đi đâu tiếp?
 

@@ -4,7 +4,7 @@
 
 ## 1. Mục đích và cấu hình
 
-Airflow đọc ClickHouse theo batch, nạp warehouse PostgreSQL rồi chạy freshness, graph model Cosmos, data tests và reconcile. Streamlit đọc Gold. GitHub Actions chạy CI với fixture. [Hướng dẫn kiểm thử](testing.md).
+Airflow điều phối nạp ClickHouse vào PostgreSQL, kiểm freshness, chạy dbt và đối soát. Với runtime mới, Streamlit chỉ đọc Gold đã công bố. GitHub Actions dùng [fixture riêng](testing.md).
 
 ### Lệnh nhanh để lưu vào Notepad
 
@@ -67,7 +67,7 @@ jdbc:postgresql://127.0.0.1:55434/laplaptech_pipeline_dev
 
 Tên `_dev` được giữ vì guard kiểm tra chính xác host/database/user của warehouse local. PostgreSQL cũ ở `localhost:5432`, nếu có, là instance khác. Test Connection tới cổng 5432 không xác nhận warehouse Docker đã được cập nhật.
 
-`laplaptech_pipeline` chạy ingestion/dbt, sở hữu đối tượng trong bốn schema của dự án, không phải superuser. Mật khẩu là `LAPLAPTECH_PIPELINE_PASSWORD`. Dashboard chỉ có SELECT trên Gold, không đọc raw và không ghi dữ liệu. `laplaptech` cùng `WAREHOUSE_PASSWORD` dành riêng cho quản trị/backup; không đưa credential này vào app hay task. Bootstrap giữ mật khẩu đã có khi chạy lại.
+`laplaptech_pipeline` chạy ingestion/dbt bằng role riêng. Ngoài bốn schema dữ liệu, runtime mới dùng `lap_control` và schema ứng viên theo run. Mật khẩu là `LAPLAPTECH_PIPELINE_PASSWORD`. Dashboard chỉ đọc Gold phục vụ. Giữ `laplaptech` và `WAREHOUSE_PASSWORD` cho quản trị và backup. Bootstrap giữ mật khẩu đã có khi chạy lại.
 
 ## 2. Điều kiện và phạm vi hỗ trợ
 
@@ -130,22 +130,16 @@ Source DAG duy nhất là [`infra/laplaptech/dags/laplaptech_pipeline.py`](../..
 1. Mở Airflow, đợi `laplaptech_pipeline` xuất hiện và không có import error.
 2. Unpause DAG và xem tab **Runs**. Khi khởi động lại, Airflow có thể tiếp tục lượt đã đến hạn còn chờ. Đợi lượt đang chạy nếu mục đích là kiểm tra pipeline.
 3. Trigger manual khi cần một lượt riêng. Dùng mặc định `full_refresh=false` hoặc chọn `true` để rebuild Silver incremental từ Raw.
-4. Kiểm tra `ingest`, `freshness`, nhóm `transform`, `dbt_tests`, collector và `reconcile` success. Đọc Task Logs của model lỗi. [Hướng dẫn Cosmos](../plans/cosmos.md) ghi cách phát hành và rollback.
-5. Sau khi Gold đã được build, bật dashboard theo [mục 5](#bật-tắt-riêng-dashboard). Healthcheck kiểm tra HTTP và đủ 12 Gold relations trong warehouse.
+4. Xác định [mode và manifest](../plans/cosmos.md) trước khi đọc Graph. Với release 8 task, xem log của tầng lỗi và đối chiếu từng model trong `run_results.json`.
+5. Đợi `reconcile` thành công rồi bật dashboard theo [mục 5](#bật-tắt-riêng-dashboard). Healthcheck chỉ kiểm HTTP và sự hiện diện của 12 bảng Gold.
 
 Scheduled run mặc định `full_refresh=false`, lịch **07:00 và 19:00**, timezone `Asia/Ho_Chi_Minh`, `catchup=False`. `max_active_runs=1`, `max_active_tasks=1` giới hạn writer của DAG; pool chung `platform_memory` có bốn slot, mỗi task chiếm slot theo RAM. Không chạy ingestion thủ công song song trên cùng warehouse.
 
-| Task | Công việc | Chính sách |
-|---|---|---|
-| `ingest` | Snapshot atomic từng bảng cho 5 bảng; event dedup/upsert với lookback | Timeout 45 phút, retry 1 lần sau 2 phút |
-| `freshness` | `dbt source freshness` | Warn 24 giờ/error 48 giờ; timeout 5 phút, không retry |
-| `transform` | 31 model trong task riêng; optional `--full-refresh` | Mỗi model timeout 30 phút, retry 1 lần sau 2 phút |
-| `dbt_tests` và `collect_dbt_results` | 47 data test và kiểm artifact của release/run | Mỗi task timeout 30 phút, không retry tự động |
-| `reconcile` | Inventory, duplicate ID, raw/Bronze/Silver và daily events/session-days | Timeout 10 phút, không retry |
+[Bảng task, timeout và retry](airflow.md#4-đọc-dag-theo-ý-nghĩa-vận-hành) dùng cho manifest chạy theo tầng. Khi điều tra lỗi, kiểm tra cả 31 model, 47 test và kết quả đối soát của đúng run.
 
 Task container dùng UID 10001, config read-only, artifact volume riêng; dataset không qua XCom. Asset raw cập nhật khi ingest thành công; validated Gold chỉ phát sau reconcile. Assets lưu metadata dữ liệu sẵn sàng, không chứa dataset và không thay lịch cron.
 
-`full_refresh=true` yêu cầu các task model Cosmos chạy `dbt run --full-refresh`. Chế độ legacy dùng `dbt build --full-refresh`. Ingestion vẫn giữ quy tắc snapshot và lookback. Gold được cập nhật theo từng model, nên build lỗi giữa chừng có thể để lại các mart ở những phiên bản khác nhau.
+`full_refresh=true` dựng lại Silver incremental từ Raw hiện có. Ingestion vẫn dùng snapshot và lookback. Runtime mới chỉ thay 12 bảng `public_gold` sau khi ứng viên vượt qua kiểm tra. Nếu build hoặc test lỗi, giữ ứng viên để điều tra. [Xử lý retry và rollback](../plans/cosmos.md#2-đọc-graph-và-retry).
 
 Tại **root repo**, verifier chuẩn kiểm tra hệ thống và dữ liệu hiện có, mặc định không trigger ETL:
 
@@ -245,7 +239,7 @@ Root `.env` phục vụ Python trên host; `.env` platform phục vụ Airflow; 
 
 ## 7. Artifacts và backup
 
-Artifact nằm trong volume `laplaptech-lab-artifacts`. Lấy đường dẫn của đúng run/attempt từ log task. Model/test Cosmos có `target/run_results.json`, collector ghi `cosmos-summary.json` và freshness ghi `target/sources.json`. [Bảng đường dẫn artifacts theo task](airflow.md#5-assets-logs-và-artifacts).
+Volume `laplaptech-lab-artifacts` lưu kết quả theo run và attempt. Xác định đường dẫn từ log task. Tầng dbt và test có `target/run_results.json`, collector ghi `cosmos-summary.json`, freshness ghi `target/sources.json`. Xem [bảng đường dẫn artifact](airflow.md#5-assets-logs-và-artifacts).
 
 Liệt kê task reports và Cosmos summaries từ image runtime:
 

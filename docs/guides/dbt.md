@@ -11,7 +11,7 @@ dbt đọc SQL/Jinja trong repo, sắp dependency bằng `source()`/`ref()`, g�
 | Nguồn | `raw` | 6 bảng do ingestion quản lý |
 | Bronze | `public_bronze` | 6 views ánh xạ nguồn |
 | Silver | `public_silver` | 12 views + bảng incremental `silver_user_event_tracking` |
-| Gold | `public_gold` | 12 tables phục vụ dashboard |
+| Gold | `public_candidate_<hash>` → `public_gold` | Runtime mới dựng 12 bảng ứng viên rồi công bố sau đối soát. Fixture dùng `public_gold` trực tiếp |
 
 Source hiện có **31 model, 47 data tests, 6 sources và 1 exposure**. Repo pin **dbt Core 1.12.3** và **dbt-postgres 1.11.0**. `dbt source freshness` đo timestamp mới nhất trong bảng event Raw đã nạp. Ngưỡng cảnh báo là 24 giờ, ngưỡng lỗi là 48 giờ.
 
@@ -24,7 +24,7 @@ Source hiện có **31 model, 47 data tests, 6 sources và 1 exposure**. Repo pi
 | `exposures:` trong YAML | Khai báo ứng dụng/dashboard nào sử dụng các model | Ghi lineage của Streamlit và chọn upstream cần run/test/build |
 | `dbt docs generate` / `dbt docs serve` | Sinh/mở tài liệu catalog và lineage, gồm exposure | Học model và xem dashboard phụ thuộc bảng nào |
 
-`build` còn hỗ trợ seeds/snapshots, hiện repo chưa dùng. DAG Cosmos chạy model riêng, rồi chạy data tests một lượt. Lệnh `dbt build` vẫn là cách kiểm toàn graph trong fixture và recovery. [Command reference](https://docs.getdbt.com/reference/dbt-commands), [dbt build](https://docs.getdbt.com/reference/commands/build), [source freshness](https://docs.getdbt.com/reference/commands/source).
+DAG chạy theo tầng hoặc theo model tùy manifest, sau đó chạy data tests một lượt. Fixture và recovery dùng `dbt build` toàn graph. [Command reference](https://docs.getdbt.com/reference/dbt-commands) · [dbt build](https://docs.getdbt.com/reference/commands/build) · [source freshness](https://docs.getdbt.com/reference/commands/source).
 
 Source cấu hình chuẩn: [`dbt_project.yml`](../../dbt/dbt_project.yml), [`profiles.yml`](../../dbt/profiles.yml), [`sources.yml`](../../dbt/models/sources.yml), [`model_tests.yml`](../../dbt/models/model_tests.yml) và [`dbt/tests/`](../../dbt/tests). Repo chưa dùng package dbt bên ngoài nên không cần bước `dbt deps`.
 
@@ -34,12 +34,12 @@ Sau khi [Docker stack](docker.md) đã được dựng:
 
 1. Mở [Airflow](http://localhost:8080), chọn `laplaptech_pipeline`.
 2. Trigger với `full_refresh=false` cho lượt thường; dùng `true` khi cần rebuild Silver incremental từ raw.
-3. Theo dõi `ingest → freshness → transform → dbt_tests → collect_dbt_results → reconcile`. Manifest có `lap_layer_runs` chọn ba task Bronze, Silver, Gold. Release cũ giữ task riêng từng model. Lệnh `dbt build` vẫn dùng cho fixture, recovery và chế độ legacy.
+3. Với [manifest chạy theo tầng](../plans/cosmos.md), theo dõi Bronze → Silver → Gold ứng viên → `dbt_tests` → `collect_dbt_results` → `reconcile` sau ingest và freshness.
 4. Mở log task để tìm đường dẫn artifacts, rồi xem dashboard.
 
-Airflow gọi `run_airflow_stage.py` cho ingest, freshness và reconcile. Task model và data test gọi `run_cosmos.py` để đối chiếu SHA của manifest, xác nhận đích warehouse và ghi output theo run/task/attempt. `collect_dbt_results` đọc các artifact đó để xác nhận đủ kết quả trước reconcile. [Stage entrypoint](../../scripts/run_airflow_stage.py) · [Cosmos entrypoint](../../scripts/run_cosmos.py).
+Airflow gọi [run_airflow_stage.py](../../scripts/run_airflow_stage.py) cho ingest, freshness và reconcile. Các tầng, data test và collector gọi [run_cosmos.py](../../scripts/run_cosmos.py). Kiểm `cosmos-summary.json` của đúng release và run, tránh dùng lại kết quả downstream trước lần retry.
 
-Sửa SQL/model trong repo **chưa thay code trong image task**. Chạy lại bootstrap theo [Docker guide](docker.md) để rebuild/cập nhật an toàn, sau đó trigger run mới. Sửa DAG Python thì chờ DAG processor parse, không cần rebuild runtime.
+Khi sửa SQL hoặc runtime, [phát hành image cùng manifest](../plans/cosmos.md#1-chuẩn-bị-và-phát-hành-runtime) trước khi chạy run mới. Nếu chỉ sửa DAG Python, chờ DAG processor parse và kiểm tra Graph.
 
 ## 3. Chạy từng stage bằng Docker
 
@@ -77,13 +77,13 @@ Nếu cần rebuild toàn bộ incremental model, dùng `Invoke-DbtStage build -
 
 `--full-refresh` của dbt chỉ xử lý raw hiện có; nó không extract lại mọi event ClickHouse hoặc tự sửa dữ liệu nằm ngoài raw. Backfill xem [ingestion](ingestion.md).
 
-Trong runtime mới, `build` ghi Gold vào schema riêng theo run. `reconcile` kiểm tra đủ 31 model, 47 test, đối chiếu event và KPI trước khi cập nhật 12 bảng phục vụ trong một giao dịch. Dùng cùng run ID cho các stage. Khi thay đổi tên hoặc kiểu cột, rà migration trước khi rebuild. Silver bỏ qua dòng giống hệt trong lookback bằng `EXCEPT` và giữ lại ID trùng trong cửa sổ để dbt sửa.
+Runtime mới đặt `LAP_GOLD_SCHEMA` cho từng run. `build` thủ công từ Raw cũng đăng ký run cần công bố, vì thế chỉ thực hiện khi không còn writer khác. Dùng cùng `PIPELINE_RUN_ID` xuyên suốt. `reconcile` kiểm đủ 31 model và 47 test, đối soát ứng viên và kiểm schema trước khi giao dịch cập nhật 12 bảng phục vụ được commit.
 
 ## 4. Dùng dbt CLI trên máy để học và sửa model
 
 Lệnh dbt trực tiếp bỏ qua bước công bố của runtime. Chỉ thử lệnh ghi trên DB cô lập. Không dùng `dbt run/build` trực tiếp trên warehouse chia sẻ.
 
-Cách này phục vụ parse, chọn model, debug kết nối hoặc tạo tài liệu. Chạy từ **root repo** trong PowerShell. Cần Python 3.13; bước Docker setup và root `.env` đã hoàn tất.
+Thực hiện từ **root repo** trong terminal PowerShell riêng với Python 3.13. Nếu đã có `.venv`, dùng lại môi trường đó. Trước khi truy vấn dữ liệu hoặc chạy model, dựng [container test và fixture ở mục 3–4](testing.md#3-chuẩn-bị-python-và-postgresql-test-riêng).
 
 ```powershell
 if (-not (Test-Path -LiteralPath '.venv/Scripts/python.exe')) {
@@ -94,9 +94,19 @@ $python = '.\.venv\Scripts\python.exe'
 & $python -m pip check
 ```
 
-`profiles.yml` lấy cấu hình qua `env_var`. Các ví dụ dùng python-dotenv `--override` để nạp root `.env`. Với warehouse Docker mặc định, đặt `POSTGRES_HOST=127.0.0.1`, `POSTGRES_PORT=55434`, `POSTGRES_USER=laplaptech_pipeline`, `POSTGRES_DATABASE=laplaptech_pipeline_dev` và `POSTGRES_SSLMODE=prefer`. Điền `POSTGRES_PASSWORD` bằng giá trị `LAPLAPTECH_PIPELINE_PASSWORD` trong `.env` của platform. Bootstrap cấp login nhưng bạn cần tự điền mật khẩu cho CLI trên host. Task Docker kết nối qua `warehouse-laplaptech:5432`. [Thông tin kết nối](docker.md#thành-phần-và-cổng-kết-nối).
+[Profile](../../dbt/profiles.yml) lấy thông tin từ biến môi trường. Ví dụ dưới đây dùng đúng cổng, database và mật khẩu mẫu của container test. Không nạp `.env` của warehouse vận hành. Đóng terminal sau khi thử xong.
 
-Tạo vùng artifacts riêng cho phiên học này:
+```powershell
+$env:POSTGRES_HOST = '127.0.0.1'
+$env:POSTGRES_PORT = '55435'
+$env:POSTGRES_DATABASE = 'laplaptech_pipeline_test'
+$env:POSTGRES_USER = 'postgres'
+$env:POSTGRES_PASSWORD = 'local_test_only'
+$env:POSTGRES_SSLMODE = 'prefer'
+$env:LAP_GOLD_SCHEMA = 'gold'
+```
+
+Tạo thư mục artifact riêng cho phiên này.
 
 ```powershell
 $dbt = '.\.venv\Scripts\dbt.exe'
@@ -106,45 +116,45 @@ $dbtArgs = @(
     '--target-path', (Join-Path $output 'target'),
     '--log-path', (Join-Path $output 'logs')
 )
-& $python -m dotenv -f .env run --override -- $dbt parse @dbtArgs
-& $python -m dotenv -f .env run --override -- $dbt list --resource-type model --output name @dbtArgs
-& $python -m dotenv -f .env run --override -- $dbt debug --project-dir dbt --profiles-dir dbt --log-path (Join-Path $output 'logs')
+& $dbt parse @dbtArgs
+& $dbt list --resource-type model --output name @dbtArgs
+& $dbt debug --project-dir dbt --profiles-dir dbt --log-path (Join-Path $output 'logs')
 ```
 
 **Checkpoint:** parse/list nhận đúng 31 model; debug kiểm tra profile và kết nối. Parse thành công chưa chứng minh SQL/model đã chạy trên dữ liệu.
 
-Khi muốn build từ host, pause DAG và đợi hết active runs như mục 3. Chạy từng lệnh và chỉ tiếp tục khi lệnh trước thành công:
+Sau khi `dbt debug` xác nhận đúng `127.0.0.1:55435/laplaptech_pipeline_test`, có thể kiểm tra freshness và build trên fixture. Dừng nếu target khác hoặc bước trước thất bại.
 
 ```powershell
-& $python -m dotenv -f .env run --override -- $dbt source freshness @dbtArgs
+& $dbt source freshness @dbtArgs
 if ($LASTEXITCODE -ne 0) { throw 'Freshness failed; inspect sources.json before build.' }
-& $python -m dotenv -f .env run --override -- $dbt build @dbtArgs
+& $dbt build @dbtArgs
 ```
 
-Đây là writer thủ công vào warehouse đang dùng. Thử fixture hoặc thay đổi có thể phá dữ liệu phải chạy trên database test riêng theo [testing](testing.md), không đổi target fixture thành warehouse active.
+Fixture ghi trực tiếp vào `public_gold` trong DB test. Trên warehouse dùng chung, theo [luồng Airflow](#2-chạy-thường-ngày-qua-airflow) hoặc [runtime Docker](#3-chạy-từng-stage-bằng-docker) để giữ bước công bố có kiểm tra.
 
 ## 5. Chọn model, rebuild và chạy test riêng
 
-Các ví dụ dưới đây dùng biến CLI của mục 4, với cùng yêu cầu pause/writer isolation khi build:
+Tiếp tục trong terminal fixture đã kiểm target ở mục 4.
 
 ```powershell
 # Khi phát triển: chạy một model, rồi kiểm tra dữ liệu của model đó.
-& $python -m dotenv -f .env run --override -- $dbt run --select gold_brand_interest @dbtArgs
+& $dbt run --select gold_brand_interest @dbtArgs
 if ($LASTEXITCODE -ne 0) { throw 'Model run failed; inspect dbt logs before testing.' }
-& $python -m dotenv -f .env run --override -- $dbt test --select gold_brand_interest @dbtArgs
+& $dbt test --select gold_brand_interest @dbtArgs
 ```
 
 `run` chỉ chạy model đã chọn; upstream phải tồn tại. Dùng `+gold_brand_interest` khi cần chọn thêm ancestors. Hai lệnh trên giúp học riêng từng bước; khi nghiệm thu dùng `build` để model/tests tuân cùng dependency graph:
 
 ```powershell
 # Xem tập model trước khi chạy: dấu + phía sau lấy downstream.
-& $python -m dotenv -f .env run --override -- $dbt list --select 'silver_user_event_tracking+' --resource-type model @dbtArgs
+& $dbt list --select 'silver_user_event_tracking+' --resource-type model @dbtArgs
 
 # Rebuild Silver event và các nhánh downstream từ raw hiện có.
-& $python -m dotenv -f .env run --override -- $dbt build --full-refresh --select 'silver_user_event_tracking+' @dbtArgs
+& $dbt build --full-refresh --select 'silver_user_event_tracking+' @dbtArgs
 
 # Sau khi sửa một invariant, chạy riêng test để điều tra.
-& $python -m dotenv -f .env run --override -- $dbt test --select assert_daily_event_counts @dbtArgs
+& $dbt test --select assert_daily_event_counts @dbtArgs
 ```
 
 `model+` chọn model và descendants; `+model` chọn model và ancestors. Build chọn một nhánh không phải nghiệm thu toàn pipeline. Không cần chạy lại toàn bộ `dbt test` ngay sau một full `dbt build` đã pass, vì build đã chạy data tests. [Graph selection](https://docs.getdbt.com/reference/node-selection/graph-operators).
@@ -156,8 +166,8 @@ Ngày/tháng nghiệp vụ dùng `Asia/Ho_Chi_Minh` qua [`business_time.sql`](..
 Từ phiên CLI mục 4, với database đã có raw/models:
 
 ```powershell
-& $python -m dotenv -f .env run --override -- $dbt docs generate @dbtArgs
-& $python -m dotenv -f .env run --override -- $dbt docs serve --host 127.0.0.1 --port 8081 --no-browser @dbtArgs
+& $dbt docs generate @dbtArgs
+& $dbt docs serve --host 127.0.0.1 --port 8081 --no-browser @dbtArgs
 ```
 
 Mở [localhost:8081](http://localhost:8081) để xem lineage/catalog; `Ctrl+C` dừng docs server. Generate tạo tài liệu, không thay lượt build/test. [dbt docs](https://docs.getdbt.com/reference/commands/cmd-docs).
@@ -183,16 +193,16 @@ Exposure mô tả sản phẩm ở cuối lineage. Project có **`laplaptech_ana
 Sau khi có các biến CLI của mục 4, liệt kê exposure và model upstream mà không chạy SQL model:
 
 ```powershell
-& $python -m dotenv -f .env run --override -- $dbt list --resource-type exposure --output name @dbtArgs
-& $python -m dotenv -f .env run --override -- $dbt list --select '+exposure:laplaptech_analytics_dashboard' --resource-type model --output name @dbtArgs
+& $dbt list --resource-type exposure --output name @dbtArgs
+& $dbt list --select '+exposure:laplaptech_analytics_dashboard' --resource-type model --output name @dbtArgs
 ```
 
 **Checkpoint:** lệnh đầu thấy `laplaptech_analytics_dashboard`; lệnh sau hiện chọn **29 model upstream, gồm đủ 12 Gold**. Dấu `+` phía trước lấy upstream. Hai Silver model chưa có Gold downstream không tự được chọn chỉ vì cùng project. Đây là kết quả kiểm tra selector, chưa chạy SQL/build hay xác nhận các bảng đã tồn tại.
 
-Khi chủ động build nhánh phục vụ dashboard, vẫn pause DAG/đợi hết active runs trước:
+Chỉ build nhánh dashboard sau khi xác nhận đang kết nối DB fixture theo mục 4.
 
 ```powershell
-& $python -m dotenv -f .env run --override -- $dbt build --select '+exposure:laplaptech_analytics_dashboard' @dbtArgs
+& $dbt build --select '+exposure:laplaptech_analytics_dashboard' @dbtArgs
 ```
 
 Lệnh trên build/test **các dependency được chọn**. Exposure không tạo table/view, không mở Streamlit, không lập lịch và không tự kiểm tra dashboard có hoạt động hay không; không có lệnh `dbt exposure` để chạy dashboard. Mở docs ở mục 6 để xem exposure trong lineage; chạy AppTest/verifier theo [testing guide](testing.md) để kiểm tra ứng dụng thực tế. Khi app dùng thêm/bớt Gold model, cập nhật cả `depends_on` để tài liệu khớp query thật. [Hướng dẫn exposures của dbt](https://docs.getdbt.com/docs/build/exposures).
@@ -201,10 +211,10 @@ Lệnh trên build/test **các dependency được chọn**. Exposure không t�
 
 | Lỗi | Cách kiểm tra |
 |---|---|
-| Thiếu env variable hoặc profile sai | Dùng đúng `--project-dir dbt --profiles-dir dbt` và nạp đúng `.env`; `dbt debug` để xác nhận |
-| Connection refused | Docker Engine/warehouse phải chạy; host dùng 55434, container dùng service 5432 |
-| `relation raw... does not exist` | Chạy ingestion qua Airflow trước; dbt không tạo nguồn raw |
+| Thiếu biến hoặc sai profile | Kiểm `--project-dir dbt`, `--profiles-dir dbt` và các biến của mục 4 bằng `dbt debug` |
+| Connection refused | Kiểm container test và cổng 55435 khi chạy ví dụ CLI. Warehouse của Airflow có endpoint riêng |
+| `relation raw... does not exist` | Dựng dữ liệu fixture theo [hướng dẫn test](testing.md#4-fixture-full-build-replay-và-python-tests) trước khi chạy SQL |
 | Freshness error | Mở `sources.json`, đối chiếu timestamp nguồn; không bỏ kiểm tra để làm run xanh |
 | Model/test lỗi và downstream `SKIP` | Sửa resource lỗi đầu tiên; đọc `run_results.json`/`dbt.log`, rồi chạy lại phạm vi cần thiết |
-| Sửa SQL nhưng task vẫn chạy code cũ | Rebuild runtime bằng bootstrap; DAG mount không tự mount toàn bộ code dbt |
+| Sửa SQL nhưng task vẫn chạy code cũ | Đối chiếu tag runtime và SHA manifest theo [hướng dẫn phát hành](../plans/cosmos.md). DAG mount không tự cập nhật code dbt |
 | Backfill raw xong nhưng Silver chưa đổi | Dữ liệu có thể ngoài lookback incremental; rebuild nhánh cần thiết và đối soát theo ingestion guide |

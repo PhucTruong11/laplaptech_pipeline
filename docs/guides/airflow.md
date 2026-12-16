@@ -67,15 +67,17 @@ Mỗi run ID phải khác nhau. Khi lịch được bật lại hoặc scheduler
 
 ## 4. Đọc DAG theo ý nghĩa vận hành
 
+Luồng dưới đây áp dụng khi manifest có `lap_layer_runs`. Nếu Graph hiển thị 36 hoặc 4 task, đối chiếu [mode và release](../plans/cosmos.md) trước khi chọn task để chạy lại.
+
 ```text
 ingest → freshness → transform_bronze → transform_silver → transform_gold → dbt_tests → collect_dbt_results → reconcile
 ```
 
 | Task | Công việc | Timeout / retry |
 |---|---|---|
-| `ingest` | 5 snapshot atomic theo bảng + event dedup/upsert | 45 phút; retry 1 lần sau 2 phút |
+| `ingest` | 5 snapshot riêng và một giao dịch COPY cho toàn bộ các block event | 45 phút, retry 1 lần sau 2 phút |
 | `freshness` | `dbt source freshness` | 5 phút; không retry; warn 24 giờ/error 48 giờ |
-| `transform` | Một lệnh dbt cho mỗi tầng, lần lượt 6/13/12 model | Mỗi tầng 30 phút; retry 1 lần sau 2 phút |
+| `transform_bronze`, `transform_silver`, `transform_gold` | Một lệnh dbt mỗi tầng, lần lượt 6/13/12 model | Mỗi tầng 30 phút, retry 1 lần sau 2 phút |
 | `dbt_tests` và `collect_dbt_results` | Chạy 47 data test rồi kiểm artifact của từng model/test | Mỗi task 30 phút; không retry tự động |
 | `reconcile` | Kiểm ID, phiên, thời gian, pageview, tổng ngày rồi công bố 12 bảng trong một transaction | 10 phút; không retry |
 
@@ -85,9 +87,9 @@ Lịch là **07:00 và 19:00**, timezone `Asia/Ho_Chi_Minh`, với hai cron `0 7
 
 Factory `pipeline_stage` dùng `BudgetDockerOperator`, image của release Cosmos, UID 10001. RAM/CPU/slot theo stage lấy từ policy dùng chung: ingest 2048 MiB/2 CPU/4 slot, freshness và reconcile 512 MiB/1 CPU/1 slot, build 1024 MiB/1 CPU/2 slot. Xem [quản lý tài nguyên](resources.md) để thêm project hoặc thay ngân sách. Config volume chỉ đọc; artifact volume cho phép ghi. `mount_tmp_dir=False` tránh cố mount đường dẫn tạm của scheduler vào sibling container. Dataset không truyền qua XCom.
 
-`full_refresh=true` thêm `--full-refresh` vào lệnh chạy model. Silver incremental được xây lại từ Raw hiện có; ingestion vẫn theo snapshot và lookback.
+`full_refresh=true` truyền `--full-refresh` cho các tầng dbt. Silver incremental được dựng lại từ Raw hiện có. Ingestion vẫn dùng snapshot và lookback.
 
-Nếu ingest/freshness fail, build bị chặn; build fail thì reconcile không chạy. Retry/Clear không rollback những bảng đã commit. Với manifest mới, Gold nằm ở `public_candidate_<hash>` tới khi reconcile thành công. Nếu lỗi, giữ nguyên Gold đã công bố. Khi chạy lại một tầng, chạy lại cả downstream theo thứ tự. Nếu đã có ingestion mới, tạo run mới. Chỉ dọn schema ứng viên lỗi sau khi xác minh run đã kết thúc và không cần retry.
+Nếu ingest hoặc freshness thất bại, các tầng transform không chạy. Lỗi build/test chặn công bố Gold. Với runtime mới, các bảng ứng viên nằm ở `public_candidate_<hash>` tới khi công bố thành công. Retry không đảo ngược dữ liệu Raw hay Silver đã commit. Xem [cách chọn phạm vi Clear và xử lý run bị thay thế](../plans/cosmos.md#2-đọc-graph-và-retry).
 
 ## 5. Assets, logs và artifacts
 
@@ -105,7 +107,7 @@ Mỗi run có thư mục `/artifacts/<sha256(run_id)[:20]>/` trên volume artifa
 | Task | Đường dẫn trong thư mục run |
 |---|---|
 | `ingest`, `freshness`, `reconcile` | `<stage>/attempt-<try>-<uuid>/report.json`. Freshness còn có `target/sources.json`. |
-| Tầng dbt | `cosmos/<layer>/attempt-<try>-<uuid>/report.json` và `target/run_results.json` trong attempt đó |
+| Tầng dbt | `cosmos/<layer>/attempt-<try>-<uuid>/report.json` cùng `target/run_results.json`. Với manifest cũ, `<layer>` được thay bằng ID model |
 | `dbt_tests` | `cosmos/tests/attempt-<try>-<uuid>/report.json` và `target/run_results.json` trong attempt đó |
 | `collect_dbt_results` | `cosmos-summary.json` sau khi xác nhận model/test của đúng release và run |
 | `build` ở chế độ legacy | `build/attempt-<try>-<uuid>/report.json` cùng `target/manifest.json` và `target/run_results.json` |
@@ -160,21 +162,7 @@ Nâng Airflow cần pin core/provider/Python tương thích, pause/đợi active
 
 ## 8. Có cần thêm DAG, task theo tầng hoặc Assets?
 
-Giữ một DAG vận hành hằng ngày cho luồng hiện tại:
-
-```mermaid
----
-config:
-  look: classic
----
-flowchart LR
-    I[ingest: ClickHouse vào raw] --> F[freshness]
-    F --> B[Cosmos model tasks và tests]
-    B --> R[reconcile raw đến Gold]
-    B -.-> M[31 model theo dependency thực tế]
-    I -.-> A1[Raw Asset]
-    R -.-> A2[Validated Gold Asset]
-```
+Xem [sơ đồ DAG và hai Asset](../architecture/data_flow.md#14-dag-lịch-dependency-retry-và-assets). Giữ một DAG cho lịch hằng ngày và chọn phạm vi mở rộng theo nhu cầu dưới đây.
 
 | Ý tưởng | Quyết định hiện tại | Điều kiện để mở rộng |
 |---|---|---|

@@ -79,10 +79,11 @@ Fixture runner không đọc ClickHouse: nó thay source client bằng dữ li�
 ```powershell
 $env:TEST_DATABASE_URL = $env:DEV_DATABASE_URL
 $env:DASHBOARD_TEST_DATABASE_URL = $env:DEV_DATABASE_URL
+$env:PIPELINE_FIXTURE_URL = $env:DEV_DATABASE_URL
 & $python -m unittest discover -s tests -v
 ```
 
-**Checkpoint:** không có failure/error. Report kiểm chứng ngày 20/10/2026 ghi **43/43 Python tests pass**, gồm target guards, PostgreSQL rollback/replay/concurrency, bootstrap coordination và dashboard AppTest. Số test có thể tăng khi code thay đổi; đọc tổng kết thực tế của lượt vừa chạy.
+**Checkpoint** · Xem cả số lỗi và số test bị bỏ qua. Trong [lần đo ngày 16/12/2026](../validation/streaming-replay-2026-12-16.md), 77/77 test Python đạt trên PostgreSQL riêng. Nếu thiếu các URL test, kết quả `OK` có thể bao gồm test bị bỏ qua.
 
 Không đặt `DEV_DATABASE_URL` thành warehouse active `laplaptech_pipeline_dev`: runner chặn trước kết nối/ghi. Fixture và `--reset-fixture` chỉ chấp nhận `laplaptech_pipeline_test`; cờ reset xóa/recreate bốn schema fixture nên chỉ dùng khi chủ động reset database test đó. Runner nguồn ClickHouse chỉ cho test hoặc `laplaptech_pipeline_dev_live` riêng, không phải đường cập nhật warehouse đang dùng.
 
@@ -97,9 +98,11 @@ Giữ cùng môi trường Python của mục 3:
 & $python -m unittest discover -s tests -p test_dev_pipeline_guard.py -v
 & $python -m unittest discover -s tests -p test_bootstrap.py -v
 & $python -m unittest discover -s tests -p test_resource_policy.py -v
+# Sau khi dựng fixture và đặt PIPELINE_FIXTURE_URL theo mục 4
+& $python -m unittest discover -s tests -p test_publication.py -v
 ```
 
-Guard tests không kết nối warehouse thật. Bootstrap tests dùng Docker giả trong thư mục temp; cần PowerShell và sẽ skip nếu máy không có PowerShell. Không có `TEST_DATABASE_URL`, PostgreSQL integration tests skip; không có fixture Gold/`DASHBOARD_TEST_DATABASE_URL`, hai AppTest fixture skip. Vì vậy chỉ chạy unit tests không thay thế bước full regression ở mục 4.
+Các test bootstrap dùng Docker giả và có thể bị bỏ qua khi thiếu PowerShell. `TEST_DATABASE_URL` dùng cho test tích hợp PostgreSQL. `PIPELINE_FIXTURE_URL` và `DASHBOARD_TEST_DATABASE_URL` cần Gold fixture đã dựng ở mục 4 để chạy thử lỗi công bố và AppTest. Khi chỉ chạy unit test, ghi rõ số ca bị bỏ qua.
 
 ## 6. CI kiểm tra gì?
 
@@ -108,7 +111,7 @@ Workflow duy nhất [`validate.yml`](../../.github/workflows/validate.yml) chạ
 1. Cài Python 3.13 và requirements lock, kiểm tra dependency và compile Python.
 2. Chạy unit/guard và integration tests trên PostgreSQL service test riêng.
 3. dbt parse bằng cấu hình giả; chưa kết luận dữ liệu từ parse.
-4. Fixture full build/replay, sau đó dashboard AppTest trên Gold fixture.
+4. Chạy fixture full build và replay, sau đó [kiểm tra publication](../../tests/test_publication.py) và dashboard AppTest trên Gold fixture.
 5. Upload report, manifest, run results và freshness artifacts đã sinh.
 
 CI không cần ClickHouse/Neon secrets và không cập nhật warehouse local. Khi Docker/laptop tắt, CI không chạy ETL thay Airflow.
@@ -119,7 +122,7 @@ Sau khi đã giữ report cần thiết, dừng **đúng container test do phiê
 
 ```powershell
 docker stop $testContainer
-Remove-Item Env:DEV_DATABASE_URL, Env:TEST_DATABASE_URL, Env:DASHBOARD_TEST_DATABASE_URL -ErrorAction SilentlyContinue
+Remove-Item Env:DEV_DATABASE_URL, Env:TEST_DATABASE_URL, Env:PIPELINE_FIXTURE_URL, Env:DASHBOARD_TEST_DATABASE_URL -ErrorAction SilentlyContinue
 ```
 
 `--rm` đã đặt lúc tạo container nên Docker tự xóa container test sau khi dừng. Warehouse/metadata/config/artifact volumes của Airflow giữ nguyên. Không dùng `docker system prune` hoặc `compose down -v` để dọn một phiên test.
@@ -128,7 +131,15 @@ Lỗi connection refused: kiểm tra readiness/cổng; `28P01`: nhập đúng cr
 
 ## 8. Báo cáo kiểm chứng theo ngày
 
-Repo giữ hai report tham khảo: [system check](../validation/system_check_2026-10-20.json) và [regression](../validation/regression_check_2026-10-20.json). Đây là ảnh chụp kiểm chứng theo ngày, **không phải trạng thái hiện tại**. Report thao tác máy cá nhân như migration/cutover hoặc restart Docker được giữ local, không thuộc tài liệu chạy của repo public.
+Mỗi báo cáo gắn với một phiên bản và dữ liệu cụ thể. Chọn theo câu hỏi cần kiểm tra.
+
+| Câu hỏi | Bằng chứng ngày 16/12/2026 |
+|---|---|
+| Đúng dữ liệu khi replay, sửa ID trùng, lệch schema hay lỗi giữa chừng? | [Fixture và các ca lỗi](../validation/pipeline-quality-2026-12-16.md) |
+| Gom 31 task model thành 3 tầng tác động thế nào tới DAG? | [ClickHouse đợt 1](../validation/clickhouse-live-2026-12-16.md) · `88400db` → `30b7c24` |
+| Streaming giảm RAM bao nhiêu, có đánh đổi khi dựng index, rollback Gold có an toàn? | [ClickHouse đợt 2](../validation/streaming-replay-2026-12-16.md) · `30b7c24` → `3950509` |
+
+Mốc giữa được đo lại. Không cộng tỷ lệ cải thiện giữa hai đợt. Các báo cáo cũ gồm [system check](../validation/system_check_2026-10-20.json) và [regression](../validation/regression_check_2026-10-20.json) ngày 20/10/2026.
 
 [Functional check 29/10/2026](../validation/functional_check_2026-10-29.json) ghi 60 Python tests, fixture build/replay, 15 quan sát late-data và kiểm lịch 07:00/19:00. Report phân biệt hành vi được hỗ trợ với giới hạn đã tái hiện; không phải benchmark throughput hoặc chứng nhận mọi late event đều được bắt.
 
@@ -147,7 +158,7 @@ $assessmentOutput = Join-Path (Get-Location).Path ('scratch/late-data-' + [DateT
 & $python -m scripts.assess_late_data --reset-fixture --output $assessmentOutput
 ```
 
-Output phải là thư mục chưa tồn tại. Xem `report.json`, các `builds`/`cases` và artifacts dbt. Fixture thử biên 2 giờ, khoảng `[start,end)`, recovery đầy đủ, correction, replay, version cũ/xung đột và cấu hình chung 3 giờ. Case 3 giờ phải đưa event 2 giờ 30 phút tới Gold qua build incremental. Có thêm event client-time cũ một ngày nhưng server-received time mới. Kiểm cả phiên bản vật lý khi replay, sửa ID trùng trong cửa sổ và dừng khi lệch cột. Sau khi build fixture chuẩn, đặt `PIPELINE_FIXTURE_URL` bằng URL database test và chạy `python -m unittest discover -s tests -p test_publication.py -v` để thử rollback và retry.
+Đọc `report.json`, `builds` và `cases` để phân biệt replay không ghi lại, sửa ID trùng, lệch cột và phục hồi. Đợt 16/12/2026 có 18 tình huống, 15 được hỗ trợ. Ba giới hạn gồm event ngoài lookback, chỉ backfill Raw rồi chạy incremental Silver và event hợp lệ chuyển thành thiếu tên hoặc phiên. Bài thử cần thư mục output mới. Nếu muốn chạy lại test publication, dựng lại fixture chuẩn theo mục 4.
 
 **Ý nghĩa kết quả:** `supported` là hành vi đã đạt; `limitation_confirmed` là giới hạn cửa sổ đã tái hiện; `limitation_detected_by_test` là chênh lệch được dbt tests phát hiện. Một số build cố ý phải fail `assert_raw_to_silver`, rồi full-refresh phục hồi. Script exit 0 với `completed_with_known_limitations` chỉ xác nhận quan sát khớp đặc tả hiện tại, không có nghĩa mọi ca đều được xử lý tự động.
 
