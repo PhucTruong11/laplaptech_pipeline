@@ -1,4 +1,5 @@
 """Small deterministic source contract with midnight, duplicate and fanout cases."""
+from contextlib import contextmanager
 from datetime import datetime, time, timedelta
 import json
 import re
@@ -76,5 +77,19 @@ class FixtureClickHouse:
             frame = frame[(frame.event_received_on_server_timestamp >= params['start']) &
                           (frame.event_received_on_server_timestamp < params['end'])]
         return SimpleNamespace(column_names=frame.columns.tolist(), result_rows=list(frame.itertuples(index=False, name=None)))
+
+    @contextmanager
+    def query_row_block_stream(self, query, parameters, settings):
+        result = self.query(query, parameters)
+        result.column_types = None
+
+        class Blocks:
+            source = result
+
+            def __iter__(self):
+                size = min(5, settings['max_block_size'])
+                for offset in range(0, len(result.result_rows), size):
+                    yield result.result_rows[offset:offset + size]
+        yield Blocks()
 
     def close(self): pass

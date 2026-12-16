@@ -173,8 +173,9 @@ print(json.dumps({'stages':stages,'cosmos':cosmos}))
             budget_checks.append(('build', row))
             if 'attempt' in row:
                 tries[row['task_id']] = row['attempt']
-        if len(expected_tasks) != 36:
-            raise RuntimeError('Expected the 36 distinct tasks of the Cosmos pipeline')
+        grouped = set(cosmos['models']) == {'bronze', 'silver', 'gold'}
+        if len(expected_tasks) != (8 if grouped else 36) or cosmos['model_count'] != 31:
+            raise RuntimeError('Unexpected Cosmos task or model inventory')
     if tasks is not None:
         actual = {t['task_id']: t['try_number'] for t in tasks if t['state'] == 'success'}
         if set(actual) != expected_tasks or any(actual[task] != attempt for task, attempt in tries.items()):

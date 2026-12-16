@@ -38,14 +38,24 @@ def get_engine():
 
 
 @st.cache_data(ttl=300)
-def load_gold(name: str) -> pd.DataFrame:
-    if name not in GOLD_NAMES:
+def load_gold(name: str | None = None) -> dict[str, pd.DataFrame] | pd.DataFrame:
+    # A named export remains complete. Cache the dashboard as one consistent snapshot.
+    if name is not None and name not in GOLD_NAMES:
         raise ValueError('Unknown Gold model')
     schema = os.getenv('GOLD_SCHEMA', 'public_gold')
     if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', schema):
         raise ValueError('Invalid Gold schema')
     with get_engine().connect() as conn:
-        return pd.read_sql(text(f'SELECT * FROM "{schema}"."{name}"'), conn)
+        conn.execute(text('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY'))
+        if name is not None:
+            return pd.read_sql(text(f'SELECT * FROM "{schema}"."{name}"'), conn)
+        frames = {}
+        for model in GOLD_NAMES:
+            query = f'SELECT * FROM "{schema}"."{model}"'
+            if model == 'gold_search_analytics':
+                query += ' ORDER BY search_volume DESC NULLS LAST, search_keyword COLLATE "C" ASC LIMIT 25'
+            frames[model] = pd.read_sql(text(query), conn)
+        return frames
 
 
 def filter_days(frame, start, end):

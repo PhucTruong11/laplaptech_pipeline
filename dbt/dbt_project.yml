@@ -16,6 +16,8 @@ clean-targets:
 
 models:
   laplaptech_pipeline:
+    +meta:
+      lap_layer_runs: true
     bronze:
       +materialized: view
       +schema: bronze
@@ -24,4 +26,4 @@ models:
       +schema: silver
     gold:
       +materialized: table
-      +schema: gold
+      +schema: "{{ env_var('LAP_GOLD_SCHEMA', 'gold') }}"

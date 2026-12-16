@@ -1,13 +1,13 @@
 # Vận hành Cosmos cho LapLapTech
 
-Cosmos 1.15.1 nằm trong image Airflow dùng chung và dựng dependency từ manifest của dbt. Scheduler gửi từng model tới runtime Docker qua `BudgetDockerOperator`. dbt và adapter PostgreSQL nằm trong runtime LapLapTech, còn SQL chạy trong warehouse.
+Với manifest có `lap_layer_runs`, DAG dùng `BudgetDockerOperator` chạy một lệnh dbt mỗi tầng. dbt xếp dependency trong tầng. Cosmos 1.15.1 vẫn dựng task từng model cho manifest cũ. dbt và adapter PostgreSQL nằm trong runtime LapLapTech, còn SQL chạy trong warehouse.
 
 ```text
-ingest → freshness → transform (31 model tasks) → dbt_tests (47 tests)
+ingest → freshness → transform_bronze → transform_silver → transform_gold → dbt_tests (47 tests)
        → collect_dbt_results → reconcile → validated Gold Asset
 ```
 
-DAG chính giữ ID `laplaptech_pipeline`, một active run, một active task và lịch 07:00 / 19:00 giờ Việt Nam. Các model và báo cáo dùng ngân sách stage `build`. Các data test chạy sau toàn bộ graph, nên model đã materialize có thể tồn tại dù test về sau thất bại. Collector và reconcile đều phải đạt trước khi phát Gold Asset. Dashboard hiện có thể đọc các bảng giữa chừng vì Gold vẫn chưa publish trong một transaction chung.
+DAG chính giữ ID `laplaptech_pipeline`, một active run, một active task và lịch 07:00 / 19:00 giờ Việt Nam. Các model và báo cáo dùng ngân sách stage `build`. Các data test chạy sau toàn bộ graph, nên model đã materialize có thể tồn tại dù test về sau thất bại. Collector và reconcile đều phải đạt trước khi phát Gold Asset. Runtime mới chỉ ghi vào Gold phục vụ dashboard trong giao dịch cuối của reconcile.
 
 ## 1. Chuẩn bị và phát hành runtime
 
@@ -27,18 +27,18 @@ Manifest nằm ở `infra/laplaptech/dags/.cosmos/manifest.json` trong DAG bind 
 
 ## 2. Đọc graph và retry
 
-- Task như `transform.bronze_brand_run` gọi `dbt run` với selector FQN của đúng một model. Runtime kiểm `run_results.json` có đúng ID trong manifest và trạng thái `success`.
+- Các task mới chọn đường dẫn model từng tầng và so kết quả theo ID với manifest. Với manifest cũ, task như `transform.bronze_brand_run` gọi `dbt run` với selector FQN của đúng một model. Runtime kiểm `run_results.json` có đúng ID trong manifest và trạng thái `success`.
 - `dbt_tests` gọi `dbt test` sau tất cả model. Collector kiểm toàn bộ test ID của release, từ chối artifact khác release/run hoặc attempt mới nhất thất bại.
 - `reconcile` kiểm inventory và số liệu Raw → Gold; chỉ task cuối này phát Gold Asset cho DAG chính.
-- Lỗi tạm thời ở model có một lượt retry tự động. Nếu tự Clear sau khi sửa lỗi, chọn model lỗi và downstream bị ảnh hưởng, gồm tests, collector và reconcile. Khi có thay đổi SQL hoặc manifest, phát hành release mới rồi chạy run mới. Giữ SQL và trạng thái upstream đúng phiên bản khi retry.
+- Lỗi tạm thời ở tầng có một lượt retry tự động. Nếu tự Clear sau khi sửa lỗi, chọn cả tầng lỗi và mọi tầng sau nó, gồm tests, collector và reconcile. Khi có thay đổi SQL hoặc manifest, phát hành release mới rồi chạy run mới. Giữ SQL và trạng thái upstream đúng phiên bản khi retry.
 
-Mỗi model dùng thư mục `/artifacts/<run-hash>/cosmos/<model-id>/attempt-...`. Global test dùng `cosmos/tests/`. Summary là `/artifacts/<run-hash>/cosmos-summary.json`, có số model/test và thông tin task attempts. Verifier còn đối chiếu attempt trong Airflow và cgroup với resource policy:
+Mỗi tầng dùng thư mục `/artifacts/<run-hash>/cosmos/<layer>/attempt-...`. Release cũ dùng ID model thay cho tên tầng. Global test dùng `cosmos/tests/`. Summary là `/artifacts/<run-hash>/cosmos-summary.json`, có số model/test và thông tin task attempts. Verifier còn đối chiếu attempt trong Airflow và cgroup với resource policy:
 
 ```powershell
 python scripts/verify_local_stack.py --run-pipeline --with-dashboard --output scratch/cosmos-verification.json
 ```
 
-Tham số `--run-pipeline` thực hiện một lượt thật; bỏ tham số đó nếu chỉ kiểm stack đang chạy. Số lượng checkpoint hiện tại là **36 Airflow task, 31 dbt model, 47 data test**. Các lượt trước chuyển sang Cosmos vẫn có artifact `build` theo định dạng cũ.
+Tham số `--run-pipeline` thực hiện một lượt thật; bỏ tham số đó nếu chỉ kiểm stack đang chạy. Số lượng checkpoint hiện tại là **8 Airflow task (36 với manifest cũ), 31 dbt model, 47 data test**. Các lượt trước chuyển sang Cosmos vẫn có artifact `build` theo định dạng cũ.
 
 ## 3. Trial và quay lại luồng cũ
 

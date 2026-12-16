@@ -1,7 +1,8 @@
 -- Grain: event ID + laptop ID. Tracking taxonomy includes select/add/sort actions
 -- and comparison pageviews; device_ids arrays are expanded without duplicate IDs.
 WITH eligible AS (
-    SELECT * FROM {{ ref('silver_user_event_tracking') }}
+    SELECT id, session_id, server_timestamp, device_id, device_ids_raw
+    FROM {{ ref('silver_user_event_tracking') }}
     WHERE event_name IN ('select_device_for_comparison', 'add_to_comparison',
         'comparison_chart_sort_selection', 'comparison_chart_geekbench_version_selection')
        OR (event_name = 'pageview' AND page_name = 'CompareDevice')

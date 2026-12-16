@@ -74,11 +74,11 @@ Các bước tạo PostgreSQL test riêng, fixture full build/replay, rollback/c
 | Đọc watermark lỗi | Kiểm tra kiểu cột, kết nối và lỗi đầu tiên; không đổi lỗi thành full extraction |
 | Schema snapshot đổi | So sánh tên cột nguồn/đích, thiết kế migration trước khi nạp lại |
 | Cùng ID/timestamp nhưng payload khác | Đối chiếu version nguồn; không chọn ngẫu nhiên một bản |
-| Task exit 137 / hết RAM | Đo volume nguồn/RAM; chunk insert không làm extraction thành streaming |
+| Task exit 137 / hết RAM | Kiểm tra đỉnh RAM của container, độ dài JSON mỗi block và kích thước năm snapshot |
 | Raw có event nhưng Silver thiếu sau backfill | Kiểm tra watermark riêng của Silver và rebuild nhánh cần thiết |
 
 Lookback hữu hạn không bắt mọi bản nguồn có timestamp quá cũ. Raw không lưu immutable history và chưa đồng bộ source delete bằng CDC. DAG chưa triển khai bounded historical replay. Xem [giới hạn và hướng nâng cấp](../architecture/data_flow.md).
 
 Các kết quả đã chạy được liệt kê theo ngày trong [testing guide](testing.md#8-báo-cáo-kiểm-chứng-theo-ngày); không dùng con số lịch sử làm trạng thái realtime.
 
-CLI trên host không chịu Docker cgroup hay pool Airflow. Với dữ liệu thật, ưu tiên task Docker theo [resource policy](resources.md); khi debug CLI cần drain writer và dành đủ RAM cho tiến trình host. Chunk insert không biến extraction DataFrame thành streaming.
+CLI trên host không chịu Docker cgroup hay pool Airflow. Với dữ liệu thật, ưu tiên task Docker theo [resource policy](resources.md); khi debug CLI cần drain writer và dành đủ RAM cho tiến trình host. Event được đọc theo block và COPY trong một giao dịch. Giới hạn 16.384 dòng mỗi block không giới hạn số byte. Năm bảng danh mục vẫn đọc nguyên bảng. Xem [kết quả đo trên ClickHouse](../validation/streaming-replay-2026-12-16.md).

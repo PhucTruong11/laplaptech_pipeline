@@ -13,6 +13,7 @@ from uuid import uuid4
 from dotenv import dotenv_values
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+from streamlit_app.constants import GOLD_NAMES
 from ingestion.settings import LOOKBACK_KEY, read_lookback_seconds
 
 
@@ -88,61 +89,182 @@ def stage_command(stage: str, output: Path, *, full_refresh: bool = False,
             '--log-path', str(output / 'logs')]
 
 
+def candidate_schema(run_id: str) -> str:
+    # dbt prefixes custom schemas with the target schema (public).
+    return 'candidate_' + hashlib.sha256(run_id.encode()).hexdigest()[:20]
+
+
 def reconcile_pipeline(env: dict[str, str]) -> dict:
-    """Read-only reconciliation independent of the transformation expressions."""
-    url = URL.create(
-        'postgresql+psycopg2', username=env['POSTGRES_USER'], password=env['POSTGRES_PASSWORD'],
-        host=env['POSTGRES_HOST'], port=int(env['POSTGRES_PORT']),
-        database=env['POSTGRES_DATABASE'], query={'sslmode': env['POSTGRES_SSLMODE']},
-    )
-    engine = create_engine(url, connect_args={'connect_timeout': 10})
+    """Read-only verifier for the currently published snapshot."""
+    engine = create_engine(warehouse_url(env), connect_args={'connect_timeout': 10},
+                           isolation_level='REPEATABLE READ')
     try:
         with engine.connect() as connection:
-            relations = connection.execute(text("""
-                SELECT table_schema, table_name FROM information_schema.tables
-                WHERE table_schema IN ('raw','public_bronze','public_silver','public_gold')
-                ORDER BY table_schema, table_name
-            """)).all()
-            expected = {'raw': 6, 'public_bronze': 6, 'public_silver': 13, 'public_gold': 12}
-            schema_counts = {schema: sum(s == schema for s, _ in relations) for schema in expected}
-            if schema_counts != expected:
-                raise RuntimeError(f'Unexpected model inventory: {schema_counts}')
-            quote = connection.dialect.identifier_preparer.quote_identifier
-            row_counts = {
-                f'{schema}.{name}': connection.execute(text(
-                    f'SELECT COUNT(*) FROM {quote(schema)}.{quote(name)}'
-                )).scalar_one() for schema, name in relations
-            }
-            duplicates = connection.execute(text("""
-                SELECT count(*) - count(DISTINCT id) FROM raw.user_event_tracking
-            """)).scalar_one()
-            expected_silver = connection.execute(text("""
-                SELECT count(*) FROM raw.user_event_tracking
-                WHERE event_name IS NOT NULL AND session_id IS NOT NULL
-            """)).scalar_one()
-            daily = connection.execute(text("""
-                SELECT count(*) FROM (
-                    SELECT (server_timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS day,
-                           count(*) AS events, count(DISTINCT session_id) AS sessions
-                    FROM public_silver.silver_user_event_tracking GROUP BY 1
-                ) s FULL JOIN public_gold.gold_daily_site_kpis g ON g.event_date=s.day
-                WHERE s.day IS NULL OR g.event_date IS NULL
-                   OR s.events IS DISTINCT FROM g.total_events
-                   OR s.sessions IS DISTINCT FROM g.total_sessions
-            """)).scalar_one()
-            gold_events = connection.execute(text("""
-                SELECT COALESCE(sum(total_events),0) FROM public_gold.gold_daily_site_kpis
-            """)).scalar_one()
-            raw_events = row_counts['raw.user_event_tracking']
-            silver_events = row_counts['public_silver.silver_user_event_tracking']
-            if duplicates or expected_silver != silver_events or daily:
-                raise RuntimeError('Raw/Silver ID counts or daily timezone/session totals do not reconcile')
-            if raw_events != row_counts['public_bronze.bronze_user_event_tracking'] or gold_events != silver_events:
-                raise RuntimeError('Raw/Bronze or Silver/Gold event totals do not reconcile')
-            return {'schema_counts': schema_counts, 'row_counts': row_counts,
-                    'raw_events': raw_events, 'silver_events': silver_events,
-                    'gold_daily_events': int(gold_events), 'duplicate_raw_ids': int(duplicates),
-                    'daily_metric_mismatches': int(daily)}
+            return reconcile_snapshot(connection, 'public_gold')
+    finally:
+        engine.dispose()
+
+
+def reconcile_snapshot(connection, gold: str) -> dict:
+    relations = connection.execute(text("""
+        SELECT table_schema, table_name FROM information_schema.tables
+        WHERE table_schema IN ('raw','public_bronze','public_silver',:gold)
+        ORDER BY table_schema, table_name
+    """), {"gold": gold}).all()
+    tables = {name for schema, name in relations if schema == gold}
+    if tables != set(GOLD_NAMES):
+        raise RuntimeError('Unexpected Gold inventory')
+    expected = {'raw': 6, 'public_bronze': 6, 'public_silver': 13, 'public_gold': 12}
+    schema_counts = {
+        schema: sum(s == (gold if schema == 'public_gold' else schema) for s, _ in relations)
+        for schema in expected
+    }
+    if schema_counts != expected:
+        raise RuntimeError(f'Unexpected model inventory: {schema_counts}')
+    quote = connection.dialect.identifier_preparer.quote_identifier
+    # Các view có thể mở rộng JSON và GROUP BY. Chỉ điều chỉnh transaction này.
+    connection.execute(text("SET LOCAL jit = off"))
+    connection.execute(text("SET LOCAL max_parallel_workers_per_gather = 0"))
+    connection.execute(text("SET LOCAL work_mem = '32MB'"))
+    counted_below = {('raw', 'user_event_tracking'), ('public_silver', 'silver_user_event_tracking'),
+                     (gold, 'gold_daily_site_kpis')}
+    row_counts = {
+        f'{"public_gold" if schema == gold else schema}.{name}': connection.execute(text(
+            f'SELECT COUNT(*) FROM {quote(schema)}.{quote(name)}'
+        )).scalar_one() for schema, name in relations if (schema, name) not in counted_below
+    }
+    # Giới hạn riêng cho ba truy vấn tuần tự, không thay cấu hình server.
+    connection.execute(text("SET LOCAL work_mem = '64MB'"))
+    raw_events, duplicates, expected_silver = connection.execute(text("""
+        SELECT count(*), count(*) - count(DISTINCT id),
+               count(*) FILTER (WHERE event_name IS NOT NULL AND session_id IS NOT NULL)
+        FROM raw.user_event_tracking
+    """)).one()
+    # Đối chiếu cả hai phía. ID bị thay thế vẫn có thể giữ nguyên tổng theo ngày.
+    mismatched_events = connection.execute(text("""
+        WITH valid_raw AS (
+            SELECT id, session_id, event_name,
+                   to_timestamp(event_received_on_server_timestamp) AS server_timestamp
+            FROM raw.user_event_tracking
+            WHERE event_name IS NOT NULL AND session_id IS NOT NULL
+        )
+        SELECT count(*) FROM valid_raw r
+        FULL JOIN public_silver.silver_user_event_tracking s ON s.id = r.id
+        WHERE r.id IS NULL OR s.id IS NULL
+           OR (r.session_id, r.event_name, r.server_timestamp)
+              IS DISTINCT FROM (s.session_id, s.event_name, s.server_timestamp)
+    """)).scalar_one()
+    daily, silver_events, gold_events, gold_days = connection.execute(text(f"""
+        WITH per_day AS (
+            SELECT (server_timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS day,
+                   count(*) AS events, count(DISTINCT session_id) AS sessions,
+                   count(*) FILTER (WHERE event_name = 'pageview') AS pageviews
+            FROM public_silver.silver_user_event_tracking GROUP BY 1
+        ), kpi AS (
+            SELECT event_date, total_events, total_sessions, total_pageviews
+            FROM {quote(gold)}.gold_daily_site_kpis
+        )
+        SELECT count(*) FILTER (
+                   WHERE s.day IS NULL OR g.event_date IS NULL
+                      OR s.events IS DISTINCT FROM g.total_events
+                      OR s.sessions IS DISTINCT FROM g.total_sessions
+                      OR s.pageviews IS DISTINCT FROM g.total_pageviews),
+               (SELECT coalesce(sum(events), 0)::bigint FROM per_day),
+               (SELECT coalesce(sum(total_events), 0)::bigint FROM kpi),
+               (SELECT count(*) FROM kpi)
+        FROM per_day s FULL JOIN kpi g ON g.event_date = s.day
+    """)).one()
+    row_counts['raw.user_event_tracking'] = raw_events
+    row_counts['public_silver.silver_user_event_tracking'] = silver_events
+    row_counts['public_gold.gold_daily_site_kpis'] = gold_days
+    if duplicates or expected_silver != silver_events or mismatched_events or daily:
+        raise RuntimeError('Raw/Silver event identity or Gold daily events, sessions, pageviews do not reconcile')
+    if raw_events != row_counts['public_bronze.bronze_user_event_tracking'] or gold_events != silver_events:
+        raise RuntimeError('Raw/Bronze or Silver/Gold event totals do not reconcile')
+    return {'schema_counts': schema_counts, 'row_counts': row_counts,
+            'raw_events': raw_events, 'silver_events': silver_events,
+            'gold_daily_events': int(gold_events), 'duplicate_raw_ids': int(duplicates),
+            'mismatched_events': int(mismatched_events), 'daily_metric_mismatches': int(daily)}
+
+
+def require_build(base: Path, run_id: str) -> None:
+    """Reject missing evidence, stale attempts and partial dbt builds."""
+    summary = base / 'cosmos-summary.json'
+    if summary.exists():
+        from scripts.run_cosmos import MANIFEST, collect, release_nodes
+        report = json.loads(summary.read_text(encoding='utf-8'))
+        release = report['release']
+        models, tests = release_nodes(MANIFEST, release)
+        current = collect(base, release, run_id, models, tests, report['collector']['task_id'])
+        if (len(models) != 31 or len(tests) != 47 or
+                any(current[key] != report[key] for key in current if key != 'collector')):
+            raise RuntimeError('Stale Cosmos build evidence')
+        return
+    # Legacy DAG and manual recovery run dbt build in one subprocess.
+    paths = list((base / 'build').glob('*/report.json'))
+    if not paths:
+        raise RuntimeError('Missing successful dbt build')
+    path = max(paths, key=lambda p: json.loads(p.read_text())['started_at'])
+    report = json.loads(path.read_text())
+    if report['status'] != 'success' or report['run_id'] != run_id:
+        raise RuntimeError('Invalid dbt build')
+    rows = json.loads((path.parent / 'target/run_results.json').read_text())['results']
+    results = {row['unique_id']: row['status'] for row in rows}
+    if (len(rows) != 78 or len(results) != 78 or
+            sum(k.startswith('model.') and v == 'success' for k, v in results.items()) != 31 or
+            sum(k.startswith('test.') and v == 'pass' for k, v in results.items()) != 47):
+        raise RuntimeError('Incomplete dbt build')
+
+
+def publish_gold(connection, run_id: str) -> dict:
+    """One transaction. Keep table OIDs, grants and old snapshots across publication."""
+    key = candidate_schema(run_id)
+    gold = 'public_' + key
+    active, published = connection.execute(text(
+        'SELECT active, published FROM lap_control.publication WHERE singleton FOR UPDATE'
+    )).one()
+    if active != key:
+        raise RuntimeError('A newer ingestion superseded this build')
+    if published:
+        return reconcile_snapshot(connection, 'public_gold')
+    result = reconcile_snapshot(connection, gold)
+    connection.execute(text('CREATE SCHEMA IF NOT EXISTS public_gold'))
+    for name in GOLD_NAMES:
+        source, target = f'{gold}.{name}', f'public_gold.{name}'
+        connection.execute(text(f'CREATE TABLE IF NOT EXISTS {target} (LIKE {source})'))
+        columns = connection.execute(text("""
+            SELECT attrelid, array_agg((attname, atttypid, atttypmod)::text ORDER BY attnum)
+            FROM pg_attribute WHERE attrelid IN (to_regclass(:src), to_regclass(:dest))
+              AND attnum > 0 AND NOT attisdropped GROUP BY attrelid
+        """), {'src': source, 'dest': target}).all()
+        if len(columns) != 2 or columns[0][1] != columns[1][1]:
+            raise RuntimeError(f'Gold schema migration required for {name}')
+        connection.execute(text(f'DELETE FROM {target}'))
+        connection.execute(text(f'INSERT INTO {target} SELECT * FROM {source}'))
+        connection.execute(text(f'DROP TABLE {source}'))
+    connection.execute(text(f'DROP SCHEMA {gold}'))
+    connection.execute(text('UPDATE lap_control.publication SET published = true WHERE singleton'))
+    return result
+
+
+def publication_stage(env: dict, run_id: str, *, publish: bool) -> dict:
+    engine = create_engine(warehouse_url(env), isolation_level='REPEATABLE READ')
+    try:
+        with engine.begin() as connection:
+            if publish:
+                return publish_gold(connection, run_id)
+            connection.execute(text('CREATE SCHEMA IF NOT EXISTS lap_control'))
+            connection.execute(text("""
+                CREATE TABLE IF NOT EXISTS lap_control.publication (
+                    singleton boolean PRIMARY KEY CHECK (singleton),
+                    active text NOT NULL, published boolean NOT NULL
+                )
+            """))
+            connection.execute(text("""
+                INSERT INTO lap_control.publication VALUES (true, :active, false)
+                ON CONFLICT (singleton) DO UPDATE SET active = excluded.active, published = false
+            """), {'active': candidate_schema(run_id)})
+            return {}
     finally:
         engine.dispose()
 
@@ -182,10 +304,16 @@ def run_stage(stage: str, *, full_refresh: bool = False, backfill: tuple[str, st
         if stage == 'preflight':
             code = 0
         elif stage == 'reconcile':
-            report['reconciliation'] = reconcile_pipeline(env)
+            require_build(output.parent.parent, run_id)
+            report['reconciliation'] = publication_stage(env, run_id, publish=True)
             print(json.dumps(report['reconciliation'], default=str), flush=True)
             code = 0
         else:
+            # Manual dbt-only runs build from existing Raw after writers are drained.
+            if stage == 'ingest' or (stage == 'build' and not (output.parent.parent / 'ingest').exists()):
+                publication_stage(env, run_id, publish=False)
+            if stage == 'build':
+                env = {**env, 'LAP_GOLD_SCHEMA': candidate_schema(run_id)}
             code = subprocess.run(
                 stage_command(stage, output, full_refresh=full_refresh, backfill=backfill),
                 cwd='/app', env=env, check=False,

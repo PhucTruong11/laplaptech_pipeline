@@ -49,6 +49,10 @@ jobs:
         run: python -m scripts.run_dev_pipeline --source fixture
         env:
           DEV_DATABASE_URL: postgresql+psycopg2://postgres:local_test_only@localhost:5432/laplaptech_pipeline_test
+      - name: Verify reconciliation and atomic Gold publication on the built fixture
+        run: python -m unittest discover -s tests -p test_publication.py -v
+        env:
+          PIPELINE_FIXTURE_URL: postgresql+psycopg2://postgres:local_test_only@localhost:5432/laplaptech_pipeline_test
       - name: Test all dashboard tabs against built Gold
         run: python -m unittest discover -s tests -p test_dashboard.py -v
         env:

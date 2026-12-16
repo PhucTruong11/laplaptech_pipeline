@@ -1,7 +1,8 @@
 {{ config(
     materialized='incremental',
     unique_key='id',
-    on_schema_change='sync_all_columns'
+    indexes=[{'columns': ['server_timestamp']}, {'columns': ['id']}],
+    on_schema_change='fail'
 ) }}
 {% set lookback_seconds = event_lookback_seconds() %}
 
@@ -18,10 +19,18 @@
   Cấu hình dbt Incremental:
     - materialized='incremental': Tạo bảng vật lý và tự động merge/insert dữ liệu mới.
     - unique_key='id': Khóa định danh duy nhất của mỗi sự kiện để cập nhật/loại trùng.
-    - on_schema_change='sync_all_columns': Tự động cập nhật schema nếu có cột mới.
+    - on_schema_change='fail': Khi đổi schema phải rebuild để điền đủ cả lịch sử.
 */
 
-WITH parsed AS (
+WITH
+{% if is_incremental() %}
+cutoff AS (
+    SELECT COALESCE(MAX(server_timestamp) - make_interval(secs => {{ lookback_seconds }}),
+                    '1970-01-01'::timestamp) AS start_at
+    FROM {{ this }}
+),
+{% endif %}
+parsed AS (
     SELECT
         id,
         event_name,
@@ -73,17 +82,15 @@ WITH parsed AS (
       AND session_id IS NOT NULL
 
     {% if is_incremental() %}
-    -- Lọc gia tăng: Khi chạy ở chế độ incremental, chỉ quét những sự kiện 
-    -- có timestamp server nhận mới hơn mốc lớn nhất đang tồn tại trong bảng đích ({{ this }}).
-    AND to_timestamp(event_received_on_server_timestamp) >= (
-        SELECT COALESCE(MAX(server_timestamp) - make_interval(secs => {{ lookback_seconds }}), '1970-01-01'::timestamp)
-        FROM {{ this }}
+    -- Cận thô dùng index epoch Raw. Giữ cận chính xác phía sau cho epoch phân số.
+    AND event_received_on_server_timestamp >= (
+        SELECT floor(extract(epoch FROM start_at))::bigint - 1 FROM cutoff
     )
+    AND to_timestamp(event_received_on_server_timestamp) >= (SELECT start_at FROM cutoff)
     {% endif %}
 )
 
--- Trích xuất các dòng đã deduplicate sạch sẽ (row_num = 1)
-SELECT
+{% set event_columns %}
     id,
     event_name,
     session_id,
@@ -102,5 +109,25 @@ SELECT
     user_device_type,
     event_data,
     device
+{% endset %}
+{% if is_incremental() %}
+    {% set existing = adapter.get_columns_in_relation(this) | map(attribute='name') | sort %}
+    {% if existing != event_columns.split(',') | map('trim') | sort %}
+        {{ exceptions.raise_compiler_error('Silver column drift: review migration and run --full-refresh') }}
+    {% endif %}
+{% endif %}
+SELECT {{ event_columns }}
 FROM parsed
 WHERE row_num = 1
+{% if is_incremental() %}
+-- Cùng cửa sổ, so toàn bộ cột kể cả NULL để bỏ qua replay giống hệt.
+-- ID mới hoặc dòng đã sửa vẫn đi qua delete+insert mặc định của dbt.
+EXCEPT
+SELECT {{ event_columns }}
+FROM (
+    SELECT *, count(*) OVER (PARTITION BY id) AS copies
+    FROM {{ this }}
+    WHERE server_timestamp >= (SELECT start_at FROM cutoff)
+) AS previous
+WHERE copies = 1
+{% endif %}

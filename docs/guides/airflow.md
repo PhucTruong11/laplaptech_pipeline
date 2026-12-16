@@ -17,7 +17,7 @@ Stack dùng Docker Desktop ở chế độ Linux containers. Kiểm tra năm ser
 
 Airflow quản lý thứ tự và trạng thái task; dependency SQL giữa 31 model vẫn do dbt quản lý. Xem [dbt](dbt.md) để chạy/chọn model và [data flow](../architecture/data_flow.md) để hiểu grain/metric.
 
-Cosmos đưa dependency của từng model từ manifest lên Airflow. Xem [hướng dẫn Cosmos](../plans/cosmos.md) để phát hành manifest và retry đúng model.
+Manifest quyết định chạy theo tầng hay từng model. Xem [hướng dẫn Cosmos](../plans/cosmos.md) để phát hành và retry đúng phạm vi.
 
 ## 2. Source, workspace và cấu hình
 
@@ -68,16 +68,16 @@ Mỗi run ID phải khác nhau. Khi lịch được bật lại hoặc scheduler
 ## 4. Đọc DAG theo ý nghĩa vận hành
 
 ```text
-ingest → freshness → transform (31 model tasks) → dbt_tests → collect_dbt_results → reconcile
+ingest → freshness → transform_bronze → transform_silver → transform_gold → dbt_tests → collect_dbt_results → reconcile
 ```
 
 | Task | Công việc | Timeout / retry |
 |---|---|---|
 | `ingest` | 5 snapshot atomic theo bảng + event dedup/upsert | 45 phút; retry 1 lần sau 2 phút |
 | `freshness` | `dbt source freshness` | 5 phút; không retry; warn 24 giờ/error 48 giờ |
-| `transform` | Cosmos chạy `dbt run` cho từng model | Mỗi model 30 phút; retry 1 lần sau 2 phút |
+| `transform` | Một lệnh dbt cho mỗi tầng, lần lượt 6/13/12 model | Mỗi tầng 30 phút; retry 1 lần sau 2 phút |
 | `dbt_tests` và `collect_dbt_results` | Chạy 47 data test rồi kiểm artifact của từng model/test | Mỗi task 30 phút; không retry tự động |
-| `reconcile` | Inventory, duplicate ID, raw/Bronze/Silver và daily totals | 10 phút; không retry |
+| `reconcile` | Kiểm ID, phiên, thời gian, pageview, tổng ngày rồi công bố 12 bảng trong một transaction | 10 phút; không retry |
 
 Lịch là **07:00 và 19:00**, timezone `Asia/Ho_Chi_Minh`, với hai cron `0 7 * * *` và `0 19 * * *`. `catchup=False` không tạo mọi lượt bị lỡ và không thay bounded backfill. Khi Docker tắt, scheduler dừng; GitHub CI không chạy ETL thay nó. Bật Docker không tự unpause DAG; lịch chỉ chạy khi DAG đã unpaused.
 
@@ -87,7 +87,7 @@ Factory `pipeline_stage` dùng `BudgetDockerOperator`, image của release Cosmo
 
 `full_refresh=true` thêm `--full-refresh` vào lệnh chạy model. Silver incremental được xây lại từ Raw hiện có; ingestion vẫn theo snapshot và lookback.
 
-Nếu ingest/freshness fail, build bị chặn; build fail thì reconcile không chạy. Retry/Clear không rollback những bảng đã commit. Gold chưa publish chung một transaction nên build fail giữa chừng có thể để lại các mart khác phiên bản.
+Nếu ingest/freshness fail, build bị chặn; build fail thì reconcile không chạy. Retry/Clear không rollback những bảng đã commit. Với manifest mới, Gold nằm ở `public_candidate_<hash>` tới khi reconcile thành công. Nếu lỗi, giữ nguyên Gold đã công bố. Khi chạy lại một tầng, chạy lại cả downstream theo thứ tự. Nếu đã có ingestion mới, tạo run mới. Chỉ dọn schema ứng viên lỗi sau khi xác minh run đã kết thúc và không cần retry.
 
 ## 5. Assets, logs và artifacts
 
@@ -105,7 +105,7 @@ Mỗi run có thư mục `/artifacts/<sha256(run_id)[:20]>/` trên volume artifa
 | Task | Đường dẫn trong thư mục run |
 |---|---|
 | `ingest`, `freshness`, `reconcile` | `<stage>/attempt-<try>-<uuid>/report.json`. Freshness còn có `target/sources.json`. |
-| Model Cosmos | `cosmos/<dbt-unique-id>/attempt-<try>-<uuid>/report.json` và `target/run_results.json` trong attempt đó |
+| Tầng dbt | `cosmos/<layer>/attempt-<try>-<uuid>/report.json` và `target/run_results.json` trong attempt đó |
 | `dbt_tests` | `cosmos/tests/attempt-<try>-<uuid>/report.json` và `target/run_results.json` trong attempt đó |
 | `collect_dbt_results` | `cosmos-summary.json` sau khi xác nhận model/test của đúng release và run |
 | `build` ở chế độ legacy | `build/attempt-<try>-<uuid>/report.json` cùng `target/manifest.json` và `target/run_results.json` |
@@ -119,7 +119,7 @@ docker compose --env-file .env -f compose.yaml -f compose.laplaptech.yaml logs -
 docker compose --env-file .env -f compose.yaml -f compose.laplaptech.yaml exec -T airflow-scheduler airflow pools list
 ```
 
-**Checkpoint:** 36 task success ở chế độ Cosmos, artifact cùng run ghi đủ 31 model/47 data test và reconcile khớp. Xem [testing guide](testing.md) để nghiệm thu bằng verifier.
+**Checkpoint:** 8 task thành công với manifest có `lap_layer_runs` hoặc 36 task với release cũ, artifact cùng run ghi đủ 31 model/47 data test và reconcile khớp. Xem [testing guide](testing.md) để nghiệm thu bằng verifier.
 
 ## 6. Sửa DAG hoặc runtime an toàn
 
@@ -180,13 +180,13 @@ flowchart LR
 |---|---|---|
 | DAG ingestion riêng | Chưa cần; task ingest đã có trong pipeline | Nguồn có lịch/consumer độc lập và đã giải quyết writer coordination |
 | Thêm task build raw | Raw được Python nạp, không phải một tầng dbt cần build lại | Chỉ thêm khi có xử lý raw riêng với hợp đồng/kiểm chứng rõ |
-| Chia build Bronze/Silver/Gold | Chưa tách ba lệnh chỉ để đẹp graph | Cần thiết kế lại test selection: tests đối soát nhiều tầng phải chạy khi đủ model; `dbt build` hiện tự xếp theo dependency |
-| Một task cho từng model | [Cosmos](../plans/cosmos.md) đọc graph từ manifest | Giữ tests đa cha ở cuối graph, resource pool và artifact theo lần thử |
+| Chia build Bronze/Silver/Gold | Đã gom theo tầng để giảm số lần khởi động | Chạy test nhiều tầng sau Gold, đối chiếu từng ID trong manifest |
+| Một task cho từng model | Chỉ với manifest cũ, [Cosmos](../plans/cosmos.md) đọc graph từ manifest | Giữ tests đa cha ở cuối graph, resource pool và artifact theo lần thử |
 | DAG backfill/recovery manual | Hướng nâng cấp hữu ích sau fixture của [roadmap](../plans/roadmap.md) | Validate start/end và dùng chung writer lock với DAG thường/CLI; max_active_runs của hai DAG riêng không tự chặn nhau |
 | Thêm Assets | Giữ hai Assets hiện có | Thêm khi có consumer độc lập cần biết dataset nào đã sẵn sàng; không tạo Asset cho mọi bảng chỉ để tăng số lượng |
 
 Assets hiện là metadata cập nhật khi producer success, không tự thay lịch cron, khóa database hoặc khiến Gold publish atomic. Chưa có DAG nào schedule theo chúng. Sau này có thể cho một DAG báo cáo/ML độc lập consume **validated Gold**, kèm aggregate metadata như run_id, watermark và row count khi có nhu cầu; không đưa credentials/dataset thật vào Asset metadata.
 
-Ưu tiên tiếp theo là publish Gold nhất quán và xử lý correction trong lượt incremental. Có thể cân nhắc alert khi đã cấu hình kênh nhận phù hợp.
+Ưu tiên tiếp theo là xử lý correction làm event mất hiệu lực trong lượt incremental. Có thể cân nhắc alert khi đã cấu hình kênh nhận phù hợp.
 
 Nguồn: [dbt build và dependency order](https://docs.getdbt.com/reference/commands/build), [Airflow Assets](https://airflow.apache.org/docs/apache-airflow/3.3.2/authoring-and-scheduling/assets.html), [deactivation và history](https://airflow.apache.org/docs/apache-airflow/3.3.2/concepts/dags.html#dag-pausing-deactivation-and-deletion).

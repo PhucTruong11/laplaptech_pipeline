@@ -19,7 +19,7 @@ Poster nền sáng trình bày container và chi tiết task trong runtime. Các
 | Watermark | Mốc timestamp lớn nhất trong bảng đích dùng để chọn dữ liệu lượt sau |
 | Lookback | Khoảng lùi trước watermark để đọc lại dữ liệu có thể đến muộn |
 | Replay / backfill / rebuild | Nạp lại cùng dữ liệu / đọc nguồn theo khoảng cũ / xây lại model từ raw đã có |
-| Publish | Quyết định phiên bản dữ liệu nào được consumer đọc; hiện chưa có publish Gold nguyên khối |
+| Publish | Quyết định phiên bản dữ liệu nào được consumer đọc; runtime mới cập nhật 12 bảng Gold trong một giao dịch sau khi đối soát |
 
 ## 1. Toàn hệ thống: ai làm việc gì?
 
@@ -113,7 +113,7 @@ config:
 ---
 flowchart TB
     S["07:00 / 19:00 giờ Việt Nam<br/>hoặc Trigger thủ công"] --> I["ingest"]
-    I --> F["freshness"] --> B["Cosmos: 31 model tasks"] --> T["dbt_tests"] --> C["collect_dbt_results"] --> R["reconcile"]
+    I --> F["freshness"] --> B["dbt: Bronze → Silver → Gold ứng viên"] --> T["dbt_tests"] --> C["collect_dbt_results"] --> R["reconcile"]
     I -. "thành công" .-> RAW["Asset: LaplapTech raw"]
     R -. "thành công" .-> GOLD["Asset: validated Gold"]
 ```
@@ -249,7 +249,7 @@ CLI đã hỗ trợ `--start/--end` với ISO-8601 có timezone và khoảng `[s
 
 ### 2.3. Chuẩn hóa, dedup và cập nhật version
 
-Trước ghi, `prepare_event_batch` kiểm ID không NULL/rỗng, watermark chuyển được sang số hữu hạn, tên cột không trùng. JSON dạng Python dict/list được serialize ổn định theo key để so payload. Bước này chưa bảo đảm mọi chuỗi JSON đầu vào hợp lệ hoặc đúng shape; cast JSON trong dbt vẫn có thể lỗi.
+Trước COPY từng block, `normalize_events` kiểm ID không NULL/rỗng, watermark chuyển được sang số hữu hạn, tên cột không trùng. JSON dạng Python dict/list được serialize ổn định theo key để so payload. Bước này chưa bảo đảm mọi chuỗi JSON đầu vào hợp lệ hoặc đúng shape; cast JSON trong dbt vẫn có thể lỗi.
 
 ```mermaid
 ---
@@ -257,25 +257,27 @@ config:
   look: classic
 ---
 flowchart TB
-    B["Batch nguồn"] --> V["Validate ID / timestamp<br/>chuẩn hóa JSON dict/list"]
-    V --> D["Mỗi ID giữ timestamp lớn nhất"]
-    D --> C{"Cùng version mới nhất<br/>nhưng khác payload?"}
-    C -->|"có"| FAIL["Fail trước ghi target"]
-    C -->|"không"| TX["BEGIN + advisory lock"]
-    TX --> EXISTS{"Đã có target?"}
-    EXISTS -->|"chưa"| FIRST["Tạo target và ghi batch dedup"]
-    FIRST --> COMMIT["COMMIT"]
-    EXISTS -->|"có"| STG["Tạo staging UNLOGGED<br/>ghi batch trong transaction"]
-    STG --> OLD["Loại version cũ hơn target"]
-    OLD --> EQ{"Version bằng target<br/>nhưng payload khác?"}
-    EQ -->|"có"| RB["ROLLBACK"]
-    EQ -->|"không"| DIFF{"Bỏ qua ID khớp duy nhất<br/>còn ID cần ghi?"}
-    DIFF -->|"có"| UP["DELETE ID cần thay<br/>INSERT phần còn lại → target"]
-    DIFF -->|"không"| DONE
-    UP --> DONE["DROP staging + COMMIT"]
+    TX["BEGIN + advisory lock"] --> EXISTS{"Đã có bảng đích?"}
+    EXISTS -->|"chưa"| FIRST["Tạo bảng mới trong giao dịch"]
+    EXISTS -->|"có"| STG["Tạo staging UNLOGGED"]
+    FIRST --> COPY["Đọc, kiểm tra và COPY từng block"]
+    STG --> COPY
+    COPY --> D["Hết stream, chọn version lớn nhất mỗi ID"]
+    D --> C{"Xung đột payload ở version mới nhất?"}
+    C -->|"có"| RB["ROLLBACK"]
+    C -->|"không"| MERGE{"Đã có bảng trước lượt này?"}
+    MERGE -->|"không"| DONE["Kiểm index và COMMIT"]
+    MERGE -->|"có"| OLD["Bỏ version cũ hơn đích"]
+    OLD --> EQ{"Cùng version với đích nhưng khác payload?"}
+    EQ -->|"có"| RB
+    EQ -->|"không"| UP["Bỏ ID không đổi, thay ID cần ghi"]
+    UP --> DROP["DROP staging"]
+    DROP --> DONE
 ```
 
-Nhánh target chưa có ghi batch đã dedup trực tiếp; nhánh target đã có dùng staging. Insert được chia batch tối đa 1000 dòng, giảm thêm theo số cột để giới hạn parameters. Đây là **batch insert**, extraction vẫn giữ kết quả query và DataFrame trong RAM.
+Loader dùng một truy vấn ClickHouse, đề nghị block tối đa 16.384 dòng. Mỗi block chuyển thành DataFrame và ghi PostgreSQL bằng COPY CSV. NULL khác chuỗi rỗng. Kiểu Int64 lấy từ metadata để giữ chính xác ID lớn. Kích thước block tính bằng dòng, nên dung lượng còn phụ thuộc độ dài JSON.
+
+PostgreSQL chọn version trên toàn bộ các block. Chỉ giữ một bản nếu các payload cùng version mới nhất giống nhau. Khi tạo lần đầu, bảng mới đóng vai trò vùng nạp và chưa hiển thị trước commit. Lỗi giữa stream hoặc xung đột làm rollback toàn bộ bảng event của lượt này. Năm bảng danh mục vẫn commit riêng.
 
 | So với raw đang có | Kết quả |
 |---|---|
@@ -305,6 +307,8 @@ flowchart TB
     BF["CLI backfill nguồn theo khoảng"] -. "bỏ qua cửa sổ raw" .-> RAW
     FULL["dbt full-refresh từ raw"] -. "bỏ qua cửa sổ Silver" .-> SIL
 ```
+
+Raw tạo index trên epoch nhận và ID khi nạp batch có dữ liệu. Silver khai báo index trên `server_timestamp` và `id` trong cấu hình dbt. Với bảng Silver cũ, kiểm index trước rollout và dùng một lượt full refresh có kiểm soát hoặc migration riêng. Cận epoch thô lùi thêm một giây để dùng index Raw, sau đó vẫn áp dụng cận timestamp chính xác. So sánh 18 cột trong cửa sổ để bỏ qua dòng giống hệt.
 
 Raw và Silver dùng chung `INGESTION_LOOKBACK_SECONDS`, mặc định 7200, với MAX riêng ở từng tầng. Event được backfill vào Raw nhưng nằm ngoài cửa sổ Silver có thể chưa tới Gold qua build incremental. [Lệnh recovery](../guides/ingestion.md#4-backfill-event-theo-khoảng-thời-gian) nạp khoảng cần phục hồi rồi full build từ Raw và đối soát toàn graph.
 
@@ -402,14 +406,16 @@ Grain cần được giữ khi join/tổng hợp. Cùng một session qua nửa 
 
 `dbt source freshness` kiểm **raw đã nạp**, không query trực tiếp ClickHouse: MAX timestamp event quá 24 giờ thì warn, quá 48 giờ thì error và chặn build. Hiện chỉ source event có cấu hình freshness này; nó không đo đầy đủ năm snapshot hay độ trễ từng event.
 
-Cosmos gọi `dbt run` cho từng model theo dependency trong manifest. Một task `dbt test` chạy sau toàn graph để kiểm các test nhiều đầu vào. Nếu test lỗi, collector và reconcile bị chặn; những bảng đã commit vẫn có thể tồn tại. Recovery và fixture dùng `dbt build` toàn graph.
+Với manifest mới, mỗi tầng chạy một lệnh `dbt run`, giữ dependency trong tầng. Manifest cũ dùng Cosmos theo từng model. Một task `dbt test` chạy sau toàn graph để kiểm các test nhiều đầu vào. Nếu test lỗi, collector và reconcile bị chặn; những bảng đã commit vẫn có thể tồn tại. Recovery và fixture dùng `dbt build` toàn graph.
 
 | Lớp kiểm tra | Bằng chứng/điều kiện hiện tại | Không tự chứng minh |
 |---|---|---|
 | Generic dbt tests | Unique, not-null, relationships, accepted values | Mọi metric đều đúng nghiệp vụ |
 | Raw → Silver SQL test | ID, timestamp, name/session, payload khớp các row raw đủ điều kiện | Nguồn ClickHouse đã được lấy đầy đủ |
 | Daily/Gold SQL tests | Tổng events, tỷ lệ, grain, taxonomy và định nghĩa được khai báo | Mọi câu hỏi phân tích đều đã được kiểm |
-| Stage `reconcile` | Inventory 6/6/13/12; duplicate raw ID; count raw hợp lệ ↔ Silver; raw ↔ Bronze event; totals và sessions/ngày ↔ Gold daily | So lại mọi cột của cả 12 Gold tables |
+| Stage `reconcile` | Inventory 6/6/13/12; duplicate raw ID; count raw hợp lệ ↔ Silver; raw ↔ Bronze event; ID, session, tên, giờ nhận ↔ Silver, tổng event, phiên và pageview/ngày ↔ Gold daily | So lại mọi cột của cả 12 Gold tables |
+
+Đối soát vẫn báo số dòng đủ 37 relation. Truy vấn kiểm trùng trả luôn tổng Raw. Kiểm tra ngày tính tổng Silver và Gold từ hai phía riêng để join không làm tăng tổng. Các thiết lập bộ nhớ truy vấn chỉ có hiệu lực trong giao dịch đối soát. Xem [benchmark và kiểm tra sau tối ưu](../validation/streaming-replay-2026-12-16.md).
 
 Source: [model_tests.yml](../../dbt/models/model_tests.yml), [SQL tests](../../dbt/tests/assert_raw_to_silver.sql) và [reconcile entrypoint](../../scripts/run_airflow_stage.py). Inventory hiện có 31 models, 47 data tests, 6 sources, 1 exposure; số này là baseline code, không phải kết quả execution mới.
 
@@ -440,7 +446,7 @@ flowchart TB
 
 **Today** tính theo ngày server nguồn nhận sự kiện ở múi giờ Việt Nam. Nếu ngày đó chưa có sự kiện trong Gold, KPI đếm hiển thị `0` và tỷ lệ thiếu mẫu số hiển thị `N/A`. Bản ghi có thể xuất hiện trong kết quả ClickHouse sau ngày ghi nhận của nó. Khi pipeline nạp một bản ghi như vậy, KPI của ngày cũ được cập nhật. Lịch 07:00 và 19:00 là lịch LapLapTech đọc nguồn. **Refresh data** xóa cache để đọc lại Gold. Pipeline vẫn cập nhật warehouse theo lịch Airflow trong lúc dashboard tắt.
 
-**Gold chưa có cơ chế publish nguyên khối.** dbt xây từng bảng, dashboard có thể query trong lúc build; nếu model sau lỗi thì một số Gold đã mới, số khác còn cũ. Reconcile/Gold Asset không làm các bảng đó quay lại phiên bản trước. Cache từng bảng còn có thể giữ các phiên bản khác nhau qua nhiều request. Thiết kế candidate → validate → publish và cache theo version nằm ở [roadmap mục 3](../plans/roadmap.md#3-publish-gold-nhất-quán-và-cache-theo-phiên-bản).
+**Runtime có bước công bố Gold.** dbt tạo 12 bảng trong schema riêng theo run. Sau test và đối soát, một giao dịch thay dữ liệu trong các bảng phục vụ, giữ quyền và tên cũ. Dashboard đọc một snapshot và cache cùng lúc tối đa 5 phút. Lệnh dbt trực tiếp với cấu hình mặc định vẫn ghi thẳng `public_gold`, chỉ dùng cho môi trường cô lập. Xem [kết quả kiểm chứng](../validation/pipeline-quality-2026-12-16.md).
 
 ### 3.7. CI, fixture và artifacts: kiểm chứng khác vận hành
 

@@ -37,7 +37,7 @@ python scripts/verify_local_stack.py --platform-dir '../airflow-platform' --outp
 python scripts/verify_local_stack.py --run-pipeline --output scratch/system-check-live.json
 ```
 
-Lệnh này trigger một run incremental với `full_refresh=false`. Với Cosmos, verifier đợi 36 task success, xác minh **31 model/47 data test**, task IDs, attempts và cgroup trong artifacts của run. Verifier cũng đọc được dạng artifact bốn task của luồng cũ. Lệnh có đọc nguồn và ghi warehouse; khi timeout, run vẫn còn trong Airflow để kiểm tra.
+Lệnh này trigger một run incremental với `full_refresh=false`. Với Cosmos, verifier đợi 8 task thành công (36 với manifest cũ), xác minh **31 model/47 data test**, task IDs, attempts và cgroup trong artifacts của run. Verifier cũng đọc được dạng artifact bốn task của luồng cũ. Lệnh có đọc nguồn và ghi warehouse; khi timeout, run vẫn còn trong Airflow để kiểm tra.
 
 ## 3. Chuẩn bị Python và PostgreSQL test riêng
 
@@ -147,7 +147,7 @@ $assessmentOutput = Join-Path (Get-Location).Path ('scratch/late-data-' + [DateT
 & $python -m scripts.assess_late_data --reset-fixture --output $assessmentOutput
 ```
 
-Output phải là thư mục chưa tồn tại. Xem `report.json`, các `builds`/`cases` và artifacts dbt. Fixture thử biên 2 giờ, khoảng `[start,end)`, recovery đầy đủ, correction, replay, version cũ/xung đột và cấu hình chung 3 giờ. Case 3 giờ phải đưa event 2 giờ 30 phút tới Gold qua build incremental. Có thêm event client-time cũ một ngày nhưng server-received time mới.
+Output phải là thư mục chưa tồn tại. Xem `report.json`, các `builds`/`cases` và artifacts dbt. Fixture thử biên 2 giờ, khoảng `[start,end)`, recovery đầy đủ, correction, replay, version cũ/xung đột và cấu hình chung 3 giờ. Case 3 giờ phải đưa event 2 giờ 30 phút tới Gold qua build incremental. Có thêm event client-time cũ một ngày nhưng server-received time mới. Kiểm cả phiên bản vật lý khi replay, sửa ID trùng trong cửa sổ và dừng khi lệch cột. Sau khi build fixture chuẩn, đặt `PIPELINE_FIXTURE_URL` bằng URL database test và chạy `python -m unittest discover -s tests -p test_publication.py -v` để thử rollback và retry.
 
 **Ý nghĩa kết quả:** `supported` là hành vi đã đạt; `limitation_confirmed` là giới hạn cửa sổ đã tái hiện; `limitation_detected_by_test` là chênh lệch được dbt tests phát hiện. Một số build cố ý phải fail `assert_raw_to_silver`, rồi full-refresh phục hồi. Script exit 0 với `completed_with_known_limitations` chỉ xác nhận quan sát khớp đặc tả hiện tại, không có nghĩa mọi ca đều được xử lý tự động.
 
