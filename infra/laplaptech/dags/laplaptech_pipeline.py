@@ -1,5 +1,6 @@
 """Local ClickHouse -> PostgreSQL -> Gold pipeline, twice daily in Vietnam time."""
 from datetime import timedelta
+import json
 from hashlib import sha256
 from pathlib import Path
 
@@ -54,6 +55,21 @@ def cosmos_build(freshness, reconcile, image: str, manifest: Path, release: str)
             environment={'LAPLAPTECH_MANIFEST_SHA256': release, 'PIPELINE_TASK_ID': '{{ ti.task_id }}'},
             **kwargs,
         )
+
+    # Old immutable releases still expect one container per model.
+    nodes = json.loads(manifest.read_bytes())['nodes'].values()
+    if any(node.get('meta', {}).get('lap_layer_runs') for node in nodes):
+        previous = freshness
+        for layer in ('bronze', 'silver', 'gold'):
+            command = ("{{ ['layer', '--layer', " + repr(layer) +
+                       "] + (['--full-refresh'] if params.full_refresh else []) }}")
+            task = dbt_task('transform_' + layer, command)
+            previous >> task
+            previous = task
+        tests = dbt_task('dbt_tests', ['test'], retries=0)
+        collect = dbt_task('collect_dbt_results', ['collect'], retries=0)
+        previous >> tests >> collect >> reconcile
+        return
 
     def convert_model(*, dag, task_group, task_id, node, **kwargs):
         command = ("{{ ['model', '--model', " + repr(node.unique_id) +
