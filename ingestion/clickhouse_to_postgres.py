@@ -121,7 +121,8 @@ def lock_raw_table(conn, table_name: str):
 
 
 def assert_same_columns(conn, table_name: str, df: pd.DataFrame):
-    existing = {c["name"] for c in inspect(conn).get_columns(table_name, schema=RAW_SCHEMA)}
+    # Chỉ cần tên cột để phát hiện drift. PostgreSQL không cần trả dòng dữ liệu.
+    existing = set(conn.execute(text(f"SELECT * FROM {raw_relation(conn, table_name)} LIMIT 0")).keys())
     incoming = set(df.columns)
     if existing != incoming:
         raise ValueError(
@@ -163,6 +164,8 @@ def prepare_event_batch(
                 lambda value: json.dumps(value, sort_keys=True, ensure_ascii=False)
                 if isinstance(value, (dict, list)) else value
             )
+    if batch[primary_key].is_unique:
+        return batch.reset_index(drop=True)
     latest = batch.groupby(primary_key)[timestamp_col].transform("max")
     candidates = batch.loc[batch[timestamp_col].eq(latest)].drop_duplicates()
     if candidates.duplicated(primary_key).any():
