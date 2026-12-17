@@ -210,7 +210,13 @@ def require_build(base: Path, run_id: str) -> None:
         raise RuntimeError('Invalid dbt build')
     rows = json.loads((path.parent / 'target/run_results.json').read_text())['results']
     results = {row['unique_id']: row['status'] for row in rows}
-    if (len(rows) != 78 or len(results) != 78 or
+    if len(rows) != len(results):
+        raise RuntimeError('Incomplete dbt build: duplicate result ID')
+    # dbt may report the dashboard exposure as metadata alongside executable nodes.
+    dashboard = 'exposure.laplaptech_pipeline.laplaptech_analytics_dashboard'
+    if results.get(dashboard) == 'no-op':
+        del results[dashboard]
+    if (len(results) != 78 or
             sum(k.startswith('model.') and v == 'success' for k, v in results.items()) != 31 or
             sum(k.startswith('test.') and v == 'pass' for k, v in results.items()) != 47):
         raise RuntimeError('Incomplete dbt build')

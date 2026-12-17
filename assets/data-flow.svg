@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1770" viewBox="0 0 2400 1770" role="img" aria-labelledby="title description">
 <title id="title">LapLapTech system architecture</title>
-<desc id="description">Kiến trúc local Airflow, Cosmos, Docker runtime, warehouse PostgreSQL và hai giao diện người dùng. Luồng batch có watermark/lookback, quality gates và artifacts. Gold commit theo từng model.</desc>
+<desc id="description">Kiến trúc local Airflow, Cosmos, Docker runtime, warehouse PostgreSQL và hai giao diện người dùng. Luồng batch có watermark/lookback, quality gates và artifacts. Cả 12 bảng Gold được công bố trong một giao dịch sau đối soát.</desc>
 <defs>
 <style>text{font-family:"Segoe UI",Arial,sans-serif;fill:#142538}.mono{font-family:Consolas,"Courier New",monospace}.flow{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}</style>
 <symbol xmlns="http://www.w3.org/2000/svg" id="logo-apacheairflow" viewBox="0 0 175 175" fill="none">
@@ -161,7 +161,7 @@
 <text x="760" y="338" font-size="15" font-weight="400" style="fill:#7951c5" text-anchor="start">07:00 / 19:00 · Asia/Ho_Chi_Minh</text>
 <path d="M760 356 H1370" stroke="#dbe5ee"/>
 <text x="760" y="384" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">DAG processor  →  Scheduler + LocalExecutor  →  Docker Engine</text>
-<text x="760" y="411" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">1 active run · 1 active task · platform_memory 4 slots</text>
+<text x="760" y="411" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">1 active run · tối đa 2 task · platform_memory 4 slots</text>
 <text x="760" y="438" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">API server / UI · state, retries và logs theo task</text>
 <rect x="1440" y="270" width="390" height="193" rx="12" fill="#edf5ff" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
 <use href="#logo-postgresql" x="1458" y="289" width="28" height="28" color="#2867ba"/>
@@ -224,7 +224,7 @@
 <path d="M1500 755 L1540 755" class="flow" stroke="#087f73" marker-end="url(#arrow-teal)"/>
 <text x="410" y="859" font-size="15" font-weight="600" style="fill:#087f73" text-anchor="start">Raw Asset sau ingest</text>
 <text x="1800" y="859" font-size="15" font-weight="600" style="fill:#7951c5" text-anchor="end">Validated Gold Asset sau reconcile</text>
-<text x="410" y="909" font-size="17" font-weight="400" style="fill:#52677e" text-anchor="start">Quality gate lỗi → downstream dừng. Các bảng đã commit vẫn còn trong warehouse.</text>
+<text x="410" y="909" font-size="17" font-weight="400" style="fill:#52677e" text-anchor="start">Kiểm tra lỗi → dừng công bố. Dashboard tiếp tục đọc phiên bản Gold đã công bố.</text>
 <path d="M410 795 L370 795 L370 1160 L385 1160" class="flow" stroke="#087f73" marker-end="url(#arrow-teal)"/>
 <circle cx="370" cy="975" r="17" fill="white" stroke="#087f73" stroke-width="1.7"/>
 <text x="370" y="979.5" font-size="12.5" font-weight="700" style="fill:#087f73" text-anchor="middle" class="mono">B2</text>
@@ -262,7 +262,7 @@
 <path d="M1445 1166 H1810" stroke="#dbe5ee"/>
 <text x="1445" y="1194" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Daily KPI · brand / hardware</text>
 <text x="1445" y="1221" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Behavior · benchmark / pin</text>
-<text x="1445" y="1248" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Commit riêng từng model</text>
+<text x="1445" y="1248" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">1 giao dịch cho 12 bảng</text>
 <path d="M670 1160 L710 1160" class="flow" stroke="#2867ba" marker-end="url(#arrow-blue)"/>
 <circle cx="690.0" cy="1160" r="17" fill="white" stroke="#2867ba" stroke-width="1.7"/>
 <text x="690.0" y="1164.5" font-size="12.5" font-weight="700" style="fill:#2867ba" text-anchor="middle" class="mono">B3</text>
@@ -369,7 +369,7 @@
 <text x="1625.6666666666667" y="1625" font-size="18" font-weight="650" style="fill:#bb7115" text-anchor="start">UI &amp; publication boundary</text>
 <text x="1578.6666666666667" y="1664" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">U1  vận hành qua Airflow UI</text>
 <text x="1578.6666666666667" y="1689" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">Gold Asset là thông báo sau lượt reconcile đạt.</text>
-<text x="1578.6666666666667" y="1714" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">Dashboard có thể đọc Gold trong lúc build.</text>
-<text x="42" y="1750" font-size="13" font-weight="400" style="fill:#52677e" text-anchor="start">LapLapTech · kiến trúc từ source code · 11 Dec 2026</text>
+<text x="1578.6666666666667" y="1714" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">Dashboard đọc snapshot Gold đã công bố.</text>
+<text x="42" y="1750" font-size="13" font-weight="400" style="fill:#52677e" text-anchor="start">LapLapTech · kiến trúc từ source code · 17 Dec 2026</text>
 <text x="2358" y="1750" font-size="13" font-weight="400" style="fill:#52677e" text-anchor="end">Container view + component detail · C4-inspired</text>
 </svg>

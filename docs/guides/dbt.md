@@ -33,7 +33,7 @@ Source cấu hình chuẩn: [`dbt_project.yml`](../../dbt/dbt_project.yml), [`pr
 Sau khi [Docker stack](docker.md) đã được dựng:
 
 1. Mở [Airflow](http://localhost:8080), chọn `laplaptech_pipeline`.
-2. Trigger với `full_refresh=false` cho lượt thường; dùng `true` khi cần rebuild Silver incremental từ raw.
+2. Xem **Runs** trước khi trigger. Đợi lượt đã đến hạn nếu scheduler vừa nhận việc. Khi cần chạy thêm, chọn `full_refresh=false` cho lượt thường. Chỉ dùng `true` khi cần dựng lại Silver incremental từ Raw.
 3. Với [manifest mặc định](../plans/cosmos.md), theo dõi 31 task trong nhóm transform → `dbt_tests` → `collect_dbt_results` → `reconcile` sau ingest và freshness.
 4. Mở log task để tìm đường dẫn artifacts, rồi xem dashboard.
 
@@ -43,7 +43,7 @@ Khi sửa SQL hoặc runtime, [phát hành image cùng manifest](../plans/cosmos
 
 ## 3. Chạy từng stage bằng Docker
 
-Chỉ dùng khi cần điều tra thủ công. Trước hết pause các DAG đang bật trên platform và đợi hết queued/running runs/task containers. Ghi lại trạng thái để bật lại sau khi hoàn tất. Các lệnh dưới đây không đi qua pool Airflow; chạy tuần tự, trong lúc toàn platform đã drain, để không chiếm thêm ngân sách task. Mẫu stage thủ công dùng tối đa 1 GiB/1 CPU; điều chỉnh theo [policy vận hành](resources.md) khi đổi ngân sách.
+Chỉ dùng khi cần chạy `dbt build` từ Raw đã có. DAG 36 task đã chạy các model và test, nên vận hành hằng ngày không cần build thêm. Trước khi chạy thủ công, ghi lại lịch đang bật, pause các DAG liên quan, đợi toàn platform hết run và task, kiểm tra writer SQL/CLI. Theo quy trình của platform dùng chung, dừng riêng scheduler trong cửa sổ bảo trì và kiểm tra ngân sách RAM. Các lệnh dưới đây không đi qua pool Airflow; chạy tuần tự, trong lúc toàn platform đã drain, để không chiếm thêm ngân sách task. Mẫu stage thủ công dùng tối đa 1 GiB/1 CPU; điều chỉnh theo [policy vận hành](resources.md) khi đổi ngân sách.
 
 Từ **root repo**, sau khi stack/config/artifact volumes đã sẵn sàng:
 
@@ -73,7 +73,9 @@ Invoke-DbtStage build
 Invoke-DbtStage reconcile
 ```
 
-Nếu cần rebuild toàn bộ incremental model, dùng `Invoke-DbtStage build --full-refresh` thay cho lệnh build thường. Helper dừng khi stage có exit code khác 0; không chạy tiếp để che lỗi trước. Kiểm tra report/log và đối soát trước khi unpause DAG.
+Với `dbt build`, kiểm tra đủ 31 model `success` và 47 test `pass` với ID không trùng. dbt có thể trả thêm một dòng `no-op` cho exposure `laplaptech_analytics_dashboard`. Đây là metadata của dashboard. Runtime chỉ cho phép đúng exposure đó ở trạng thái `no-op`, nên 79 dòng có thể hợp lệ nhưng 78 dòng thiếu một test và có một exposure vẫn bị chặn.
+
+Nếu cần rebuild toàn bộ incremental model, dùng `Invoke-DbtStage build --full-refresh` thay cho lệnh build thường. Helper dừng khi stage có exit code khác 0; không chạy tiếp để che lỗi trước. Sau khi đối soát đạt, khởi động lại scheduler nếu đã dừng, kiểm tra health và import rồi khôi phục các lịch đã bật. Nếu `reconcile` lỗi, giữ nguyên artifact và kiểm tra trạng thái publish trước khi [chọn bước chạy lại](../plans/cosmos.md#2-đọc-graph-và-retry).
 
 `--full-refresh` của dbt chỉ xử lý raw hiện có; nó không extract lại mọi event ClickHouse hoặc tự sửa dữ liệu nằm ngoài raw. Backfill xem [ingestion](ingestion.md).
 

@@ -14,7 +14,7 @@ Chạy trong PowerShell. Từ **root repo**, xác định workspace mặc địn
 $platformDir = Join-Path (Split-Path -Path (Get-Location).Path -Parent) 'airflow-platform'
 ```
 
-Trước khi dừng **toàn stack**, đợi mọi DAG run/task kết thúc hoặc dùng công tắc `.\scripts\Set-LocalStack.ps1 -State Off` ở mục 5 để kiểm tra. Có thể dừng riêng dashboard trong lúc pipeline chạy. `stop` giữ database trong named volume.
+Trước khi dừng **toàn stack**, ghi lại lịch đang bật, pause các DAG liên quan, đợi hết run và task đang chờ hoặc đang chạy, rồi kiểm tra cả CLI và kết nối SQL ngoài Airflow. Công tắc `Off` ở mục 5 kiểm tra thêm run và container. Có thể dừng riêng dashboard trong lúc pipeline chạy. `stop` giữ database trong named volume.
 
 ```text
 LapLapTech
@@ -130,10 +130,10 @@ Source DAG duy nhất là [`infra/laplaptech/dags/laplaptech_pipeline.py`](../..
 1. Mở Airflow, đợi `laplaptech_pipeline` xuất hiện và không có import error.
 2. Unpause DAG và xem tab **Runs**. Khi khởi động lại, Airflow có thể tiếp tục lượt đã đến hạn còn chờ. Đợi lượt đang chạy nếu mục đích là kiểm tra pipeline.
 3. Trigger manual khi cần một lượt riêng. Dùng mặc định `full_refresh=false` hoặc chọn `true` để rebuild Silver incremental từ Raw.
-4. Xác định [mode và manifest](../plans/cosmos.md) trước khi đọc Graph. Với release 8 task, xem log của tầng lỗi và đối chiếu từng model trong `run_results.json`.
+4. Xác định [mode và manifest](../plans/cosmos.md) trước khi đọc Graph. Với bản 36 task, mở nhóm `transform` để xem log từng model. Bản 8 task gom theo tầng nên cần đối chiếu từng model trong `run_results.json` của tầng lỗi.
 5. Đợi `reconcile` thành công rồi bật dashboard theo [mục 5](#bật-tắt-riêng-dashboard). Healthcheck chỉ kiểm HTTP và sự hiện diện của 12 bảng Gold.
 
-Scheduled run mặc định `full_refresh=false`, lịch **07:00 và 19:00**, timezone `Asia/Ho_Chi_Minh`, `catchup=False`. `max_active_runs=1`, `max_active_tasks=1` giới hạn writer của DAG; pool chung `platform_memory` có bốn slot, mỗi task chiếm slot theo RAM. Không chạy ingestion thủ công song song trên cùng warehouse.
+Scheduled run mặc định `full_refresh=false`, lịch **07:00 và 19:00**, timezone `Asia/Ho_Chi_Minh`, `catchup=False`. DAG giữ `max_active_runs=1`. Bản 36 task mặc định cho phép `max_active_tasks=2`. Hai model độc lập dùng 2 slot mỗi model, còn ingest dùng cả 4 slot của `platform_memory`. Không chạy ingestion thủ công song song trên cùng warehouse.
 
 [Bảng task, timeout và retry](airflow.md#4-đọc-dag-theo-ý-nghĩa-vận-hành) dùng cho manifest mặc định chạy theo model. Khi điều tra lỗi, kiểm tra cả 31 model, 47 test và kết quả đối soát của đúng run.
 
@@ -176,7 +176,7 @@ docker compose --env-file .env -f compose.yaml -f compose.laplaptech.yaml exec a
 
 **Checkpoint:** năm service nền healthy; dashboard tùy chọn. Init `Exited (0)` là bình thường; danh sách import errors rỗng. Health không thay cho kiểm chứng DAG/data tests.
 
-Khi nghỉ, từ root repo dùng công tắc dưới đây. `Off` kiểm tra không còn run/task đang chạy rồi dừng Airflow dùng chung, metadata PostgreSQL, warehouse LapLapTech và dashboard nếu đang bật. `On` khởi động Airflow và warehouse. Muốn dùng dashboard sau khi bật lại, chạy lệnh ở mục dưới. Các lệnh tác động trong phạm vi Compose project `airflow-platform`.
+Khi nghỉ, từ root repo dùng công tắc dưới đây. Sau khi pause và kiểm tra các writer, `Off` kiểm tra run đang chờ hoặc đang chạy và các container task rồi dừng Airflow dùng chung, metadata PostgreSQL, warehouse LapLapTech và dashboard nếu đang bật. `On` khởi động Airflow và warehouse. Cả `On` lẫn `Off` đều giữ nguyên trạng thái pause trong metadata. Sau khi services healthy và không có lỗi import, chỉ mở lại lịch đã bật trước lúc dừng. Kiểm tra **Runs** trước khi trigger thủ công. Muốn dùng dashboard sau khi bật lại, chạy lệnh ở mục dưới. Các lệnh tác động trong phạm vi Compose project `airflow-platform`.
 
 ```powershell
 .\scripts\Set-LocalStack.ps1 -State Status

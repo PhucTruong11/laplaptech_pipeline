@@ -1,4 +1,5 @@
 """Run after the fixture dbt build. Roll back every fault and publication."""
+import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -39,6 +40,38 @@ class ReleaseTests(unittest.TestCase):
             reports['silver']['results'] = {}
             with self.assertRaisesRegex(ValueError, 'mismatch'):
                 collect(*args)
+
+    def test_manual_build_allows_only_one_optional_dashboard_noop(self):
+        models = [{'unique_id': f'model.p.m{i}', 'status': 'success'} for i in range(31)]
+        tests = [{'unique_id': f'test.p.t{i}', 'status': 'pass'} for i in range(47)]
+        dashboard = {'unique_id': 'exposure.laplaptech_pipeline.laplaptech_analytics_dashboard',
+                     'status': 'no-op'}
+        complete = models + tests
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            attempt = root / 'build' / 'attempt-1'
+            (attempt / 'target').mkdir(parents=True)
+            (attempt / 'report.json').write_text(json.dumps({
+                'started_at': '2026-12-17T00:00:00Z', 'status': 'success', 'run_id': 'manual'}))
+
+            def check(rows):
+                (attempt / 'target/run_results.json').write_text(json.dumps({'results': rows}))
+                require_build(root, 'manual')
+
+            check(complete)
+            check(complete + [dashboard])
+            invalid = {
+                'missing model': complete[1:] + [dashboard],
+                'missing test': complete[:-1] + [dashboard],
+                'failed test': complete[:-1] + [dict(tests[-1], status='fail'), dashboard],
+                'duplicate model': complete[1:] + [models[-1], dashboard],
+                'duplicate exposure': complete + [dashboard, dashboard],
+                'unexpected exposure': complete + [dict(dashboard, unique_id='exposure.p.other')],
+                'failed exposure': complete + [dict(dashboard, status='error')],
+            }
+            for case, rows in invalid.items():
+                with self.subTest(case=case), self.assertRaisesRegex(RuntimeError, 'Incomplete'):
+                    check(rows)
 
     def test_missing_build_cannot_publish(self):
         with TemporaryDirectory() as directory, self.assertRaisesRegex(RuntimeError, 'Missing'):

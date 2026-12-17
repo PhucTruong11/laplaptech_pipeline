@@ -37,7 +37,7 @@ Baseline được chọn cho máy khoảng 16 GB RAM/18 CPU logic; giữ phần 
 | build | 1024 MiB | 1 | 2 |
 | reconcile | 512 MiB | 1 | 1 |
 
-Slot của task = `ceil(memory_mib / 512)`. Ingest chiếm cả pool. Các task `transform_*`, task từng model, `dbt_tests`, `collect_dbt_results` và `build` legacy dùng ngân sách `build`, hai slot mỗi task. DAG giữ `max_active_runs=1`. Với manifest mới, hai model độc lập có thể dùng hết bốn slot. Manifest cũ vẫn chạy tuần tự. CLI ngoài Airflow không chịu giới hạn này. Đo đỉnh RAM ingestion thấp hơn trong [benchmark](../validation/streaming-replay-2026-12-16.md) chưa đủ để giảm giới hạn cho mọi kích thước JSON.
+Slot của task = `ceil(memory_mib / 512)`. Ingest chiếm cả pool. Các task `transform.<model>_run` (hoặc `transform_*` ở bản 8 task), `dbt_tests`, `collect_dbt_results` và `build` legacy dùng ngân sách `build`, hai slot mỗi task. DAG giữ `max_active_runs=1`. Bản 36 task mặc định đặt `max_active_tasks=2`, nên hai model độc lập có thể dùng hết bốn slot. Bản gom tầng và manifest thiếu cờ song song chạy tuần tự. CLI ngoài Airflow không chịu giới hạn này. Đo đỉnh RAM ingestion thấp hơn trong [benchmark](../validation/streaming-replay-2026-12-16.md) chưa đủ để giảm giới hạn cho mọi kích thước JSON.
 
 Ngân sách host mặc định: **4096 + 2048 + 768 headroom + 512 VM overhead = 7424 MiB ≤ 8192 MiB**. Dashboard dùng Compose profile `dashboard`; khi bật, ngân sách thành 7936 MiB. Service của project khác trên cùng máy phải được cộng vào ngân sách platform trước khi chạy cùng; mẫu repo không tự đăng ký chúng. Không dùng swap để mở rộng ngân sách task.
 

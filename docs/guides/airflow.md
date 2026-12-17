@@ -83,7 +83,7 @@ ingest → freshness → transform (31 task theo model) → dbt_tests → collec
 
 Lịch là **07:00 và 19:00**, timezone `Asia/Ho_Chi_Minh`, với hai cron `0 7 * * *` và `0 19 * * *`. `catchup=False` không tạo mọi lượt bị lỡ và không thay bounded backfill. Khi Docker tắt, scheduler dừng; GitHub CI không chạy ETL thay nó. Bật Docker không tự unpause DAG; lịch chỉ chạy khi DAG đã unpaused.
 
-DAG giữ `max_active_runs=1`. Bản mặc định mới cho phép hai model độc lập chạy đồng thời. Manifest cũ giữ một task. Pool RAM dùng chung `platform_memory=4` nhận task theo trọng số RAM; toàn run có timeout 2 giờ. Các cơ chế này không chặn người tự chạy CLI ngoài Airflow trên cùng warehouse.
+DAG giữ `max_active_runs=1`. Bản 36 task mặc định đặt `max_active_tasks=2` để hai model độc lập có thể chạy đồng thời. Bản gom tầng và manifest thiếu cờ song song chạy tuần tự. Pool RAM dùng chung `platform_memory=4` nhận task theo trọng số RAM; toàn run có timeout 2 giờ. Các cơ chế này không chặn người tự chạy CLI ngoài Airflow trên cùng warehouse.
 
 Factory `pipeline_stage` dùng `BudgetDockerOperator`, image của release Cosmos, UID 10001. RAM/CPU/slot theo stage lấy từ policy dùng chung: ingest 2048 MiB/2 CPU/4 slot, freshness và reconcile 512 MiB/1 CPU/1 slot, build 1024 MiB/1 CPU/2 slot. Xem [quản lý tài nguyên](resources.md) để thêm project hoặc thay ngân sách. Config volume chỉ đọc; artifact volume cho phép ghi. `mount_tmp_dir=False` tránh cố mount đường dẫn tạm của scheduler vào sibling container. Dataset không truyền qua XCom.
 
@@ -168,8 +168,8 @@ Xem [sơ đồ DAG và hai Asset](../architecture/data_flow.md#14-dag-lịch-dep
 |---|---|---|
 | DAG ingestion riêng | Chưa cần; task ingest đã có trong pipeline | Nguồn có lịch/consumer độc lập và đã giải quyết writer coordination |
 | Thêm task build raw | Raw được Python nạp, không phải một tầng dbt cần build lại | Chỉ thêm khi có xử lý raw riêng với hợp đồng/kiểm chứng rõ |
-| Chia build Bronze/Silver/Gold | Mặc định theo model để quan sát và retry riêng | Chạy test nhiều tầng sau Gold, đối chiếu từng ID trong manifest |
-| Một task cho từng model | Chỉ với manifest cũ, [Cosmos](../plans/cosmos.md) đọc graph từ manifest | Giữ tests đa cha ở cuối graph, resource pool và artifact theo lần thử |
+| Gom Bronze/Silver/Gold thành ba task | Chỉ khi chủ động bật `lap_layer_runs` và phát hành lại manifest | Chấp nhận retry theo tầng và kiểm tra test toàn graph |
+| Một task cho từng model | Mặc định với [Cosmos](../plans/cosmos.md), 31 model có log và retry riêng | Giữ tests đa cha ở cuối graph, resource pool và artifact theo lần thử |
 | DAG backfill/recovery manual | Hướng nâng cấp hữu ích sau fixture của [roadmap](../plans/roadmap.md) | Validate start/end và dùng chung writer lock với DAG thường/CLI; max_active_runs của hai DAG riêng không tự chặn nhau |
 | Thêm Assets | Giữ hai Assets hiện có | Thêm khi có consumer độc lập cần biết dataset nào đã sẵn sàng; không tạo Asset cho mọi bảng chỉ để tăng số lượng |
 

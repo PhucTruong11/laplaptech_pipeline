@@ -83,7 +83,7 @@ $env:PIPELINE_FIXTURE_URL = $env:DEV_DATABASE_URL
 & $python -m unittest discover -s tests -v
 ```
 
-**Checkpoint** · Xem cả số lỗi và số test bị bỏ qua. Trong [lần đo ngày 16/12/2026](../validation/streaming-replay-2026-12-16.md), 77/77 test Python đạt trên PostgreSQL riêng. Nếu thiếu các URL test, kết quả `OK` có thể bao gồm test bị bỏ qua.
+**Checkpoint** · Xem cả số lỗi và số test bị bỏ qua. Ngày 17/12/2026, 82/82 test Python đạt trên PostgreSQL 16 riêng sau khi dựng fixture và replay. [Ca kiểm tra `require_build`](../../tests/test_publication.py) bao gồm kết quả có hoặc không có exposure `no-op`, thiếu model, test lỗi và ID trùng. Nếu thiếu các URL test, kết quả `OK` có thể bao gồm test bị bỏ qua.
 
 Không đặt `DEV_DATABASE_URL` thành warehouse active `laplaptech_pipeline_dev`: runner chặn trước kết nối/ghi. Fixture và `--reset-fixture` chỉ chấp nhận `laplaptech_pipeline_test`; cờ reset xóa/recreate bốn schema fixture nên chỉ dùng khi chủ động reset database test đó. Runner nguồn ClickHouse chỉ cho test hoặc `laplaptech_pipeline_dev_live` riêng, không phải đường cập nhật warehouse đang dùng.
 
@@ -143,6 +143,10 @@ Mỗi báo cáo gắn với một phiên bản và dữ liệu cụ thể. Chọ
 Mốc giữa được đo lại. Không cộng tỷ lệ cải thiện giữa hai đợt. Các báo cáo cũ gồm [system check](../validation/system_check_2026-10-20.json) và [regression](../validation/regression_check_2026-10-20.json) ngày 20/10/2026.
 
 [Functional check 29/10/2026](../validation/functional_check_2026-10-29.json) ghi 60 Python tests, fixture build/replay, 15 quan sát late-data và kiểm lịch 07:00/19:00. Report phân biệt hành vi được hỗ trợ với giới hạn đã tái hiện; không phải benchmark throughput hoặc chứng nhận mọi late event đều được bắt.
+
+**Kiểm tra ngày 17/12/2026.** Lượt 07:00 sau khi bật lại Docker chạy 36 task trong 180,77 giây. Trong 214 event đọc lại từ ClickHouse, 21 event không đổi và 193 event mới thuộc ngày 16/12 theo giờ Việt Nam. Tại thời điểm kiểm tra, nguồn chưa có event ngày 17/12. KPI từng ngày khớp ClickHouse trên 701 ngày, tổng cộng 800.763 event.
+
+Lượt `dbt build` thủ công sau đó dùng cùng Raw. Cả 31 model và 47 test đạt, kèm một dòng exposure `no-op`. Phiên bản kiểm tra cũ từ chối 79 dòng nên Gold vẫn giữ kết quả của DAG. Sau khi sửa [điều kiện kiểm tra artifact](dbt.md#3-chạy-từng-stage-bằng-docker), đối chiếu 78 ID thực thi với manifest và chạy lại riêng `reconcile` cùng run ID, cả 701 ngày vẫn khớp. Bản sửa đã qua kiểm tra stack và graph. Lượt DAG 07:00 chạy trước bản sửa.
 
 Lượt lịch 07:00 ngày 27/11/2026 được thực thi sau khi bật lại stack và hoàn tất lúc 10:25 giờ Việt Nam. Báo cáo local xác nhận 36 Airflow task, 31 dbt model, 47 data test, freshness, đối soát Raw → Gold, giới hạn tài nguyên và 5 tab dashboard. Báo cáo chi tiết của lần kiểm tra được giữ trong `scratch/`.
 
