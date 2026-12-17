@@ -1,6 +1,6 @@
 # Data flow và kiến trúc LapLapTech
 
-Tài liệu này mô tả kiến trúc hiện hành, đối chiếu với lượt vận hành ngày **27/11/2026**. Các sơ đồ thể hiện luồng điều phối, dữ liệu và ranh giới transaction. [Hướng dẫn kiểm tra trạng thái đang chạy](../guides/testing.md#2-kiểm-tra-stack-đã-chạy).
+Tài liệu này mô tả kiến trúc hiện hành, đối chiếu với lượt vận hành ngày **17/12/2026**. Các sơ đồ thể hiện luồng điều phối, dữ liệu và ranh giới transaction. [Hướng dẫn kiểm tra trạng thái đang chạy](../guides/testing.md#2-kiểm-tra-stack-đã-chạy).
 
 Đọc mục 1 để hiểu Docker/Airflow, mục 2 để hiểu ingestion, mục 3 để hiểu dbt/dashboard, mục 4 để xử lý lỗi và recovery. [Roadmap](../plans/roadmap.md) ghi phần đã làm và việc còn mở. Lệnh thao tác nằm ở [Docker](../guides/docker.md), [Airflow](../guides/airflow.md), [ingestion](../guides/ingestion.md) và [dbt](../guides/dbt.md).
 
@@ -8,7 +8,7 @@ Tra cứu nhanh: [Toàn hệ thống](#1-toàn-hệ-thống-ai-làm-việc-gì) 
 
 ![System architecture của LapLapTech](../../assets/data-flow.svg)
 
-Poster nền sáng trình bày container và chi tiết task trong runtime. Các mã `B`, `O`, `Q`, `U` tương ứng với chú giải phía dưới. Bản vẽ đối chiếu source ngày 11/12/2026, mô tả cấu trúc và cấu hình mặc định. [Mở SVG để phóng to](../../assets/data-flow.svg).
+Poster nền sáng trình bày container và chi tiết task trong runtime. Các mã `B`, `O`, `Q`, `U` tương ứng với chú giải phía dưới. Sơ đồ thể hiện cấu hình mặc định của bản 36 task. [Mở SVG để phóng to](../../assets/data-flow.svg).
 
 | Thuật ngữ | Nghĩa trong project |
 |---|---|
@@ -115,7 +115,7 @@ config:
 ---
 flowchart TB
     S["07:00 / 19:00 giờ Việt Nam<br/>hoặc Trigger thủ công"] --> I["ingest"]
-    I --> F["freshness"] --> G1["transform · 31 task theo dependency<br/>6 Bronze, 13 Silver, 12 Gold ứng viên"]
+    I --> F["freshness"] --> G1["transform · 31 task, tối đa 2 song song<br/>6 Bronze, 13 Silver, 12 Gold ứng viên"]
     G1 --> T["dbt_tests"] --> C["collect_dbt_results"] --> R["reconcile<br/>đối soát và công bố"]
     I -. "thành công" .-> RAW["Asset: LaplapTech raw"]
     R -. "thành công" .-> GOLD["Asset: validated Gold"]
@@ -412,6 +412,8 @@ Grain cần được giữ khi join/tổng hợp. Cùng một session qua nửa 
 
 `dbt source freshness` kiểm **raw đã nạp**, không query trực tiếp ClickHouse: MAX timestamp event quá 24 giờ thì warn, quá 48 giờ thì error và chặn build. Hiện chỉ source event có cấu hình freshness này; nó không đo đầy đủ năm snapshot hay độ trễ từng event.
 
+Trước khi chạy song song, một writer tạo sẵn schema Bronze, Silver và Gold ứng viên để các model không tranh tạo schema. `freshness` chuẩn bị cache parse theo run. Mỗi lần thử dùng bản sao riêng đã kiểm tra checksum. Nếu không có cache hợp lệ, dbt parse lại.
+
 Cosmos tạo một task cho từng model. Khi chủ động bật `lap_layer_runs`, mỗi tầng chạy một lệnh `dbt run`. Một task `dbt test` chạy sau toàn graph để kiểm các test nhiều đầu vào. Nếu test lỗi, collector và reconcile bị chặn; những bảng đã commit vẫn có thể tồn tại. Recovery và fixture dùng `dbt build` toàn graph.
 
 | Lớp kiểm tra | Bằng chứng/điều kiện hiện tại | Không tự chứng minh |
@@ -474,7 +476,7 @@ flowchart TB
 
 [validate.yml](../../.github/workflows/validate.yml) không cần source credential: fixture thay client nguồn, còn loader/PostgreSQL/dbt SQL là thật. DB test là `laplaptech_pipeline_test`; [runner](../../scripts/run_dev_pipeline.py) chặn fixture/reset vào database vận hành. CI không xác nhận Docker Desktop, socket, shared mounts và dataset thật đang hoạt động; cần [system verifier](../../scripts/verify_local_stack.py) cho phạm vi đó. `dbt parse` chỉ kiểm cấu trúc/compile metadata, chưa thực thi SQL trên dữ liệu.
 
-Các artifact nằm dưới `/artifacts/<run-hash>/`. Tầng dbt dùng `cosmos/<layer>/`, manifest cũ dùng `cosmos/<model-id>/`, test dùng `cosmos/tests/`. Collector chỉ ghi `cosmos-summary.json` khi có đủ bằng chứng hợp lệ. Các stage khác lưu theo tên stage và lần thử. Xem [hướng dẫn retry](../plans/cosmos.md#2-đọc-graph-và-retry).
+Các artifact nằm dưới `/artifacts/<run-hash>/`. Bản 36 task ghi riêng từng lần thử ở `cosmos/<model-id>/attempt-<try>-<uuid>/`. Bản 8 task dùng `cosmos/<layer>/`. Test toàn graph dùng `cosmos/tests/`. Collector chỉ ghi `cosmos-summary.json` khi có đủ bằng chứng hợp lệ. Các stage khác lưu theo tên stage và lần thử. Xem [hướng dẫn retry](../plans/cosmos.md#2-đọc-graph-và-retry).
 
 ## 4. Khi lỗi thì dữ liệu ở trạng thái nào?
 
@@ -489,7 +491,7 @@ flowchart TB
     I{"Ingest thành công?"} -->|"không"| I0["Kiểm raw từng bảng<br/>bảng đã commit vẫn mới"]
     I -->|"có"| F{"Freshness pass hoặc warn?"}
     F -->|"error"| F0["Dừng build<br/>điều tra MAX raw và nguồn"]
-    F -->|"có"| B{"dbt build và tests đạt?"}
+    F -->|"có"| B{"Đủ model, test và bằng chứng hợp lệ?"}
     B -->|"không"| B0["Giữ Gold đã công bố<br/>Kiểm lỗi đầu và run_results.json"]
     B -->|"có"| R{"Đối soát và công bố thành công?"}
     R -->|"không"| R0["Kiểm trạng thái publication<br/>và bằng chứng của run"]
@@ -516,7 +518,7 @@ flowchart TB
 | Catalog cũng refresh trong recovery | Cần kiểm toàn graph; chỉ build nhánh event không cập nhật mọi Gold phụ thuộc catalog |
 | Source đổi cột/type hoặc JSON lỗi | Đánh giá contract/migration; hiện chưa có quarantine tự động |
 | Cùng ID/timestamp nhưng payload khác | Xác minh version nguồn; không tự chọn ngẫu nhiên |
-| Build/test lỗi | Giữ Gold đã công bố. Sửa lỗi đầu tiên rồi chạy lại tầng lỗi và downstream nếu run vẫn hợp lệ |
+| Build/test lỗi | Giữ Gold đã công bố. Nếu run chưa publish và còn hiệu lực, sửa lỗi rồi [retry model và các bước phụ thuộc](../plans/cosmos.md#2-đọc-graph-và-retry) |
 | Lỗi trong hoặc sau publish | Kiểm tra run đang active, cờ published và artifact trước khi retry. Không xóa ứng viên còn cần để điều tra |
 | OOM/exit 137 hoặc timeout | Đo cgroup, độ rộng JSON mỗi block và kích thước 5 bảng danh mục đọc toàn bộ |
 | Ổ đĩa tăng dần | Đo logs/artifacts/images/volumes; retention chưa tự động, không prune volumes tùy tiện |

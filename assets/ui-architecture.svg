@@ -164,7 +164,7 @@
 <path d="M1155 356 H1650" stroke="#dbe5ee"/>
 <text x="1155" y="384" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">data.py → SQLAlchemy pool nhỏ</text>
 <text x="1155" y="411" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Allowlist đúng 12 Gold model</text>
-<text x="1155" y="438" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Cache riêng mỗi model · TTL 300 giây</text>
+<text x="1155" y="438" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Cache 1 snapshot · TTL 300 giây</text>
 <text x="1155" y="465" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Refresh data → clear cache → rerun</text>
 <rect x="1730" y="270" width="435" height="210" rx="12" fill="#edf5ff" stroke="#c8d7e6" stroke-width="1.3" filter="url(#shadow)"/>
 <use href="#logo-postgresql" x="1748" y="289" width="28" height="28" color="#2867ba"/>
@@ -174,7 +174,7 @@
 <text x="1750" y="384" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">Role laplaptech_dashboard</text>
 <text x="1750" y="411" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">SELECT và USAGE schema Gold</text>
 <text x="1750" y="438" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">warehouse-laplaptech:5432</text>
-<text x="1750" y="465" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">SQLAlchemy đọc đủ 12 Gold model</text>
+<text x="1750" y="465" font-size="16" font-weight="400" style="fill:#52677e" text-anchor="start">12 bảng · REPEATABLE READ</text>
 <path d="M1075 368 L1135 368" class="flow" stroke="#bc5360" marker-end="url(#arrow-red)"/>
 <circle cx="1105" cy="368" r="17" fill="white" stroke="#bc5360" stroke-width="1.7"/>
 <text x="1105" y="372.5" font-size="12.5" font-weight="700" style="fill:#bc5360" text-anchor="middle" class="mono">U3</text>
@@ -286,7 +286,7 @@
 <text x="1472.0" y="1399" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">0 events khi period có kết quả rỗng; lỗi DB hiện error.</text>
 <text x="1472.0" y="1424" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">Daily sessions cộng nhiều ngày thành session-days.</text>
 <text x="1472.0" y="1449" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">Funnel đo reach trong session-day.</text>
-<text x="1472.0" y="1474" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">Gold commit từng model; UI có thể đọc giữa lượt build.</text>
-<text x="42" y="1515" font-size="13" font-weight="400" style="fill:#52677e" text-anchor="start">LapLapTech · kiến trúc từ source code · 11 Dec 2026</text>
+<text x="1472.0" y="1474" font-size="15" font-weight="400" style="fill:#52677e" text-anchor="start">12 bảng Gold công bố trong một giao dịch.</text>
+<text x="42" y="1515" font-size="13" font-weight="400" style="fill:#52677e" text-anchor="start">LapLapTech · kiến trúc từ source code · 17 Dec 2026</text>
 <text x="2198" y="1515" font-size="13" font-weight="400" style="fill:#52677e" text-anchor="end">Container view + component detail · C4-inspired</text>
 </svg>

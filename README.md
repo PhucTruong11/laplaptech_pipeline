@@ -20,7 +20,7 @@ python ../DE_Foundation/tools/adopt.py . --mode link --check
 | Thành phần | Cấu hình |
 |---|---|
 | Điều phối | Airflow 3.3.2 / LocalExecutor và Cosmos 1.15.1, DAG `laplaptech_pipeline` |
-| Lịch | 07:00 và 19:00, timezone Việt Nam; một active run/writer |
+| Lịch | 07:00 và 19:00 giờ Việt Nam · 1 DAG run · tối đa 2 model độc lập cùng chạy |
 | Warehouse | PostgreSQL 16, `127.0.0.1:55434/laplaptech_pipeline_dev` |
 | Transformation | 31 dbt model: 6 Bronze views, 13 Silver relations, 12 Gold tables |
 | Data quality | Source freshness, 47 dbt data tests và đối soát raw → Gold |
@@ -34,7 +34,7 @@ Xem [kết quả đo trên ClickHouse](docs/validation/streaming-replay-2026-12-
 
 ![Kiến trúc LapLapTech với Airflow, runtime Docker, warehouse PostgreSQL và UI](assets/data-flow.svg)
 
-Poster mô tả các thành phần của hệ thống. Để xác định số task đang chạy, đối chiếu [mode và manifest của release](docs/plans/cosmos.md). Mặc định **36 task**. Mỗi model có log và retry riêng. Tối đa hai model độc lập cùng chạy khi pool đủ chỗ. Xem [đo 36 và 8 task trên ClickHouse](docs/validation/cosmos-36-2026-12-16.md).
+[Manifest mặc định](docs/plans/cosmos.md) tạo **36 task** gồm 31 model với log và retry riêng cùng 5 task điều phối. Cosmos chạy `dbt run` theo dependency rồi kiểm thử toàn graph. Khi bật lại Docker, xem **Runs** trước khi trigger để tránh nạp lại lượt vừa được scheduler tiếp nhận.
 
 ```text
 ingest → freshness → transform (31 task theo dependency của dbt)
@@ -45,7 +45,11 @@ ingest → freshness → transform (31 task theo dependency của dbt)
 - **Silver** dùng cùng lookback mặc định 2 giờ với Raw nhưng tính watermark riêng. Replay bỏ qua event giống hệt trên 18 cột. Freshness kiểm Raw, cảnh báo sau 24 giờ và báo lỗi sau 48 giờ.
 - **Gold** được dựng trong schema ứng viên của từng run. Sau khi kiểm đủ 31 model, 47 test và đối soát dữ liệu, runtime cập nhật 12 bảng phục vụ trong một giao dịch. Dashboard đọc một snapshot và cache 5 phút.
 
-### Kết quả đo ngày 16/12/2026
+### Hiệu năng của DAG 36 task
+
+[Benchmark ngày 16/12/2026](docs/validation/cosmos-36-2026-12-16.md) dùng dữ liệu ClickHouse thật và PostgreSQL riêng. Trung vị ba lượt replay giảm từ **319,2 xuống 184,8 giây** khi cho phép hai model chạy đồng thời và dùng lại cache parse. Bản 8 task đạt 95,2 giây nhưng phải retry cả tầng. Bản mặc định giữ khả năng retry từng model.
+
+### Các đợt thử nghiệm trước đó ngày 16/12/2026
 
 | Phạm vi | Trước | Sau |
 |---|---:|---:|
