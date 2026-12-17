@@ -56,7 +56,7 @@ Node warehouse mô tả **một PostgreSQL instance với database riêng cho t�
 | Flower | UI theo dõi Celery workers | **Không có** vì không dùng Celery |
 | `airflow-webserver` | Tên service trong nhiều bản/sơ đồ cũ | **Không có**; stack Airflow 3 này dùng `airflow-api-server` |
 
-`LocalExecutor` là cách Airflow thực thi operator process trong môi trường scheduler. `BudgetDockerOperator` sau đó yêu cầu Docker Engine tạo **một container riêng cho workload**. Hai lớp này cùng tồn tại; không cần Celery để chạy task bằng Docker. Quy tắc pool `platform_memory`, `parallelism=2`, `max_active_tasks_per_dag=1` chỉ giới hạn task do Airflow quản lý; Docker memory/CPU limits mới là trần container. Các lệnh `docker run` thủ công ngoài Airflow không bị pool chặn.
+`LocalExecutor` là cách Airflow thực thi operator process trong môi trường scheduler. `BudgetDockerOperator` sau đó yêu cầu Docker Engine tạo **một container riêng cho workload**. Hai lớp này cùng tồn tại; không cần Celery để chạy task bằng Docker. Platform đặt `parallelism=2` và mặc định `max_active_tasks_per_dag=1`. [DAG LapLapTech](../../infra/laplaptech/dags/laplaptech_pipeline.py) đặt riêng `max_active_tasks=2` khi tất cả model trong manifest 36 task khai báo `lap_model_concurrency: 2`. Mỗi model dùng 2 trong 4 slot của `platform_memory`. Ingestion dùng cả 4 slot. Docker giới hạn RAM và CPU từng container. Các lệnh `docker run` thủ công ngoài Airflow không bị pool chặn.
 
 ## 3. Docker: image, container, network, volume
 
