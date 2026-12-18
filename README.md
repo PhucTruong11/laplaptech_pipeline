@@ -1,5 +1,7 @@
 # LaplapTech Analytics Pipeline
 
+[**Case study · Từ hành vi so sánh laptop đến 12 bảng Gold**](docs/case-study/README.md) — Câu hỏi sản phẩm, cách tính KPI, kiến trúc ELT và phục hồi khi đối soát lỗi.
+
 Pipeline học Data Engineering: đọc ClickHouse public, nạp PostgreSQL, biến đổi bằng dbt và phục vụ phân tích qua Streamlit. Toàn bộ hệ thống chạy trên Docker local; Airflow điều phối ETL, GitHub Actions kiểm thử code bằng fixture.
 
 **Nếu mới đến repo:** đọc mục 2 để hiểu luồng dữ liệu, làm mục 3 để chạy. Khi đã chạy được, chỉ mở guide đúng với công việc ở mục 4; không cần đọc hết tài liệu trước. Các giới hạn và kế hoạch nâng cấp được ghi riêng để không nhầm với chức năng hiện có.
