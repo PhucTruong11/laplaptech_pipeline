@@ -3,6 +3,8 @@
 .env.*
 LOCAL_ACCESS.md
 AGENTS.md
+.agent-local/
+.codex/
 .de-foundation/
 .cursor/
 CLAUDE.md

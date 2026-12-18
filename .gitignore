@@ -44,8 +44,9 @@ data/
 logs/
 dbt/.user.yml
 
-# Maintainer-only platform instructions (local machine paths)
-/AGENTS.md
+# Local agent instructions and machine-specific Codex configuration
+/.agent-local/
+/.codex/config.toml
 
 # Private login reference generated on this machine; contains real credentials.
 /LOCAL_ACCESS.md

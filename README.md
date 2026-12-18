@@ -4,16 +4,20 @@ Pipeline học Data Engineering: đọc ClickHouse public, nạp PostgreSQL, bi�
 
 **Nếu mới đến repo:** đọc mục 2 để hiểu luồng dữ liệu, làm mục 3 để chạy. Khi đã chạy được, chỉ mở guide đúng với công việc ở mục 4; không cần đọc hết tài liệu trước. Các giới hạn và kế hoạch nâng cấp được ghi riêng để không nhầm với chức năng hiện có.
 
-### Dùng DE_Foundation với agent
+### Hướng dẫn cho agent
 
-Đặt bản checkout tin cậy của `DE_Foundation` cạnh `laplaptech_pipeline`. Bốn tệp hướng dẫn cho Claude, Gemini, Copilot và Cursor trỏ đến `../DE_Foundation/rules/core.md` tính từ gốc dự án. Cho phép agent đọc thư mục đó khi cần. Codex dùng `AGENTS.md` riêng trên từng máy, Git bỏ qua tệp này. Sau khi clone, chạy từ gốc pipeline với bản Foundation hỗ trợ `--mode link`.
+[AGENTS.md](AGENTS.md) chứa quy tắc của dự án và dùng được ngay sau khi clone. Codex đọc trực tiếp. Claude, Gemini, Copilot và Cursor dùng cùng hướng dẫn. Cấu hình riêng trong `.agent-local/` và `.codex/config.toml` được Git bỏ qua.
+
+Nếu muốn liên kết toolkit, chọn checkout tin cậy trên cùng ổ đĩa. Từ gốc repo, chạy trong PowerShell với DE Foundation v1.0.
 
 ```powershell
-python ../DE_Foundation/tools/adopt.py . --mode link --agent agents --apply
-python ../DE_Foundation/tools/adopt.py . --mode link --check
+$Toolkit = Read-Host "Thư mục gốc của toolkit"
+New-Item -ItemType Directory -Force .agent-local | Out-Null
+python -B "$Toolkit/tools/adopt.py" .agent-local --mode link --agent agents --apply
+python -B "$Toolkit/tools/adopt.py" .agent-local --mode link --agent agents --check
 ```
 
-`Pending 0` cùng cảnh báo Git bỏ qua `AGENTS.md` là kết quả dự kiến. Pipeline và CI chạy độc lập với kho hướng dẫn. Xem [kết quả thử nghiệm](docs/validation/foundation-trial-2026-12-13.md).
+Kỳ vọng `Pending 0`. Đích của `adopt.py` là `.agent-local` để liên kết chỉ nằm trên máy này. Lệnh này chỉ tạo liên kết tới bộ quy tắc. Nếu muốn tự động chọn skill, thêm cách gọi router của máy trước khối tự sinh trong `.agent-local/AGENTS.md`. Khi đổi vị trí toolkit, kiểm tra cả lệnh gọi và đường dẫn trong khối đó. Khi thiếu toolkit, dùng quy tắc dự án. Xem [kết quả thử nghiệm](docs/validation/foundation-trial-2026-12-13.md).
 
 ## 1. Hệ thống hiện tại
 
